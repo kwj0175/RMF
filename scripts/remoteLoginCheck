@@ -1,0 +1,56 @@
+#!/bin/bash
+
+CONFIG_FILE="/etc/ssh/sshd_config"
+REPORT_DIR="./reports"
+REPORT_FILE="$REPORT_DIR/remote_login_check.json"
+BACKUP_FILE="/etc/ssh/sshd_config.bak"
+
+result_status=""
+result_comment=""
+corrective_action=""
+
+echo "=== KISA U-01 check ==="
+current_value=$(grep -i "^PermitRootLogin" "$CONFIG_FILE" | awk '{print $2)')
+
+if [[ "$current_value" == "no" ]]; then
+	echo "[PASS] Root Login is Blocked"
+	result_status="PASS"
+	result_comment="PermitRootLogin is correctly set to 'no'"
+else
+	echo "[FAIL] Root Login is not Blocked"
+	result_status="FAIL"
+	result_comment="PermitRootLogin is not set to 'no'"
+
+	sudo cp "$COFIG_FILE" "$BACKUP_FILE"
+	if grep -iq "^PermitRootLogin" "$CONFIG_FILE"; then
+		sudo sed -i 's/^PermitRootLogin.*/PermitRootLogin no/' "$CONFIG_FILE"
+	else
+		echo "PermitRootLogin no" | sudo tee -a "$CONFIG_FILE" > /dev/null
+	fi
+
+	corrective_action="Set 'PermitRootLogin no' in $CONFIG_FILE"
+
+	if systemctl list-units --type=service | grep -q ssh; then
+		echo "SSH service restart"
+		sudo systemctl restart ssh
+	else
+		echo "Skip restart SSH service"
+	fi
+fi
+
+if [ ! -d "$REPORT_DIR" ]; then
+	mkdir -p "$REPORT_DIR"
+fi
+
+cat <<EOF > "REPORT_FILE"
+{
+	"control_family": "AC-17",
+	"check_target: "SSH root login restriction"
+	"status": "$result_status",
+	"comment": "$result_comment",
+	"corrective_action": "$corrective_action",
+	"timestamp": "$(date -Iseconds)"
+}
+EOF
+
+echo "Result saved in $REPORT_FILE"
