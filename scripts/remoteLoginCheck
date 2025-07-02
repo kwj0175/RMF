@@ -41,6 +41,7 @@ else
 		service ssh restart
 	elif [ -x /etc/init.d/ssh ]; then
 		/etc/init.d/ssh retart
+	fi
 fi
 
 if [ ! -d "$REPORT_DIR" ]; then

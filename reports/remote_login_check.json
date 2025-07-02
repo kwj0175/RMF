@@ -1,0 +1,8 @@
+{
+	"control_family": "AC-17",
+	"check_target: "SSH root login restriction"
+	"status": "FAIL",
+	"comment": "PermitRootLogin is not set to 'no'",
+	"corrective_action": "Set 'PermitRootLogin no' in /etc/ssh/sshd_config",
+	"timestamp": "2025-07-02T14:21:56+00:00"
+}
