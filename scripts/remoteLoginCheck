@@ -10,7 +10,7 @@ result_comment=""
 corrective_action=""
 
 echo "=== KISA U-01 check ==="
-current_value=$(grep -i "^PermitRootLogin" "$CONFIG_FILE" | awk '{print $2)')
+current_value=$(grep -i "^PermitRootLogin" "$CONFIG_FILE" | awk '{print $2}')
 
 if [[ "$current_value" == "no" ]]; then
 	echo "[PASS] Root Login is Blocked"
@@ -21,7 +21,7 @@ else
 	result_status="FAIL"
 	result_comment="PermitRootLogin is not set to 'no'"
 
-	sudo cp "$COFIG_FILE" "$BACKUP_FILE"
+	sudo cp "$CONFIG_FILE" "$BACKUP_FILE"
 	if grep -iq "^PermitRootLogin" "$CONFIG_FILE"; then
 		sudo sed -i 's/^PermitRootLogin.*/PermitRootLogin no/' "$CONFIG_FILE"
 	else
@@ -30,12 +30,17 @@ else
 
 	corrective_action="Set 'PermitRootLogin no' in $CONFIG_FILE"
 
-	if systemctl list-units --type=service | grep -q ssh; then
-		echo "SSH service restart"
-		sudo systemctl restart ssh
-	else
-		echo "Skip restart SSH service"
-	fi
+	# if systemctl list-units --type=service | grep -q ssh; then
+	# 	echo "SSH service restart"
+	# 	sudo systemctl restart ssh
+	# else
+	# 	echo "Skip restart SSH service"
+	# fi
+	echo "Restarting SSH"
+	if command -v service &>/dev/null; then
+		service ssh restart
+	elif [ -x /etc/init.d/ssh ]; then
+		/etc/init.d/ssh retart
 fi
 
 if [ ! -d "$REPORT_DIR" ]; then
