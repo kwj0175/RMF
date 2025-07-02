@@ -30,12 +30,6 @@ else
 
 	corrective_action="Set 'PermitRootLogin no' in $CONFIG_FILE"
 
-	# if systemctl list-units --type=service | grep -q ssh; then
-	# 	echo "SSH service restart"
-	# 	sudo systemctl restart ssh
-	# else
-	# 	echo "Skip restart SSH service"
-	# fi
 	echo "Restarting SSH"
 	if command -v service &>/dev/null; then
 		service ssh restart
@@ -50,7 +44,7 @@ fi
 
 cat <<EOF > "$REPORT_FILE"
 {
-	"control_family": "AC-17",
+	"control_family": "AC-15",
 	"check_target": "SSH root login restriction",
 	"status": "$result_status",
 	"comment": "$result_comment",

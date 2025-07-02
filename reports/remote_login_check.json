@@ -1,5 +1,5 @@
 {
-	"control_family": "AC-17",
+	"control_family": "AC-15",
 	"check_target": "SSH root login restriction",
 	"status": "FAIL",
 	"comment": "PermitRootLogin is not set to 'no'",
