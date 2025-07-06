@@ -67,9 +67,13 @@ if [[ -z "$ACCESS_TOKEN" || "$ACCESS_TOKEN" == "null" ]]; then
   	exit 1
 fi
 
-curl -s -o /dev/null -w "%{http_code}" -X POST http://192.168.86.1:8081/api/artifacts \
+HTTP_RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" -X POST http://192.168.86.1:8081/api/artifacts \
   	-H "Authorization: Bearer $ACCESS_TOKEN" \
-  	-H "Content-Type: application/json" \
-  	-d @"$REPORT_FILE"
+  	-F "system=KISA" \
+  	-F "file=@$REPORT_FILE")
 
-echo -e "\n[INFO] Upload complete."
+if [[ "$HTTP_RESPONSE" == "200" ]]; then
+  	echo "[INFO] ✅ Upload successful. Checklists updated in 'KISA' system package."
+else
+  	echo "[ERROR] ❌ Upload failed. HTTP status: $HTTP_RESPONSE"
+fi
