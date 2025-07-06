@@ -54,3 +54,22 @@ cat <<EOF > "$REPORT_FILE"
 EOF
 
 echo "Result saved in $REPORT_FILE"
+
+ACCESS_TOKEN=$(curl -s -X POST http://192.168.86.1:8080/auth/realms/openrmf/protocol/openid-connect/token \
+				-H "Content-Type: application/x-www-form-urlencoded" \
+				-d "username=woojin" \
+				-d "password=RNjsdnwls12@@" \
+				-d "grant_type=password" \
+				-d "client_id=openrmf" | jq -r '.access_token')
+
+if [[ -z "$ACCESS_TOKEN" || "$ACCESS_TOKEN" == "null" ]]; then
+  	echo "[ERROR] Failed to obtain access token. Upload aborted."
+  	exit 1
+fi
+
+curl -s -o /dev/null -w "%{http_code}" -X POST http://192.168.86.1:8081/api/artifacts \
+  	-H "Authorization: Bearer $ACCESS_TOKEN" \
+  	-H "Content-Type: application/json" \
+  	-d @"$REPORT_FILE"
+
+echo -e "\n[INFO] Upload complete."
