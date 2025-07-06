@@ -44,8 +44,8 @@ fi
 
 cat <<EOF > "$REPORT_FILE"
 {
-	"control_family": "AC-15",
-	"check_target": "SSH root login restriction",
+	"control_id": "AC-15",
+	"check_item": "SSH root login restriction",
 	"status": "$result_status",
 	"comment": "$result_comment",
 	"corrective_action": "$corrective_action",
