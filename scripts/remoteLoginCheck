@@ -34,7 +34,7 @@ else
 	if command -v service &>/dev/null; then
 		service ssh restart
 	elif [ -x /etc/init.d/ssh ]; then
-		/etc/init.d/ssh retart
+		/etc/init.d/ssh restart
 	fi
 fi
 
