@@ -55,7 +55,7 @@ EOF
 
 echo "Result saved in $REPORT_FILE"
 
-ACCESS_TOKEN=$(curl -s -X POST http://192.168.86.1:3327/auth/realms/openrmf/protocol/openid-connect/token \
+ACCESS_TOKEN=$(curl -s -X POST http://192.168.86.1:8080/auth/realms/openrmf/protocol/openid-connect/token \
 				-H "Content-Type: application/x-www-form-urlencoded" \
 				-d "username=woojin" \
 				-d "password=RNjsdnwls12@@" \
