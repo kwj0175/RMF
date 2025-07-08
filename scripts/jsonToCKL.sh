@@ -50,7 +50,8 @@ if [[ -z "$ACCESS_TOKEN" || "$ACCESS_TOKEN" == "null" ]]; then
   	exit 1
 fi
 
-HTTP_RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" -X POST http://192.168.86.1:3340/ \
+HTTP_RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" 
+    -X POST http://192.168.86.1:3340\
   	-H "Authorization: Bearer $ACCESS_TOKEN" \
   	-F "file=@$CKL")
 
