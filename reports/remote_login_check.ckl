@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CHECKLIST>
+    <ASSET>
+        <HOST_NAME>6ee175f4b844</HOST_NAME>
+        <HOST_IP>172.17.0.2</HOST_IP>
+        <ROLE>Server</ROLE>
+        <TARGET_KEY>1</TARGET_KEY>
+    </ASSET>
+    <STIGS>
+        <STIG>
+            <VULN>
+                <VULN_NUM>V-000001</VULN_NUM>
+                <RULE_ID>AC-15</RULE_ID>
+                <STATUS>FAIL</STATUS>
+                <FINDING_DETAILS>PermitRootLogin is not set to 'no'</FINDING_DETAILS>
+                <COMMENTS>Set 'PermitRootLogin no' in /etc/ssh/sshd_config</COMMENTS>
+            </VULN>
+        </STIG>
+    </STIGS>
+</CHECKLIST>
