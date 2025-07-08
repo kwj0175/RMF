@@ -55,25 +55,3 @@ EOF
 
 echo "Result saved in $REPORT_FILE"
 
-ACCESS_TOKEN=$(curl -s -X POST http://192.168.86.1:8080/auth/realms/openrmf/protocol/openid-connect/token \
-				-H "Content-Type: application/x-www-form-urlencoded" \
-				-d "username=woojin" \
-				-d "password=RNjsdnwls12@@" \
-				-d "grant_type=password" \
-				-d "client_id=openrmf" | jq -r '.access_token')
-
-if [[ -z "$ACCESS_TOKEN" || "$ACCESS_TOKEN" == "null" ]]; then
-  	echo "[ERROR] Failed to obtain access token. Upload aborted."
-  	exit 1
-fi
-
-HTTP_RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" -X POST http://192.168.86.1:3326/api/artifacts \
-  	-H "Authorization: Bearer $ACCESS_TOKEN" \
-  	-F "system=KISA" \
-  	-F "file=@$REPORT_FILE")
-
-if [[ "$HTTP_RESPONSE" == "200" ]]; then
-  	echo "[INFO] Upload successful. Checklists updated in 'KISA' system package."
-else
-  	echo "[ERROR] Upload failed. HTTP status: $HTTP_RESPONSE"
-fi
