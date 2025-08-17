@@ -111,15 +111,16 @@ case "$OS_NAME" in
 
         # user파일이 stanza 형식
         if [ "$TELNET_ACTIVE" = "yes" ] && [ -r /etc/security/user ]; then
-            VAL="$(awk '/^[[:space:]]*root[[:space:]]*:/ { inroot=1; next }
-                 inroot && /^[[:space:]]*[A-Za-z0-9_]+[[:space:]]*:/ { inroot=0; next }
-                 inroot && /^[[:space:]]*rlogin[[:space:]]*=/ {
-                   sub(/[[:space:]]*#.*$/, "", $0)
-                   gsub(/^[[:space:]]*rlogin[[:space:]]*=[[:space:]]*/, "", $0)
-                   gsub(/[[:space:]]/, "", $0)
-                   print tolower($0)
-                   exit
-                }' /etc/security/user)"
+            VAL="$(awk '/^[[:space:]]*root[[:space:]]*:/,
+                 /^[[:space:]]*[A-Za-z0-9_]+[[:space:]]*:/ {
+                    if ($0 !~ /^[[:space:]]*#/ && $0 ~ /^[[:space:]]*rlogin[[:space:]]*=/) {
+                        line=$0
+                        sub(/^[[:space:]]*rlogin[[:space:]]*=[[:space:]]*/, "", line)
+                        gsub(/[[:space:]]/, "", line)
+                        print tolower(line)
+                        exit
+                    }
+                 }' /etc/security/user)"
             if [ "$VAL" = "false" ]; then
                 TELNET_ROOT_ALLOWED="no"
             else
@@ -178,18 +179,114 @@ esac    # case 구문 종료
 # 수정
 case "$OS_NAME" in
     SunOS)
-        # telnet 수정
-        if [ "$TELNET_ACTIVE" = "yes" ]; then
-            if grep -q "^[[:space:]]*#*[[:space:]]*CONSOLE=/dev/console" "/etc/default/login"; then
-                sed -i 's/^[[:space:]]*#*[[:space:]]*CONSOLE=\/dev\/console/CONSOLE=\/dev\/console/' "/etc/default/login"
-                echo "[INFO] 기존 주석을 해제했습니다."
-            else
-                echo "CONSOLE=/dev/console" >> "/etc/default/login"
-                echo "[INFO] CONSOLE=/dev/console 라인을 추가했습니다."
-            fi
+        FILE_TELNET="/etc/default/login"
+        if [ "$TELNET_ROOT_ALLOWED" = "yes" ]; then
+            TMP_TELNET="$(mktemp /tmp/login.xxxxxx)"
+            awk 'BEGIN { done=0 }
+            /^[[:space:]]*#?[[:space:]]*CONSOLE[[:space:]]*=/ {
+                print "CONSOLE=/dev/console"; done=1; next
+            }
+            { print }
+            END { if (done==0) print "CONSOLE=/dev/console" }' "$FILE_TELNET" > "$TMP_TELNET" && cat "$TMP_TELNET" > "$FILE_TELNET"
+            rm -f "$TMP_TELNET"
+            echo "[INFO] $FILE_TELNET: CONSOLE=/dev/console 수정 완료"
+        fi
+
+        FILE_SSH="/etc/ssh/sshd_config"
+        if [ "$SSH_ROOT_ALLOWED" = "yes" ]; then
+            TMP_SSH="$(mktemp /tmp/sshd_config.xxxxxx)"
+            awk 'BEGIN { done=0 }
+            /^[[:space:]]*#?[[:space:]]*PermitRootLogin[[:space:]]+/ {
+                print "PermitRootLogin no"; done=1; next
+            }
+            { print }
+            END { if (done==0) print "PermitRootLogin no" }' "$FILE_SSH" > "$TMP_SSH" && cat "$TMP_SSH" > "$FILE_SSH"
+            rm -f "$TMP_SSH"
+            echo "[INFO] $FILE_SSH: PermitRootLogin no 수정 완료"
         fi
     ;;
     Linux)
+        if [ "$TELNET_ROOT_ALLOWED" = "yes" ]; then
+            sed -i '/^[[:space:]]*pts\/[0-9]\+[[:space:]]*$/d' /etc/securetty
+            echo "[INFO] /etc/securetty: pts/* 설정 제거 완료"
+
+            if grep -Eq '^[[:space:]]*auth[[:space:]]+(required|requisite)[[:space:]]+.*pam_securetty\.so([[:space:]]|$)' "$PAM"; then
+                :
+            elif grep -Eq '^[[:space:]]*#.*auth[[:space:]]+(required|requisite)[[:space:]]+.*pam_securetty\.so' "/etc/pam.d/login"; then
+                sed -i 's/^[[:space:]]*#\([[:space:]]*auth[[:space:]]\+\(required\|requisite\)[[:space:]]\+.*pam_securetty\.so.*\)/\1/' "/etc/pam.d/login"
+                echo "[INFO] /etc/pam.d/login: pam_securetty.so 주석 해제 완료"
+            else
+                echo 'auth required /lib/security/pam_securetty.so' >> "/etc/pam.d/login"
+                echo "[INFO] /etc/pam.d/login: pam_securetty.so 수정 완료"
+            fi
+        fi
+
+        if [ "$SSH_ROOT_ALLOWED" = "yes" ]; then
+            if grep -Eq '^[[:space:]]*#?[[:space:]]*PermitRootLogin[[:space:]]+' /etc/ssh/sshd_config; then
+                sed -i 's/^[[:space:]]*#\?[[:space:]]*PermitRootLogin[[:space:]]\+.*/PermitRootLogin no/' /etc/ssh/sshd_config
+                echo "[INFO] /etc/ssh/sshd_config: PermitRootLogin no 수정 완료"
+            else
+                echo "PermitRootLogin no" >> /etc/ssh/sshd_config
+                echo "[INFO] /etc/ssh/sshd_config: PermitRootLogin no 수정 완료"
+            fi
+        fi
+    ;;
     AIX)
+        if [ "$TELNET_ROOT_ALLOWED" = "yes" ]; then
+            FILE_TELNET="/etc/security/user"
+            TMP_TELNET="$(mktemp /tmp/user.xxxxxx)"
+            awk 'BEGIN { inroot=0; set=0 }
+            /^[[:space:]]*root[[:space:]]*:/ { inroot=1; print; next }
+            inroot && /^[[:space:]]*rlogin[[:space:]]*=/ {
+                print "     rlogin = false"
+                set=1
+                next
+            }
+            inroot && /^[[:space:]]*[A-Za-z0-9_]+[[:space:]]*:/ {
+                if (set==0) print "     rlogin = false"
+                inroot=0
+                print
+                next
+            }
+            { print }
+            END { if (inroot && set==0) print "     rlogin = false" }' "$FILE_TELNET" > "$TMP_TELNET" && cat "$TMP_TELNET" > "$FILE_TELNET"
+            rm -f "$TMP_TELNET"
+        fi
+
+        FILE_SSH="/etc/ssh/sshd_config"
+        if [ "$SSH_ROOT_ALLOWED" = "yes" ]; then
+            TMP_SSH="$(mktemp /tmp/sshd_config.xxxxxx)"
+            awk 'BEGIN { done=0 }
+            /^[[:space:]]*#?[[:space:]]*PermitRootLogin[[:space:]]+/ {
+                print "PermitRootLogin no"; done=1; next
+            }
+            { print }
+            END { if (done==0) print "PermitRootLogin no" }' "$FILE_SSH" > "$TMP_SSH" && cat "$TMP_SSH" > "$FILE_SSH"
+            rm -f "$TMP_SSH"
+            echo "[INFO] $FILE_SSH: PermitRootLogin no 수정 완료"
+        fi
+    ;;
     HP-UX)
+        if [ "$TELNET_ROOT_ALLOWED" = "yes" ]; then
+            FILE_TELNET="/etc/securetty"
+            TMP_TELNET="$(mktemp /tmp/securetty.xxxxxx)"
+            echo "console" > "$TMP_TELNET"
+            cat "$TMP_TELNET" > "$FILE_TELNET"
+            rm -f "$TMP_TELNET"
+            echo "[INFO] $FILE_TELNET: console 수정 완료"
+        fi
+
+        FILE_SSH="/etc/ssh/sshd_config"
+        if [ "$SSH_ROOT_ALLOWED" = "yes" ]; then
+            TMP_SSH="$(mktemp /tmp/sshd_config.xxxxxx)"
+            awk 'BEGIN { done=0 }
+            /^[[:space:]]*#?[[:space:]]*PermitRootLogin[[:space:]]+/ {
+                print "PermitRootLogin no"; done=1; next
+            }
+            { print }
+            END { if (done==0) print "PermitRootLogin no" }' "$FILE_SSH" > "$TMP_SSH" && cat "$TMP_SSH" > "$FILE_SSH"
+            rm -f "$TMP_SSH"
+            echo "[INFO] $FILE_SSH: PermitRootLogin no 수정 완료"
+        fi
+    ;;
 esac
