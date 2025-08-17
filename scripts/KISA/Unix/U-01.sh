@@ -53,14 +53,16 @@ case "$OS_NAME" in
             TELNET_ACTIVE="yes"
         elif [ -r /etc/xinetd.d/telnet ] && grep -Eq '^[[:space:]]*disable[[:space:]]*=[[:space:]]*no' /etc/xinetd.d/telnet; then
             TELNET_ACTIVE="yes"
-        elif [ -r /etc/inetd.conf ] && grep -Eq '^[[:space:]]*telnet([[:space:]]|$)' /etc/inetd.conf; then
+        elif [ -r /etc/inetd.conf ] && \
+            grep -Ev '^[[:space:]]*#' /etc/inetd.conf | \
+            grep -Eq '^[[:space:]]*telnet([[:space:]]|$)'; then
             TELNET_ACTIVE="yes"
         fi
 
         PAM_USES="no"
         if [ "$TELNET_ACTIVE" = "yes" ] && [ -r /etc/pam.d/login ]; then
-            if grep -Ev '^[[:space:]]*#' /etc/pam.d/login \
-               | grep -Eqi '^[[:space:]]*auth[[:space:]]+(required|requisite)[[:space:]]+.*pam_securetty\.so([[:space:]]|$)'; then
+            if grep -Ev '^[[:space:]]*#' /etc/pam.d/login | \
+               grep -Eqi '^[[:space:]]*auth[[:space:]]+(required|requisite)[[:space:]]+.*pam_securetty\.so([[:space:]]|$)'; then
                 PAM_USES="yes"
             fi
         fi
@@ -80,39 +82,95 @@ case "$OS_NAME" in
         fi
 
         if command -v systemctl >/dev/null 2>&1; then
-            if systemctl is-active --quiet sshd 2>dev/null || \
-               systemctl is-active --quiet ssh 2>dev/null; then
+            if systemctl is-active --quiet sshd 2>/dev/null || \
+               systemctl is-active --quiet ssh 2>/dev/null; then
                 SSH_ACTIVE="yes"
             fi
         elif ps -ef | grep -q '[s]shd'; then
             SSH_ACTIVE="yes"
         fi
 
-        if [ "$SSH_ACTIVE" = "yes" ] && [ -r /etc/ssh/sshd_config ]; then
-            PRL=$(grep -Eq "^[[:space:]]*PermitRootLogin[[:space:]]+" /etc/ssh/sshd_config | awk '{print tolower($2)}' | tail -n1)
-            if [ "$PRL" = "no" ]; then
+        if [ "$SSH_ACTIVE" = "yes" ]; then
+            VAL="$(sshd -T 2>/dev/null | awk '/^permitrootlogin /{print $2; exit}')"
+            if [ "$VAL" = "no" ]; then
                 SSH_ROOT_ALLOWED="no"
-            elif [ -n "$PRL" ]; then
-                SSH_ROOT_ALLOWED="yes"
             else
                 SSH_ROOT_ALLOWED="yes"
             fi
         fi
-
-        # if [ "$SSH_ACTIVE" = "yes" ] && [ -r /etc/ssh/sshd_config ]; then
-        #     # 명시적으로 yes일 때만 허용 (주석/공백/주석문 허용)
-        #     if grep -Eq '^[[:space:]]*PermitRootLogin[[:space:]]+yes([[:space:]]*#.*)?$' /etc/ssh/sshd_config; then
-        #         SSH_ROOT_ALLOWED="yes"
-        #     else
-        #         SSH_ROOT_ALLOWED="no"
-        #     fi
-        # fi
     ;;
     AIX) 
-    echo "========= AIX U-01 점검 시작 =========";
+        echo "========= AIX U-01 점검 시작 =========";
+
+        if grep -Ev '^[[:space:]]*#' /etc/inetd.conf |
+           grep -Eq '^[[:space:]]*telnet([[:space:]]|$)'; then
+            if lssrc -s inetd 2>/dev/null | grep -q "active"; then
+                TELNET_ACTIVE="yes"
+            fi
+        fi
+
+        # user파일이 stanza 형식
+        if [ "$TELNET_ACTIVE" = "yes" ] && [ -r /etc/security/user ]; then
+            VAL="$(awk '/^[[:space:]]*root[[:space:]]*:/ { inroot=1; next }
+                 inroot && /^[[:space:]]*[A-Za-z0-9_]+[[:space:]]*:/ { inroot=0; next }
+                 inroot && /^[[:space:]]*rlogin[[:space:]]*=/ {
+                   sub(/[[:space:]]*#.*$/, "", $0)
+                   gsub(/^[[:space:]]*rlogin[[:space:]]*=[[:space:]]*/, "", $0)
+                   gsub(/[[:space:]]/, "", $0)
+                   print tolower($0)
+                   exit
+                }' /etc/security/user)"
+            if [ "$VAL" = "false" ]; then
+                TELNET_ROOT_ALLOWED="no"
+            else
+                TELNET_ROOT_ALLOWED="yes"
+            fi
+        fi
+
+        if ps -ef | grep -q '[s]shd'; then
+            SSH_ACTIVE="yes"
+        fi
+
+        if [ "$SSH_ACTIVE" = "yes" ]; then
+            VAL="$(sshd -T 2>/dev/null | awk '/^permitrootlogin /{print $2; exit}')"
+            if [ "$VAL" = "no" ]; then
+                SSH_ROOT_ALLOWED="no"
+            else
+                SSH_ROOT_ALLOWED="yes"
+            fi
+        fi
     ;;
     HP-UX) 
-    echo "========= HP-UX U-01 점검 시작 =========";
+        echo "========= HP-UX U-01 점검 시작 =========";
+
+        if grep -Ev '^[[:space:]]*#' /etc/inetd.conf |
+           grep -Eq '^[[:space:]]*telnet([[:space:]]|$)'; then
+            if ps -ef | grep -q '[i]netd'; then
+                TELNET_ACTIVE="yes"
+            fi
+        fi
+
+        if [ "$TELNET_ACTIVE" = "yes" ] && [ -r /etc/securetty ]; then
+            if grep -Ev '^[[:space:]]*#' /etc/securetty | \
+               grep -Eq '^[[:space:]]*console([[:space:]]|$)'; then
+                TELNET_ROOT_ALLOWED="no"
+            else
+                TELNET_ROOT_ALLOWED="yes"
+            fi
+        fi 
+
+        if ps -ef | grep -q '[s]shd'; then
+            SSH_ACTIVE="yes"
+        fi
+
+        if [ "$SSH_ACTIVE" = "yes" ]; then
+            VAL="$(sshd -T 2>/dev/null | awk '/^permitrootlogin /{print $2; exit}')"
+            if [ "$VAL" = "no" ]; then
+                SSH_ROOT_ALLOWED="no"
+            else
+                SSH_ROOT_ALLOWED="yes"
+            fi
+        fi
     ;;
     *)  echo "UNSUPPORTED OS: $OS_NAME" >&2; exit 1 ;;     # 위 네가지 OS에 해당하지 않는 모든 OS는 표준 오류로 메시지 출력하고 종료
 esac    # case 구문 종료
