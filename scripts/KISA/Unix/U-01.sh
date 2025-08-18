@@ -273,7 +273,7 @@ if [ "$TELNET_ROOT_ALLOWED" = "yes" ] || [ "$SSH_ROOT_ALLOWED" = "yes" ]; then
                     log "[RESULT] /etc/pam.d/login: pam_securetty.so 주석 해제 완료"
                     TELNET_ROOT_ALLOWED="no"
                 else
-                    echo 'auth required /lib/security/pam_securetty.so' >> "/etc/pam.d/login"
+                    echo 'auth required pam_securetty.so' >> "/etc/pam.d/login"
                     log "[RESULT] /etc/pam.d/login: pam_securetty.so 수정 완료"
                     TELNET_ROOT_ALLOWED="no"
                 fi
@@ -368,7 +368,7 @@ if [ "$TELNET_ROOT_ALLOWED" = "no" ] && [ "$SSH_ROOT_ALLOWED" = "no" ]; then
     REMEDIATE_STATUS="PASS"
 fi
 
-RUN_ID="$(date '+%y-%m-%dT%H:%M:%S%z')-$$"
+RUN_ID="$(date '+%Y-%m-%dT%H:%M:%S%z')-$$"
 cat > "$JSON" <<EOF 
 {
     "run_id": "$RUN_ID",
@@ -377,7 +377,7 @@ cat > "$JSON" <<EOF
     "results": [
         {
             "phase": "detect",
-            "status": "$DETECT_STATUS"
+            "status": "$DETECT_STATUS",
             "telnet_active": "$TELNET_ACTIVE",
             "telnet_root_allowed": "$TELNET_ROOT_ALLOWED",
             "ssh_active": "$SSH_ACTIVE",
