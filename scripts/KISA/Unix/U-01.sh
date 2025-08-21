@@ -337,6 +337,9 @@ if [ "$TELNET_ROOT_ALLOWED" = "yes" ] || [ "$SSH_ROOT_ALLOWED" = "yes" ]; then
                 FILE_TELNET="/etc/securetty"
                 backup "$FILE_TELNET"
                 TMP_TELNET="$(mktemp /tmp/securetty.xxxxxx)"
+                if [ ! -e /etc/securetty ]; then
+                    mkdir -p $(dirname "$FILE_TELNET")
+                fi
                 echo "console" > "$TMP_TELNET"
                 cat "$TMP_TELNET" > "$FILE_TELNET"
                 rm -f "$TMP_TELNET"
