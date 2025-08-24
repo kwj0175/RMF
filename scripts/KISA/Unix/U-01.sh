@@ -45,10 +45,6 @@ backup() {
 log "$BOLD========= [U-01] Linux 점검 시작 =========$RESET"
 
 log "$BOLD[INFO]$RESET telnet 점검 대상: /etc/pam.d/login && /etc/securetty"
-# if systemctl is-active --quiet telnet.socket 2>/dev/null || \
-#    systemctl is-active --quiet telnetd.service 2>/dev/null; then
-#     TELNET_ACTIVE="yes"
-# fi
 
 if ss -ltnp 2>/dev/null | grep -q ':23'; then
     TELNET_ACTIVE="yes"
