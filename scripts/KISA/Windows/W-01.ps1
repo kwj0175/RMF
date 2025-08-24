@@ -48,20 +48,9 @@ try {
             Write-Host "$BOLD[INFO]$RESET 이름을 자동 생성합니다."
             $new_name = New-AdminName
         }
-
-        try {
-            if (Get-Command Rename-LocalUser -ErrorAction SilentlyContinue) {
-                Rename-LocalUser -Name "Administrator" -NewName $new_name
-            } else {
-                $u = [ADSI]"WinNT://$env:COMPUTERNAME/Administrator,user"
-                $u.Rename($new_name)
-            }
-
-            Write-Host "$GREEN[INFO] 관리자 계정명이 '$new_name'으로 변경되었습니다.$RESET"
-            $remediate_status = "PASS"
-        } catch {
-            Write-Host "$RED[ERROR] 관리자 계정명 변경 실패: $($_.Exception.Message)$RESET"
-        }
+        Rename-LocalUser -Name "Administrator" -NewName $new_name
+        Write-Host "$GREEN[INFO] 관리자 계정명이 '$new_name'으로 변경되었습니다.$RESET"
+        $remediate_status = "PASS"
     } else {
         Write-Host "$GREEN[RESULT] 관리자 계정명이 변경되어있습니다.$RESET"
         $new_name = $admin.Name
@@ -70,7 +59,7 @@ try {
 
     $result = [PSCustomObject]@{
         date = $ts
-        control_family = ""
+        control_family = "AC-2-7"
         check_target = "관리자 계정명 확인"
         results = @(
             [PSCustomObject]@{
