@@ -6,7 +6,8 @@ $RED = "`e[1;31m"
 $GREEN = "`e[1;32m"
 $RESET = "`e[0m"
 
-$dir = Split-Path -Path "$MyInvocation.MyCommand.Path" -Parent
+$dir = $PSScriptRoot
+
 $log_dir = Join-Path $dir "KISA_LOG"
 $result_dir = Join-Path $dir "KISA_RESULT"
 New-Item -ItemType Directory -Force -Path $log_dir,$result_dir | Out-Null
@@ -56,7 +57,6 @@ try {
         $new_name = $admin.Name
         $remediate_status = "PASS"
     }
-
     $result = [PSCustomObject]@{
         date = $ts
         control_family = "AC-2-7"
