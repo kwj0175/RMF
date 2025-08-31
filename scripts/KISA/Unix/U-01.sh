@@ -22,13 +22,13 @@ SSH_ROOT_ALLOWED="no"
 DETECT_STATUS="FAIL"
 REMEDIATE_STATUS="FAIL"
 
-## ANSI 코드드
+## ANSI 코드
 RED=$'\e[1;31m'         # BOLD + RED 
 GREEN=$'\e[1;32m'       # BOLD + GREEN
 BOLD=$'\e[1m'           # BOLD
 RESET=$'\e[0m'          # 원래 글씨로 전환
 
-## 화면에 출력한 내용 그대로 log 파일로 저장장
+## 화면에 출력한 내용 그대로 log 파일로 저장
 log () {
     printf '%s\n' "$*" | tee -a "$LOGFILE"
 }
@@ -56,7 +56,7 @@ backup() {
 log "$BOLD============= [U-01] Linux 점검 시작 =============$RESET"
 log "$BOLD[INFO]$RESET telnet 점검 대상: $FILE_LOGIN && $FILE_SECURETTY"
 
-## TCP/23번 포트 LISTENING이면 TELNET 서비스 활성화로 판단단
+## TCP/23번 포트 LISTENING이면 TELNET 서비스 활성화로 판단
 if ss -ltn '( sport = :23 )' 2>/dev/null | grep -q .; then
     TELNET_ACTIVE="yes"
 fi
@@ -72,9 +72,10 @@ if [ "$TELNET_ACTIVE" = "yes" ]; then
     fi
     
     ## pts/로 시작하는 문장이 하나라도 있으면 안전한 pts setting이 되어있지 않다고 판단
+    ## 주석은 제외하고 찾음
     PTS_SETTING="yes"
     if [ -r "$FILE_SECURETTY" ] && \
-        grep -Ev '^[[:space:]]*#' "$FILE_SECURETTY" | \         # 주석은 제외하고 찾음
+        grep -Ev '^[[:space:]]*#' "$FILE_SECURETTY" | \
         grep -Eq '^[[:space:]]*pts/[0-9]+[[:space:]]*$'; then
         PTS_SETTING="no"
     fi
@@ -106,7 +107,7 @@ if [ "$SSH_ACTIVE" = "yes" ]; then
     fi
 fi
 
-## telnet, ssh를 이용한 원격 root 로그인이 둘 다 허용되지 않으면 보안 점검 통과과
+## telnet, ssh를 이용한 원격 root 로그인이 둘 다 허용되지 않으면 보안 점검 PASS
 if [ "$TELNET_ROOT_ALLOWED" = "no" ] && [ "$SSH_ROOT_ALLOWED" = "no" ]; then
     DETECT_STATUS="PASS"
 fi
@@ -118,7 +119,7 @@ log "$BOLD[RESULT]$RESET SSH 활성화: $SSH_ACTIVE"
 log "$BOLD[RESULT]$RESET SSH 원격 root 로그인 활성화: $SSH_ROOT_ALLOWED"
 log "------------------------------------"
 
-## 탐지 결과 임시 저장장
+## 탐지 결과 임시 저장
 BF_TELNET_ROOT_ALLOWED=$TELNET_ROOT_ALLOWED
 BF_SSH_ROOT_ALLOWED=$SSH_ROOT_ALLOWED
 
@@ -158,20 +159,20 @@ if [ "$DETECT_STATUS" = "FAIL" ]; then
 
     if [ "$SSH_ROOT_ALLOWED" = "yes" ]; then
         backup "$FILE_SSHD"
-        ## PermitRootLogin no가 주석으로 존재하면 주석 해제제
+        ## PermitRootLogin no가 주석으로 존재하면 주석 해제
         if grep -Eq '^[[:space:]]*#?[[:space:]]*PermitRootLogin[[:space:]]+' "$FILE_SSHD"; then
             sed -i 's/^[[:space:]]*#\?[[:space:]]*PermitRootLogin[[:space:]]\+.*/PermitRootLogin no/' "$FILE_SSHD"
             log "$GREEN[RESULT] $FILE_SSHD: PermitRootLogin no 주석 해제 완료$RESET"
             SSH_ROOT_ALLOWED="no"
         else
-            ## 없으면 새로 삽입입
+            ## 없으면 새로 삽입
             echo "PermitRootLogin no" >> "$FILE_SSHD"
             log "$GREEN[RESULT] $FILE_SSHD: PermitRootLogin no 삽입 완료$RESET"
             SSH_ROOT_ALLOWED="no"
         fi
     fi
 else
-    log "$GREEN[RESULT] 원격 ROOT 로그인 차단이 되어있습니다.$RESET"
+    log "$BOLD[RESULT] 원격 ROOT 로그인 차단이 되어있습니다.$RESET"
 fi
 
 ## 둘 다 성공적으로 수정이 되면 PASS
