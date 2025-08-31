@@ -1,16 +1,20 @@
 #!/bin/bash
 
+TS="$(date '+%Y-%m-%dT%H:%M:%S%z')"     
 DIR="$(cd "$(dirname "$0")" && pwd)"
 LOGFILE="$DIR/KISA_LOG/U-01.log"
 JSON="$DIR/KISA_RESULT/U-01.json"
 
 mkdir -p "$(dirname "$LOGFILE")" "$(dirname "$JSON")"
 
+FILE_LOGIN="/etc/pam.d/login"
+FILE_SECURETTY="/etc/securetty"
+FILE_SSHD="/etc/ssh/sshd_config"
+
 TELNET_ACTIVE="no"
 SSH_ACTIVE="no"
 TELNET_ROOT_ALLOWED="no"
 SSH_ROOT_ALLOWED="no"
-
 
 DETECT_STATUS="FAIL"
 REMEDIATE_STATUS="FAIL"
@@ -30,9 +34,7 @@ err() {
 
 backup() {
     local src="$1"
-    local ts
-    ts=$(date '+%Y%m%d-%H%M%S')
-    local name="${src}.bak.${ts}"
+    local name="${src}.bak.${TS}"
 
     if [ -f "$src" ]; then
         cp -p "$src" "$name"
@@ -42,9 +44,9 @@ backup() {
     fi
 }
 
-log "$BOLD========= [U-01] Linux 점검 시작 =========$RESET"
+log "$BOLD============= [U-01] Linux 점검 시작 =============$RESET"
 
-log "$BOLD[INFO]$RESET telnet 점검 대상: /etc/pam.d/login && /etc/securetty"
+log "$BOLD[INFO]$RESET telnet 점검 대상: $FILE_LOGIN && $FILE_SECURETTY"
 
 if ss -ltnp 2>/dev/null | grep -q ':23'; then
     TELNET_ACTIVE="yes"
@@ -52,14 +54,14 @@ fi
 
 if [ "$TELNET_ACTIVE" = "yes" ]; then
     LOGIN_SETTING="no"
-    if [ -r /etc/pam.d/login ] && \
-        grep -Eq "^[[:space:]]*auth[[:space:]]+(required|requisite)[[:space:]]+.*pam_securetty\.so([[:space:]]|$)" /etc/pam.d/login; then
+    if [ -r "$FILE_LOGIN" ] && \
+        grep -Eq "^[[:space:]]*auth[[:space:]]+(required|requisite)[[:space:]]+.*pam_securetty\.so([[:space:]]|$)" "$FILE_LOGIN"; then
         LOGIN_SETTING="yes"
     fi
     
     PTS_SETTING="yes"
-    if [ -r /etc/securetty ] && \
-        grep -Ev '^[[:space:]]*#' /etc/securetty | \
+    if [ -r "$FILE_SECURETTY" ] && \
+        grep -Ev '^[[:space:]]*#' "$FILE_SECURETTY" | \
         grep -Eq '^[[:space:]]*pts/[0-9]+[[:space:]]*$'; then
         PTS_SETTING="no"
     fi
@@ -71,7 +73,7 @@ if [ "$TELNET_ACTIVE" = "yes" ]; then
     fi
 fi
 
-log "$BOLD[INFO]$RESET SSH 점검 대상: /etc/ssh/sshd_config"
+log "$BOLD[INFO]$RESET SSH 점검 대상: $FILE_SSHD"
 if systemctl is-active --quiet sshd 2>/dev/null || \
     systemctl is-active --quiet ssh 2>/dev/null; then
     SSH_ACTIVE="yes"
@@ -90,50 +92,50 @@ if [ "$TELNET_ROOT_ALLOWED" = "no" ] && [ "$SSH_ROOT_ALLOWED" = "no" ]; then
     DETECT_STATUS="PASS"
 fi
 
-log "--------- 탐지 결과 ---------"
+log "------------- 탐지 결과 -------------"
 log "$BOLD[RESULT]$RESET Telnet 활성화: $TELNET_ACTIVE"
 log "$BOLD[RESULT]$RESET Telnet 원격 root 로그인 활성화: $TELNET_ROOT_ALLOWED"
 log "$BOLD[RESULT]$RESET SSH 활성화: $SSH_ACTIVE"
 log "$BOLD[RESULT]$RESET SSH 원격 root 로그인 활성화: $SSH_ROOT_ALLOWED"
-log "----------------------------"
+log "------------------------------------"
 
 BF_TELNET_ROOT_ALLOWED=$TELNET_ROOT_ALLOWED
 BF_SSH_ROOT_ALLOWED=$SSH_ROOT_ALLOWED
 
 if [ "$DETECT_STATUS" = "FAIL" ]; then
     if [ "$TELNET_ROOT_ALLOWED" = "yes" ]; then
-        backup "/etc/pam.d/login"
-        if grep -Eq '^[[:space:]]*auth[[:space:]]+(required|requisite)[[:space:]]+.*pam_securetty\.so([[:space:]]|$)' "/etc/pam.d/login"; then
+        backup "$FILE_LOGIN"
+        if grep -Eq '^[[:space:]]*auth[[:space:]]+(required|requisite)[[:space:]]+.*pam_securetty\.so([[:space:]]|$)' "$FILE_LOGIN"; then
             log "$BOLD[RESULT]$RESET pam_securetty.so 설정 되어있습니다."
             TELNET_ROOT_ALLOWED="no"
-        elif grep -Eq '^[[:space:]]*#.*auth[[:space:]]+(required|requisite)[[:space:]]+.*pam_securetty\.so' "/etc/pam.d/login"; then
-            sed -Ei 's/^[[:space:]]*#([[:space:]]*auth[[:space:]]+(required|requisite)[[:space:]]+.*pam_securetty\.so.*)/\1/' "/etc/pam.d/login"
-            log "$GREEN[RESULT] /etc/pam.d/login: pam_securetty.so 주석 해제 완료$RESET"
+        elif grep -Eq '^[[:space:]]*#.*auth[[:space:]]+(required|requisite)[[:space:]]+.*pam_securetty\.so' "$FILE_LOGIN"; then
+            sed -Ei 's/^[[:space:]]*#([[:space:]]*auth[[:space:]]+(required|requisite)[[:space:]]+.*pam_securetty\.so.*)/\1/' "$FILE_LOGIN"
+            log "$GREEN[RESULT] $FILE_LOGIN: pam_securetty.so 주석 해제 완료$RESET"
             TELNET_ROOT_ALLOWED="no"
         else
-            echo 'auth required pam_securetty.so' >> "/etc/pam.d/login"
-            log "$GREEN[RESULT] /etc/pam.d/login: pam_securetty.so 삽입 완료$RESET"
+            echo 'auth required pam_securetty.so' >> "$FILE_LOGIN"
+            log "$GREEN[RESULT] $FILE_LOGIN: pam_securetty.so 삽입 완료$RESET"
             TELNET_ROOT_ALLOWED="no"
         fi
         
-        if [ ! -e /etc/securetty ]; then
-            log "$BOLD[RESULT]$RESET /etc/securetty 파일이 존재하지 않으므로 pts/* 제거 불필요"
+        if [ ! -e "$FILE_SECURETTY" ]; then
+            log "$BOLD[RESULT]$RESET $FILE_SECURETTY 파일이 존재하지 않으므로 pts/* 제거 불필요"
         else
-            backup "/etc/securetty"
-            sed -i '/^[[:space:]]*pts\/[0-9]\+[[:space:]]*$/d' /etc/securetty
-            log "$GREEN[RESULT] /etc/securetty: pts/* 설정 제거 완료$RESET"
+            backup "$FILE_SECURETTY"
+            sed -i '/^[[:space:]]*pts\/[0-9]\+[[:space:]]*$/d' "$FILE_SECURETTY"
+            log "$GREEN[RESULT] $FILE_SECURETTY: pts/* 설정 제거 완료$RESET"
         fi
     fi
 
     if [ "$SSH_ROOT_ALLOWED" = "yes" ]; then
-        backup "/etc/ssh/sshd_config"
-        if grep -Eq '^[[:space:]]*#?[[:space:]]*PermitRootLogin[[:space:]]+' /etc/ssh/sshd_config; then
-            sed -i 's/^[[:space:]]*#\?[[:space:]]*PermitRootLogin[[:space:]]\+.*/PermitRootLogin no/' /etc/ssh/sshd_config
-            log "$GREEN[RESULT] /etc/ssh/sshd_config: PermitRootLogin no 주석 해제 완료$RESET"
+        backup "$FILE_SSHD"
+        if grep -Eq '^[[:space:]]*#?[[:space:]]*PermitRootLogin[[:space:]]+' "$FILE_SSHD"; then
+            sed -i 's/^[[:space:]]*#\?[[:space:]]*PermitRootLogin[[:space:]]\+.*/PermitRootLogin no/' "$FILE_SSHD"
+            log "$GREEN[RESULT] $FILE_SSHD: PermitRootLogin no 주석 해제 완료$RESET"
             SSH_ROOT_ALLOWED="no"
         else
-            echo "PermitRootLogin no" >> /etc/ssh/sshd_config
-            log "$GREEN[RESULT] /etc/ssh/sshd_config: PermitRootLogin no 삽입 완료$RESET"
+            echo "PermitRootLogin no" >> "$FILE_SSHD"
+            log "$GREEN[RESULT] $FILE_SSHD: PermitRootLogin no 삽입 완료$RESET"
             SSH_ROOT_ALLOWED="no"
         fi
     fi
@@ -145,12 +147,16 @@ if [ "$TELNET_ROOT_ALLOWED" = "no" ] && [ "$SSH_ROOT_ALLOWED" = "no" ]; then
     REMEDIATE_STATUS="PASS"
 fi
 
-TS="$(date '+%Y-%m-%dT%H:%M:%S%z')"
 cat > "$JSON" <<EOF 
 {
     "date": "$TS",
     "control_family": "AC-15",
     "check_target": "원격 root 로그인 허용 여부",
+    "files_checked": [
+        "$FILE_LOGIN",
+        "$FILE_SECURETTY",
+        "$FILE_SSHD"
+    ],
     "results": [
         {
             "phase": "detect",
