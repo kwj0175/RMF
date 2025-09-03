@@ -1,4 +1,3 @@
-# ANSI 코드 변수는 PowerShell 내장 기능을 사용하므로 더 이상 필요 없습니다.
 
 $dir = $PSScriptRoot                                  # 점검 스크립트가 위치한 경로(자동 변수)
 $log_dir = Join-Path $dir "KISA_LOG"                   # 로그 파일 저장 경로
@@ -51,7 +50,7 @@ try {
         
         # Read-Host 프롬프트에 색상을 입히기 위한 처리
         Write-Host "새로운 관리자 계정명을 입력하세요." -NoNewline
-        Write-Host "[자동생성은 Enter]" -ForegroundColor Cyan -NoNewline
+        Write-Host "[자동생성은 Enter]" -ForegroundColor Cyan
         $new_name = Read-Host -Prompt ""
 
         if ([string]::IsNullOrWhiteSpace($new_name)) {
@@ -62,13 +61,11 @@ try {
             $new_name = New-AdminName
         }
         Rename-LocalUser -Name "Administrator" -NewName $new_name       # 생성한 관리자 계정명으로 이름 변경
-        Write-Host "[RESULT] " -ForegroundColor Green -NoNewline
-        Write-Host "관리자 계정명이 '$new_name'으로 변경되었습니다."
+        Write-Host "[RESULT] 관리자 계정명이 '$new_name'으로 변경되었습니다." -ForegroundColor Green -NoNewline
         $remediate_status = "PASS"
     } else {
         ## 이미 변경 되어있을 때는 탐지, 수정 결과 업데이트
-        Write-Host "[RESULT] " -ForegroundColor Cyan -NoNewline
-        Write-Host "관리자 계정명이 변경되어있습니다." 
+        Write-Host "[RESULT] 관리자 계정명이 변경되어있습니다." -ForegroundColor Cyan -NoNewline
         $new_name = $admin.Name
         $remediate_status = "PASS"
     }
