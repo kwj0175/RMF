@@ -49,9 +49,8 @@ try {
         ## New-AdminName 함수로 임의의 관리자 계정명을 생성
         
         # Read-Host 프롬프트에 색상을 입히기 위한 처리
-        Write-Host "새로운 관리자 계정명을 입력하세요." -NoNewline
-        Write-Host "[자동생성은 Enter]" -ForegroundColor Cyan
-        $new_name = Read-Host -Prompt ""
+        Write-Host "새로운 관리자 계정명을 입력하세요.[자동생성은 ENTER]"
+        $new_name = Read-Host -Prompt "> "
 
         if ([string]::IsNullOrWhiteSpace($new_name)) {
             Write-Host # 줄바꿈을 위해 추가
