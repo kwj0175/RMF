@@ -18,7 +18,7 @@ SSH_ACTIVE="no"
 TELNET_ROOT_ALLOWED="no"
 SSH_ROOT_ALLOWED="no"
 
-## 보안 점검 시시 탐색 후, 수정 후 PASS/FAIL 기록
+## 보안 점검 시 탐색 후, 수정 후 PASS/FAIL 기록
 DETECT_STATUS="FAIL"
 REMEDIATE_STATUS="FAIL"
 
@@ -184,7 +184,7 @@ cat > "$JSON" <<EOF
 {
     "date": "$TS",
     "control_family": "AC-15",
-    "check_target": "원격 root 로그인 허용 여부",
+    "check_target": "root 계정 원격접속 제한",
     "files_checked": [
         "$FILE_LOGIN",
         "$FILE_SECURETTY",
