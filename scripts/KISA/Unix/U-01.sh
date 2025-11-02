@@ -49,12 +49,12 @@ backup() {
         cp -p "$src" "$name"
         log "$BOLD[BACKUP]$RESET $src -> $name"
     else
-        log "$BOLD[BACKUP]$RESET $src 백업 없음"        # 파일이 아니면 백업 없음
+        log "$BOLD[BACKUP]$RESET $src no backup"        # 파일이 아니면 백업 없음
     fi
 }
 
-log "$BOLD============= [U-01] Linux 점검 시작 =============$RESET"
-log "$BOLD[INFO]$RESET telnet 점검 대상: $FILE_LOGIN && $FILE_SECURETTY"
+log "$BOLD============= [U-01] Linux Security Assessment =============$RESET"
+log "$BOLD[INFO]$RESET telnet assessment files: $FILE_LOGIN && $FILE_SECURETTY"
 
 ## TCP/23번 포트 LISTENING이면 TELNET 서비스 활성화로 판단
 if ss -ltn '( sport = :23 )' 2>/dev/null | grep -q .; then
@@ -90,7 +90,7 @@ if [ "$TELNET_ACTIVE" = "yes" ]; then
 fi
 
 ## systemctl을 이용하여 sshd 또는 ssh가 activate이면 SSH 서비스 활성화 되어있다고 판단
-log "$BOLD[INFO]$RESET SSH 점검 대상: $FILE_SSHD"
+log "$BOLD[INFO]$RESET SSH assessment files: $FILE_SSHD"
 if systemctl is-active --quiet sshd 2>/dev/null || \
     systemctl is-active --quiet ssh 2>/dev/null; then
     SSH_ACTIVE="yes"
@@ -112,11 +112,11 @@ if [ "$TELNET_ROOT_ALLOWED" = "no" ] && [ "$SSH_ROOT_ALLOWED" = "no" ]; then
     DETECT_STATUS="PASS"
 fi
 
-log "------------- 탐지 결과 -------------"
-log "$BOLD[RESULT]$RESET Telnet 활성화: $TELNET_ACTIVE"
-log "$BOLD[RESULT]$RESET Telnet 원격 root 로그인 활성화: $TELNET_ROOT_ALLOWED"
-log "$BOLD[RESULT]$RESET SSH 활성화: $SSH_ACTIVE"
-log "$BOLD[RESULT]$RESET SSH 원격 root 로그인 활성화: $SSH_ROOT_ALLOWED"
+log "------------- Detect Result -------------"
+log "$BOLD[RESULT]$RESET Telnet activation: $TELNET_ACTIVE"
+log "$BOLD[RESULT]$RESET Telnet remote root login enabled: $TELNET_ROOT_ALLOWED"
+log "$BOLD[RESULT]$RESET SSH activation: $SSH_ACTIVE"
+log "$BOLD[RESULT]$RESET SSH remote root login enabled: $SSH_ROOT_ALLOWED"
 log "------------------------------------"
 
 ## 탐지 결과 임시 저장
@@ -129,31 +129,31 @@ if [ "$DETECT_STATUS" = "FAIL" ]; then
         ## auth requisite pam_securetty.so
         ## 위 설정이 없으면 수정 시작
         if grep -Eq '^[[:space:]]*auth[[:space:]]+(required|requisite)[[:space:]]+.*pam_securetty\.so([[:space:]]|$)' "$FILE_LOGIN"; then
-            log "$BOLD[RESULT]$RESET pam_securetty.so 설정 되어있습니다."
+            log "$BOLD[RESULT]$RESET Already set pam_securetty.so "
             TELNET_ROOT_ALLOWED="no"
         else
             backup "$FILE_LOGIN"
             ## 해당 문장이 주석이 되어있으면 주석 제거
             if grep -Eq '^[[:space:]]*#.*auth[[:space:]]+(required|requisite)[[:space:]]+.*pam_securetty\.so' "$FILE_LOGIN"; then
                 sed -Ei 's/^[[:space:]]*#([[:space:]]*auth[[:space:]]+(required|requisite)[[:space:]]+.*pam_securetty\.so.*)/\1/' "$FILE_LOGIN"
-                log "$GREEN[RESULT] $FILE_LOGIN: pam_securetty.so 주석 해제 완료$RESET"
+                log "$GREEN[RESULT] $FILE_LOGIN: Uncommented pam_securetty.so$RESET"
                 TELNET_ROOT_ALLOWED="no"
             else
                 ## 없으면 새로 삽입
                 echo 'auth required pam_securetty.so' >> "$FILE_LOGIN"
-                log "$GREEN[RESULT] $FILE_LOGIN: pam_securetty.so 삽입 완료$RESET"
+                log "$GREEN[RESULT] $FILE_LOGIN: Added pam_securetty.so$RESET"
                 TELNET_ROOT_ALLOWED="no"
             fi
         fi
         
         ## /etc/securetty 파일은 기본으로 생성 되지 않는 파일이라 확인 후 있으면 수정 시작
         if [ ! -e "$FILE_SECURETTY" ]; then
-            log "$BOLD[RESULT]$RESET $FILE_SECURETTY 파일이 존재하지 않으므로 pts/* 제거 불필요"
+            log "$BOLD[RESULT]$RESET $FILE_SECURETTY Removal of pts/* entries is unnecessary because the file does not exist."
         else
             ## 모든 pts/*를 제거
             backup "$FILE_SECURETTY"
             sed -i '/^[[:space:]]*pts\/[0-9]\+[[:space:]]*$/d' "$FILE_SECURETTY"
-            log "$GREEN[RESULT] $FILE_SECURETTY: pts/* 설정 제거 완료$RESET"
+            log "$GREEN[RESULT] $FILE_SECURETTY: Removed pts/*$RESET"
         fi
     fi
 
@@ -162,17 +162,17 @@ if [ "$DETECT_STATUS" = "FAIL" ]; then
         ## PermitRootLogin no가 주석으로 존재하면 주석 해제
         if grep -Eq '^[[:space:]]*#?[[:space:]]*PermitRootLogin[[:space:]]+' "$FILE_SSHD"; then
             sed -i 's/^[[:space:]]*#\?[[:space:]]*PermitRootLogin[[:space:]]\+.*/PermitRootLogin no/' "$FILE_SSHD"
-            log "$GREEN[RESULT] $FILE_SSHD: PermitRootLogin no 주석 해제 완료$RESET"
+            log "$GREEN[RESULT] $FILE_SSHD: Uncommented PermitRootLogin no$RESET"
             SSH_ROOT_ALLOWED="no"
         else
             ## 없으면 새로 삽입
             echo "PermitRootLogin no" >> "$FILE_SSHD"
-            log "$GREEN[RESULT] $FILE_SSHD: PermitRootLogin no 삽입 완료$RESET"
+            log "$GREEN[RESULT] $FILE_SSHD: Added PermitRootLogin no$RESET"
             SSH_ROOT_ALLOWED="no"
         fi
     fi
 else
-    log "$BOLD[RESULT] 원격 ROOT 로그인 차단이 되어있습니다.$RESET"
+    log "$BOLD[RESULT] Remote root login is already blocked.$RESET"
 fi
 
 ## 둘 다 성공적으로 수정이 되면 PASS
@@ -180,33 +180,40 @@ if [ "$TELNET_ROOT_ALLOWED" = "no" ] && [ "$SSH_ROOT_ALLOWED" = "no" ]; then
     REMEDIATE_STATUS="PASS"
 fi
 
-cat > "$JSON" <<EOF 
+cat > "$JSON" <<EOF
 {
-    "date": "$TS",
-    "control_family": "AC-15",
-    "check_target": "root 계정 원격접속 제한",
-    "files_checked": [
-        "$FILE_LOGIN",
-        "$FILE_SECURETTY",
-        "$FILE_SSHD"
-    ],
-    "results": [
-        {
-            "phase": "detect",
-            "status": "$DETECT_STATUS",
-            "telnet_active": "$TELNET_ACTIVE",
-            "telnet_root_allowed": "$BF_TELNET_ROOT_ALLOWED",
-            "ssh_active": "$SSH_ACTIVE",
-            "ssh_root_allowed": "$BF_SSH_ROOT_ALLOWED"
-        },
-        {
-            "phase": "remediate",
-            "status": "$REMEDIATE_STATUS",
-            "telnet_active": "$TELNET_ACTIVE",
-            "telnet_root_allowed": "$TELNET_ROOT_ALLOWED",
-            "ssh_active": "$SSH_ACTIVE",
-            "ssh_root_allowed": "$SSH_ROOT_ALLOWED"
-        }
-    ]
+  "date": "$TS",
+  "control_family": "AC-15",
+  "check_target": "Restrict remote root login",
+  "discussion": "Good: Remote terminal services are not used, or if used, direct root login is blocked.\nVulnerable: When remote terminal services are used, direct root login is permitted.",
+  "check_content": "[Telnet]\n#cat /etc/pam.d/login\nauth required /lib/security/pam_securetty.so\n#cat /etc/securetty\nNo configuration entries for pts/0 ~ pts/x are present.\n[SSH]\n#cat /etc/ssh/sshd_config\nPermitRootLogin no",
+  "fix_text": "[Telnet]\nStep 1) In /etc/securetty, remove or comment out the pts/0 ~ pts/x entries.\nStep 2) Edit or newly add the /etc/pam.d/login file.\n(Before) #auth required /lib/security/pam_securetty.so\n(After) auth required /lib/security/pam_securetty.so\n※ /etc/securetty: configuration file that restricts root access when connecting via Telnet.\nIf the /etc/securetty file contains any *pts/x entries, root remote login may be allowed regardless of the PAM module settings, so they must be removed.\nTTY (terminal-teletype): direct console login.\nPTS (pseudo-terminal): remote terminals such as Telnet/SSH.\n[SSH]\nStep 1) Open /etc/ssh/sshd_config with vi.\nStep 2) Configure as follows:\n(Before) #PermitRootLogin yes\n(After) PermitRootLogin no",
+  "payload": {
+    "severity": "high",
+    "port": [22, 23],
+    "service": ["telnet", "ssh"],
+    "protocol": "TCP",
+    "threat": ["Brute Force Attack", "Dictionary Attack", "Root account compromise and loss of access"],
+    "TTP": ["T1110", "T1021.004", "T1133", "T1040", "T1078", "T1098"],
+    "files_checked": ["$FILE_LOGIN", "$FILE_SECURETTY", "$FILE_SSHD"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "$DETECT_STATUS",
+      "telnet_active": "$TELNET_ACTIVE",
+      "telnet_root_allowed": "$BF_TELNET_ROOT_ALLOWED",
+      "ssh_active": "$SSH_ACTIVE",
+      "ssh_root_allowed": "$BF_SSH_ROOT_ALLOWED"
+    },
+    {
+      "phase": "remediate",
+      "status": "$REMEDIATE_STATUS",
+      "telnet_active": "$TELNET_ACTIVE",
+      "telnet_root_allowed": "$TELNET_ROOT_ALLOWED",
+      "ssh_active": "$SSH_ACTIVE",
+      "ssh_root_allowed": "$SSH_ROOT_ALLOWED"
+    }
+  ]
 }
 EOF
