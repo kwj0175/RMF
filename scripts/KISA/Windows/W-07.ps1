@@ -119,8 +119,8 @@ Step 2) In the share’s permissions, remove “Everyone” and add appropriate 
             port = "445"
             service = ""
             protocol = "SMB 2/3"
-            threat = @("Valid Accounts", "Network Share Discovery", "Data from Network Shared Drive", "Lateral Movement via SMB/Windows Admin Shares", "User Excution", "Unsecured Credentials")
-            TTP = @("T1078.001", "T1135", "T1039", "T1021.002", "T1204.002", "T1552.001")
+            threat = @("Valid Accounts", "Network Share Discovery", "Data from Network Shared Drive", "Lateral Movement via SMB/Windows Admin Shares", "Unsecured Credentials")
+            TTP = @("T1078.001", "T1135", "T1039", "T1021.002", "T1552.001")
             file_checked = ""
         }
         results = @(

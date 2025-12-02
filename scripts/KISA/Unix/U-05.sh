@@ -67,14 +67,25 @@ log "---------------------------------------------------------"
 BF_CURRENT_PATH="$CURRENT_PATH"
 
 if [ "$DETECT_STATUS" = "FAIL" ]; then
-    if [ -f "$PROFILE_FILE" ]; then
-        backup "$PROFILE_FILE"
-        install -m 0644 -o root -g root -- "$PROFILE_SRC" "$PROFILE_FILE"
-        EFFECTIVE_PATH="$(env -i bash --noprofile --norc -lc '. /etc/profile; printf %s "$PATH"')"
-        export PATH="$EFFECTIVE_PATH"
-        log "$GREEN[RESULT] /etc/profile shifted$RESET"
-        CURRENT_PATH="$PATH"
-        REMEDIATE_STATUS="PASS"
+    DO_REMEDIATE="no"
+    read -rp "Do you want remediate? (Y/n): " answer
+    case "$answer" in
+        [Yy]|"")
+            DO_REMEDIATE="yes"
+            ;;
+        [Nn])
+            ;;
+    esac
+    if [ "$DO_REMEDIATE" = "yes" ]; then 
+        if [ -f "$PROFILE_FILE" ]; then
+            backup "$PROFILE_FILE"
+            install -m 0644 -o root -g root -- "$PROFILE_SRC" "$PROFILE_FILE"
+            EFFECTIVE_PATH="$(env -i bash --noprofile --norc -lc '. /etc/profile; printf %s "$PATH"')"
+            export PATH="$EFFECTIVE_PATH"
+            log "$GREEN[RESULT] /etc/profile shifted$RESET"
+            CURRENT_PATH="$PATH"
+            REMEDIATE_STATUS="PASS"
+        fi
     fi
 else
     log "${BOLD}[INFO]${RESET} PATH is properly configured"
@@ -96,7 +107,7 @@ cat > "$JSON" <<EOF
     "service": ["PATH"],
     "protocol": "",
     "threat": ["Search-path hijacking", "Service/boot persistence by PATH interception", "Command execution as delivery vector"],
-    "TTP": ["T1574", "T1543.002", "T1059"],
+    "TTP": ["T1574.007", "T1574.008", "T1574.009", "T1059"],
     "files_checked": ["$PROFILE_FILE"],
     "results": [
       {

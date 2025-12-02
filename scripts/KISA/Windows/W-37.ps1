@@ -77,7 +77,6 @@ try {
                 $remediate_status = "FAIL"
             }
         }
-        
     } else {
         Write-Host "[RESULT] The permissions on the SAM file are properly configured." -ForegroundColor Green
         $remediate_status = "PASS"

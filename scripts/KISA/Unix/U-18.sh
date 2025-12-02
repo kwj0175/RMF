@@ -107,28 +107,37 @@ log "------------------------------------"
 BF_IPTABLES_SETTING=$IPTABLES_SETTING
 
 if [ "$DETECT_STATUS" = "FAIL" ] && [ "$IPTABLES_SETTING" = "no" ]; then
-    # backup "/etc/rc.d/init.d/iptables"
-    backup "/etc/sysconfig/iptables"
+    DO_REMEDIATE="no"
+    read -rp "Do you want remediate? (Y/n): " answer
+    case "$answer" in
+        [Yy]|"")
+            DO_REMEDIATE="yes"
+            ;;
+        [Nn])
+            ;;
+    esac
+    if [ "$DO_REMEDIATE" = "yes" ]; then
+        backup "/etc/sysconfig/iptables"
 
-    read -rp "Enter CIDR on port ${PORT_SSH} (comma or space separated): " CIDRS_RAW
-    CIDRS_RAW="${CIDRS_RAW//,/ }"
-    CIDRS_RAW="${CIDRS_RAW//  / }"
+        read -rp "Enter CIDR on port ${PORT_SSH} (comma or space separated): " CIDRS_RAW
+        CIDRS_RAW="${CIDRS_RAW//,/ }"
+        CIDRS_RAW="${CIDRS_RAW//  / }"
 
-    for c in $CIDRS_RAW; do
-        [ -z "$c" ] && continue
-        log "$GREEN[RESULT] Accept from $c -> tcp dport ${PORT_SSH} $RESET"
-        iptables -A INPUT -p tcp -s "$c" --dport "$PORT_SSH" -j ACCEPT
-    done
+        for c in $CIDRS_RAW; do
+            [ -z "$c" ] && continue
+            log "$GREEN[RESULT] Accept from $c -> tcp dport ${PORT_SSH} $RESET"
+            iptables -A INPUT -p tcp -s "$c" --dport "$PORT_SSH" -j ACCEPT
+        done
 
-    log "$GREEN[RESULT] Reject others -> tcp dport ${PORT_SSH} $RESET"
-    iptables -A INPUT -p tcp --dport "$PORT_SSH" -j REJECT --reject-with tcp-reset
+        log "$GREEN[RESULT] Reject others -> tcp dport ${PORT_SSH} $RESET"
+        iptables -A INPUT -p tcp --dport "$PORT_SSH" -j REJECT --reject-with tcp-reset
 
-    # if /etc/rc.d/init.d/iptables save; then
-    if iptables-save > /etc/sysconfig/iptables; then
-        IPTABLES_SETTING="yes"
-        REMEDIATE_STATUS="PASS"
-    else
-        REMEDIATE_STATUS="FAIL"
+        if iptables-save > /etc/sysconfig/iptables; then
+            IPTABLES_SETTING="yes"
+            REMEDIATE_STATUS="PASS"
+        else
+            REMEDIATE_STATUS="FAIL"
+        fi
     fi
 else
     log "$BOLD[RESULT] IP/PORT access restriction already set$RESET"
@@ -148,7 +157,7 @@ cat > "$JSON" <<EOF
     "service": ["ssh", "iptables", "TCP Wrapper"],
     "protocol": "",
     "threat": ["Brute force attcks", "Clear-text credential exposure", "Remote service exploitation", "Information disclosure", "UDP reflection", "Lateral movement"],
-    "TTP": ["T1110", "T1040", "T1210", "T1190", "T1595", "T1498.002", "T1021"],
+    "TTP": ["T1110", "T1210", "T1190", "T1595", "T1498.002", "T1021"],
     "files_checked": ["$FILE_DENY", "$FILE_ALLOW"]
   },
   "results": [

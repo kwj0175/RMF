@@ -96,26 +96,32 @@ try {
     Write-Host "----------------------------"
 
     if ($detect_status -eq "FAIL") {
-        $bk = "C:\W32_BACKUP_$ts"
-        New-Item -ItemType Directory -Force -Path $bk | Out-Null
-        $dst = Join-Path $bk "WindowsUpdate_AutoUpdate.hiv"
-        & reg.exe save "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update" "$dst" /y
-        Write-Host "[BACKUP] backup file: $dst"
+        $remediate_answer = Read-Host "Do you want to remediate? [Y/n]"
+
+        $doRemediate = [string]::IsNullOrWhiteSpace($remediate_answer) -or
+                        $remediate_answer.Trim() -match '^(?i)y(es)?$'
+        if ($doRemediate) {
+            $bk = "C:\W32_BACKUP_$ts"
+            New-Item -ItemType Directory -Force -Path $bk | Out-Null
+            $dst = Join-Path $bk "WindowsUpdate_AutoUpdate.hiv"
+            & reg.exe save "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update" "$dst" /y
+            Write-Host "[BACKUP] backup file: $dst"
+            
+            try {
+                $regPath = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update'
+                if (-not (Test-Path $regPath)) {
+                    New-Item -Path $regPath -Force | Out-Null
+                }
         
-        try {
-            $regPath = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update'
-            if (-not (Test-Path $regPath)) {
-                New-Item -Path $regPath -Force | Out-Null
+                New-ItemProperty -Path $regPath -Name 'AUOptions' -PropertyType DWord -Value 3 -Force | Out-Null
+                Set-Service -Name 'wuauserv' -StartupType Automatic -ErrorAction Stop
+                Start-Service -Name 'wuauserv' -ErrorAction Stop
+                $auto_update_setting = "yes"
+                $remediate_status = "PASS"
+            } catch {
+                $remediate_status = "FAIL"
             }
-    
-            New-ItemProperty -Path $regPath -Name 'AUOptions' -PropertyType DWord -Value 3 -Force | Out-Null
-            Set-Service -Name 'wuauserv' -StartupType Automatic -ErrorAction Stop
-            Start-Service -Name 'wuauserv' -ErrorAction Stop
-            $auto_update_setting = "yes"
-            $remediate_status = "PASS"
-        } catch {
-            $remediate_status = "FAIL"
-        }
+        }                
     } else {
         Write-Host "[RESULT] The latest hotfix has been correctly implemented and reflected in the system." -ForegroundColor Green
         $remediate_status = "PASS"
