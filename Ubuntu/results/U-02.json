@@ -1,0 +1,31 @@
+{
+  "date": "2026-03-02T10:01:00+09:00",
+  "control_family": ["AC-2", "AC-6"],
+  "check_target": "패스워드 복잡성 설정",
+  "discussion": "양호: 패스워드 복잡성 정책이 적절히 설정되어 있습니다.\n취약: 패스워드 최소 길이 또는 복잡성 요건이 미흡합니다.",
+  "check_content": "#cat /etc/security/pwquality.conf\nminlen = 8\nminclass = 3",
+  "fix_text": "/etc/security/pwquality.conf 편집:\nminlen = 8\nminclass = 3\ndcredit = -1\nucredit = -1\nlcredit = -1\nocredit = -1",
+  "payload": {
+    "severity": "medium",
+    "port": [],
+    "service": [],
+    "protocol": [],
+    "threat": ["Brute Force"],
+    "TTP": ["T1110"],
+    "files_checked": ["/etc/security/pwquality.conf", "/etc/pam.d/common-password"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "FAIL",
+      "minlen": "6",
+      "minclass": "1"
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "minlen": "8",
+      "minclass": "3"
+    }
+  ]
+}

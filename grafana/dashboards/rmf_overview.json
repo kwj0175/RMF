@@ -1,0 +1,125 @@
+{
+  "id": null,
+  "uid": "rmf-overview",
+  "title": "RMF Security Overview",
+  "tags": ["rmf", "kisa"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "panels": [
+    {
+      "id": 1,
+      "title": "전체 PASS / FAIL",
+      "type": "piechart",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "datasource": { "type": "postgres", "uid": "${DS_RMF_POSTGRESQL}" },
+      "options": {
+        "pieType": "pie",
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT detect_status AS metric, COUNT(*) AS value FROM scan_results GROUP BY detect_status",
+          "format": "table",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "심각도별 분포",
+      "type": "barchart",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "datasource": { "type": "postgres", "uid": "${DS_RMF_POSTGRESQL}" },
+      "options": {
+        "orientation": "vertical",
+        "xTickLabelRotation": 0,
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT severity AS metric, COUNT(*) AS value FROM scan_results GROUP BY severity ORDER BY CASE severity WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 END",
+          "format": "table",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "카테고리별 FAIL 현황",
+      "type": "barchart",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "datasource": { "type": "postgres", "uid": "${DS_RMF_POSTGRESQL}" },
+      "options": {
+        "orientation": "horizontal",
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT\n  CASE\n    WHEN CAST(SPLIT_PART(check_id, '-', 2) AS INT) BETWEEN 1 AND 9 THEN '계정 관리'\n    WHEN CAST(SPLIT_PART(check_id, '-', 2) AS INT) BETWEEN 10 AND 22 THEN '파일 및 디렉토리 관리'\n    WHEN CAST(SPLIT_PART(check_id, '-', 2) AS INT) BETWEEN 23 AND 58 THEN '서비스 관리'\n    WHEN CAST(SPLIT_PART(check_id, '-', 2) AS INT) = 59 THEN '패치 관리'\n    ELSE '로그 관리'\n  END AS category,\n  COUNT(*) FILTER (WHERE detect_status = 'FAIL') AS fail_count\nFROM scan_results\nGROUP BY category\nORDER BY fail_count DESC",
+          "format": "table",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "항목별 점검 결과",
+      "type": "table",
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 8 },
+      "datasource": { "type": "postgres", "uid": "${DS_RMF_POSTGRESQL}" },
+      "fieldConfig": {
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "detect_status" },
+            "properties": [
+              {
+                "id": "custom.displayMode",
+                "value": "color-text"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  { "type": "value", "options": { "PASS": { "color": "green", "index": 0 }, "FAIL": { "color": "red", "index": 1 } } }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "severity" },
+            "properties": [
+              {
+                "id": "custom.displayMode",
+                "value": "color-text"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  { "type": "value", "options": { "high": { "color": "red", "index": 0 }, "medium": { "color": "orange", "index": 1 }, "low": { "color": "blue", "index": 2 } } }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT check_id, check_target, severity, detect_status, remediate_status, date FROM scan_results ORDER BY check_id",
+          "format": "table",
+          "refId": "A"
+        }
+      ]
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "DS_RMF_POSTGRESQL",
+        "type": "datasource",
+        "pluginId": "postgres",
+        "hide": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "date": "2026-03-02T10:04:00+09:00",
+  "control_family": ["AU-2", "AU-9"],
+  "check_target": "syslog 서비스 활성화 여부 확인",
+  "discussion": "양호: syslog(rsyslog/syslog-ng) 서비스가 활성화되어 있습니다.\n취약: 로그 수집 서비스가 비활성화되어 보안 이벤트 추적이 불가능합니다.",
+  "check_content": "#systemctl is-active rsyslog\n#systemctl is-active syslog",
+  "fix_text": "systemctl enable rsyslog --now",
+  "payload": {
+    "severity": "high",
+    "port": [514],
+    "service": ["rsyslog", "syslog"],
+    "protocol": ["UDP", "TCP"],
+    "threat": ["Defense Evasion"],
+    "TTP": ["T1562.002"],
+    "files_checked": ["/etc/rsyslog.conf", "/var/log/syslog"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "FAIL",
+      "rsyslog_active": "no",
+      "syslog_active": "no"
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "rsyslog_active": "yes"
+    }
+  ]
+}

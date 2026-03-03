@@ -1,0 +1,30 @@
+{
+  "date": "2026-03-02T10:03:00+09:00",
+  "control_family": ["SC-7"],
+  "check_target": "불필요한 서비스(finger) 비활성화",
+  "discussion": "양호: finger 서비스가 비활성화되어 있습니다.\n취약: finger 서비스가 활성화되어 사용자 정보가 노출될 수 있습니다.",
+  "check_content": "#systemctl is-active finger\n#dpkg -l finger 2>/dev/null",
+  "fix_text": "apt remove finger -y\nsystemctl disable finger --now",
+  "payload": {
+    "severity": "low",
+    "port": [79],
+    "service": ["finger"],
+    "protocol": ["TCP"],
+    "threat": ["Information Disclosure"],
+    "TTP": ["T1592"],
+    "files_checked": ["/etc/inetd.conf", "/etc/xinetd.d/finger"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "finger_installed": "no",
+      "finger_active": "no"
+    },
+    {
+      "phase": "remediate",
+      "status": "SKIPPED",
+      "reason": "detect PASS — 조치 불필요"
+    }
+  ]
+}

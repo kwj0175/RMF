@@ -1,0 +1,35 @@
+{
+    "date": "2026-03-02T15:37:53+0000",
+    "control_family": ["AC-2", "IA-2", "AC-17"],
+    "check_target": "Restrict remote root login",
+    "discussion": "Good: Remote terminal services are not used, or if used, direct root login is blocked.\nVulnerable: When remote terminal services are used, direct root login is permitted.",
+    "check_content": "[Telnet]\n#cat /etc/pam.d/login\nauth required /lib/security/pam_securetty.so\n#cat /etc/securetty\nNo configuration entries for pts/0 ~ pts/x are present.\n[SSH]\n#cat /etc/ssh/sshd_config\nPermitRootLogin no",
+    "fix_text": "[Telnet]\nStep 1) In /etc/securetty, remove or comment out the pts/0 ~ pts/x entries.\nStep 2) Edit or newly add the /etc/pam.d/login file.\n(Before) #auth required /lib/security/pam_securetty.so\n(After) auth required /lib/security/pam_securetty.so\n[SSH]\nStep 1) Open /etc/ssh/sshd_config with vi.\nStep 2) Configure as follows:\n(Before) #PermitRootLogin yes\n(After) PermitRootLogin no",
+    "payload": {
+        "severity": "high",
+        "port": [22, 23],
+        "service": ["telnet", "ssh"],
+        "protocol": ["TCP"],
+        "threat":[],
+        "TTP": [],
+        "files_checked": ["/etc/pam.d/login", "/etc/securetty", "/etc/ssh/sshd_config"]
+    },
+    "results": [
+        {
+        "phase": "detect",
+        "status": "PASS",
+        "telnet_active": "no",
+        "telnet_root_allowed": "no",
+        "ssh_active": "no",
+        "ssh_root_allowed": "no"
+        },
+        {
+        "phase": "remediate",
+        "status": "PASS",
+        "telnet_active": "no",
+        "telnet_root_allowed": "no",
+        "ssh_active": "no",
+        "ssh_root_allowed": "no"
+        }
+    ]
+}

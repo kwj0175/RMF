@@ -1,0 +1,30 @@
+{
+  "date": "2026-03-02T10:02:00+09:00",
+  "control_family": ["AC-2"],
+  "check_target": "계정 잠금 임계값 설정",
+  "discussion": "양호: 로그인 실패 5회 이하에서 계정이 잠금됩니다.\n취약: 계정 잠금 설정이 없거나 임계값이 너무 높습니다.",
+  "check_content": "#grep pam_tally2 /etc/pam.d/common-auth\nauth required pam_tally2.so deny=5 unlock_time=300",
+  "fix_text": "/etc/pam.d/common-auth에 추가:\nauth required pam_tally2.so deny=5 unlock_time=300",
+  "payload": {
+    "severity": "medium",
+    "port": [],
+    "service": [],
+    "protocol": [],
+    "threat": ["Brute Force"],
+    "TTP": ["T1110"],
+    "files_checked": ["/etc/pam.d/common-auth"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "deny": "5",
+      "unlock_time": "300"
+    },
+    {
+      "phase": "remediate",
+      "status": "SKIPPED",
+      "reason": "detect PASS — 조치 불필요"
+    }
+  ]
+}
