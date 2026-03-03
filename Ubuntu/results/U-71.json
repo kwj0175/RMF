@@ -1,0 +1,33 @@
+{
+    "date": "2026-03-03T04:39:50-0800",
+    "control_family": ["SI-11"],
+    "check_target": "Hiding Apache Web Service Information",
+    "discussion": "Good: If ServerTokens Prod and ServerSignature are set to Off Vulnerable: If ServerTokens Prod and ServerSignature are not set to Off",
+    "check_content": "Set the Prod option in the ServerTokens directive and the Off option in the ServerSignature directive",
+    "fix_text": "Step 1) Open the /[Apache_home]/conf/httpd.conf file using the vi editor. #vi /[Apache_home]/conf/httpd.conf Step 2) Set the Prod option in the ServerTokens directive of all configured directories and the Off option in the ServerSignature Off directive (if it doesn't already exist, insert a new one).",
+    "payload": {
+        "severity": "low",
+        "port": [80, 443],
+        "service": ["httpd", "apache2", "http"],
+        "protocol": ["TCP"],
+        "threat": ["Information Leakage (Server version, OS type, modules)", "Reconnaissance"],
+        "TTP": ["T1592", "T1595"],
+        "files_checked": ["/etc/apache2/conf-enabled/security.conf"]
+    },
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "apache_active": "no",
+            "token_set": "N/A",
+            "signature_set": "N/A"
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "apache_active": "no",
+            "token_set": "N/A",
+            "signature_set": "N/A"
+        }
+    ]
+}

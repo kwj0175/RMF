@@ -1,0 +1,13 @@
+[2026-03-03 04:37:04] =============================================================
+[2026-03-03 04:37:04] \t\t[U-20] Anonymous FTP Deactivation
+[2026-03-03 04:37:04] =============================================================
+[2026-03-03 04:37:04] [INFO] Time: 2026-03-03T04:37:04-0800
+[2026-03-03 04:37:04] [INFO] Target files: /etc/passwd, vsftpd.conf, proftpd.conf
+[2026-03-03 04:37:04] \n======================= Detect Result =======================
+[2026-03-03 04:37:04] [OK] Detect status: PASS
+[2026-03-03 04:37:04] [OK] No Anonymous FTP vulnerabilities detected across all cases.
+[2026-03-03 04:37:04] =============================================================\n
+[2026-03-03 04:37:04] [INFO] Execution Completed.
+[2026-03-03 04:37:04] [INFO] Log Path    : /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-20.log
+[2026-03-03 04:37:04] [INFO] JSON Path   : /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-20.json
+[2026-03-03 04:37:04] [INFO] Backup Path : /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/backup/U-20/

@@ -1,0 +1,31 @@
+{
+    "date": "2026-03-03T04:38:35-0800",
+    "control_family": ["SC-7"],
+    "check_target": "Check if a specific group is configured to allow the use of the 'su' command.",
+    "discussion": "Good: Usage of the 'su' command is restricted to a specific group. (※ Note: Restriction is not required if only the root account is used without general user accounts.)\nVulnerable: All users are allowed to use the 'su' command.",
+    "check_content": "Restrict 'su' command usage for general users\nStep 1) Create a group (Request the group name to create; 'wheel' is commonly used)\nStep 2) Change the group ownership of the 'su' command to the authorized group\nStep 3) Change the permissions of the 'su' command (4750)\nStep 4) Add accounts that require 'su' access to the newly created group (Request accounts to add)\n※ For LINUX, configuration using PAM (Pluggable Authentication Module) is available.",
+    "fix_text": "Step 1) Create a 'wheel' group (if the 'wheel' group does not exist)\nStep 2) Change the group ownership of the 'su' command\nStep 3) Change the permissions of the 'su' command\nStep 4) Add accounts authorized to use the 'su' command to the 'wheel' group\nAlternatively, manually edit the /etc/group file to add the necessary accounts.",
+    "payload": {
+        "severity": "low",
+        "port": [],
+        "service": [],
+        "protocol": [],
+        "threat": ["[Opportunistic Attacker](https://www.syteca.com/en/blog/opportunistic-insiders)", "Compromised Account"],
+        "TTP": ["T1110.001", "T1548.001", "T1078.003"],
+        "files_checked": ["/usr/bin/su"]
+    },
+    "results": [
+        {
+            "phase": "detect",
+            "status": "FAIL",
+            "su_owned_group": "root",
+            "su_access_permissions": "4755"
+        },
+        {
+            "phase": "remediate",
+            "status": "SKIPPED",
+            "su_owned_group": "root",
+            "su_access_permissions": "4755"
+        }
+    ]
+}

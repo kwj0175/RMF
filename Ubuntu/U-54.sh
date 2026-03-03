@@ -156,6 +156,7 @@ remediate() {
 
     if [ "$DO_REMEDIATE" == "no" ]; then
         log_info "Remediation skipped by user request."
+        REMEDIATE_STATUS="SKIPPED"
         return
     fi
 

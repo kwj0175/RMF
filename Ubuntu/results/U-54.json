@@ -1,0 +1,29 @@
+{
+  "date": "2026-03-03T04:38:37-0800",
+  "control_family": ["CM-7"],
+  "check_target": "Session Timeout Setting",
+  "discussion": "Compliant (good): Session timeout is set to 600 seconds (10 minutes) or less. Vulnerable: Session timeout is not set to 600 seconds (10 minutes) or less.",
+  "check_content": "#cat /etc/profile(.profile) TMOUT=600 export TMOUT",
+  "fix_text": "Configure session timeout to disconnect after 600 seconds of inactivity.",
+  "payload": {
+    "severity": "low",
+    "port": [],
+    "service": [],
+    "protocol": [],
+    "threat": [],
+    "TTP": [],
+    "files_checked": ["/etc/profile.d/tmout.sh"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "FAIL",
+      "Session timeout setting": "no"
+    },
+    {
+      "phase": "remediate",
+      "status": "SKIPPED",
+      "Session timeout setting": "no"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "date": "2026-03-03T04:38:22-0800",
+  "control_family": ["AC-3", "AC-6"],
+  "check_target": "Separation of Web Service Areas",
+  "discussion": "Good: DocumentRoot is configured as a separate directory.\nVulnerable: DocumentRoot is configured as the default directory.",
+  "check_content": "If the DocumentRoot is configured to a default path (e.g., /usr/local/apache/htdocs, /usr/local/apache2/htdocs, /var/www/html), it must be reconfigured in a separate directory (e.g., /www) distinct from system-critical directories such as /etc, /bin, /sbin, and /usr",
+  "fix_text": "Step 1) Open the httpd.conf file located in /[Apache_home]/conf/ using a text editor (e.g., vi).\nStep 2) Modify the DocumentRoot directive to specify a separate directory, ensuring it replaces any default paths such as /usr/local/apache/htdocs, /usr/local/apache2/htdocs, or /var/www/html.",
+  "payload": {
+    "severity": "high",
+    "port": [80],
+    "service": ["httpd", "apache2"],
+    "protocol": ["TCP"],
+    "threat": [
+      "Privilege Escalation",
+      "Unauthorized System File Access",
+      "Information Disclosure"
+    ],
+    "TTP": [
+      "T1078.004",
+      "T1552.001",
+      "T1083"
+    ],
+    "files_checked": []
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "N/A",
+      "document_root": "N/A"
+    },
+    {
+      "phase": "remediate",
+      "status": "SKIPPED",
+      "document_root": "N/A"
+    }
+  ]
+}

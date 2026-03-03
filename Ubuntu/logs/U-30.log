@@ -1,0 +1,10 @@
+==============================================================================
+               [U-30] Sendmail Version Check
+==============================================================================
+[37m[INFO] Target: ubuntu (192.168.239.172) | Time: 2026-03-03T04:38:20-0800[0m
+============================== Detect Result ===============================
+[32m[1m[OK] Detect Status: PASS (Sendmail is not running)[0m
+==============================================================================
+[37m[INFO] Process completed. Log: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-30.log | JSON: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-30.json[0m
+[37m[INFO] Backups saved to: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/backup/U-30[0m
+==============================================================================

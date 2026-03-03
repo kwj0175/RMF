@@ -1,0 +1,33 @@
+{
+  "date": "2026-03-03T04:36:44-0800",
+  "control_family": ["IA-5"],
+  "check_target": "Shadow password scheme (pwconv)",
+  "discussion": "Good: /etc/passwd uses shadow scheme (2nd field is x for all accounts) and /etc/shadow exists.\nVulnerable: /etc/passwd contains password hashes (non-x) or /etc/shadow is missing, which may expose password hashes and enable offline cracking.",
+  "check_content": "[Linux]\n# cat /etc/passwd\n(Ensure 2nd field is 'x' for all accounts)\n# test -e /etc/shadow\n(Ensure /etc/shadow exists when using shadow scheme)",
+  "fix_text": "[Linux]\nStep 1) Backup /etc/passwd (and /etc/shadow if exists).\nStep 2) If /etc/passwd contains non-x password fields, run: pwconv",
+  "payload": {
+    "severity": "high",
+    "port": [],
+    "service": [],
+    "protocol": [],
+    "threat": ["Password hash exposure", "Offline password cracking"],
+    "TTP": ["T1003.008"],
+    "files_checked": ["/etc/passwd", "/etc/shadow"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "shadow_in_use": "yes",
+      "non_x_user_count": "0",
+      "non_x_users_top": ""
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "shadow_in_use": "yes",
+      "non_x_user_count": "0",
+      "non_x_users_top": ""
+    }
+  ]
+}

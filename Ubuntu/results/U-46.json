@@ -1,0 +1,29 @@
+{
+  "date": "2026-03-03T04:38:35-0800",
+  "control_family": ["SC-7"],
+  "check_target": "Verify that the minimum password length is set to at least 8 characters.",
+  "discussion": "Good: The minimum password length is set to at least 8 characters.\nVulnerable: The minimum password length is set to less than 8 characters.",
+  "check_content": "Modify the password policy configuration file to set the minimum password length to at least 8 characters.",
+  "fix_text": "Step 1) Open the '/etc/login.defs' file using the 'vi' editor.\nStep 2) Modify or insert the entry as follows:\n  (Before) PASS_MIN_LEN 0\n  (After) PASS_MIN_LEN 8 (Recommended: 8 or higher)",
+  "payload": {
+    "severity": "medium",
+    "port": [],
+    "service": [],
+    "protocol": [],
+    "threat": ["Credential Stuffing"],
+    "TTP": ["T1110.001", "T1110.003", "T1078"],
+    "files_checked": ["/etc/login.defs"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "FAIL",
+      "min_password_length": "0"
+    },
+    {
+      "phase": "remediate",
+      "status": "SKIPPED",
+      "min_password_length": "0"
+    }
+  ]
+}

@@ -342,7 +342,7 @@ main() {
   detect
   INITIAL_DETECT_STATUS="$DETECT_STATUS"
 
-  remediate
+  remediate "$@"
 
   write_json
 

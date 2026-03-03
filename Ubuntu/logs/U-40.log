@@ -1,0 +1,14 @@
+[2026-03-03 04:38:22] ================================================================
+[2026-03-03 04:38:22]       [U-40] Web Service File Upload/Download Capacity Limit    
+[2026-03-03 04:38:22] ================================================================
+[2026-03-03 04:38:22] [INFO] 2026-03-03T04:38:22-0800
+[2026-03-03 04:38:22] [INFO] assessment file: /etc/apache2/apache2.conf
+[2026-03-03 04:38:22] 
+[2026-03-03 04:38:22] ========================= Detect Result =========================
+[2026-03-03 04:38:22] [OK] Detect status: PASS
+[2026-03-03 04:38:22] [OK] Apache service is not active
+[2026-03-03 04:38:22] =================================================================
+[2026-03-03 04:38:22] 
+[2026-03-03 04:38:22] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-40.log
+[2026-03-03 04:38:22] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-40.json
+[2026-03-03 04:38:22] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/backup/U-40 no backup

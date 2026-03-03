@@ -1,0 +1,43 @@
+{
+  "date": "2026-03-03T04:39:31-0800",
+  "control_family": ["AC-6"],
+  "check_target": "FTP service check",
+  "discussion": "Good: FTP service is disabled.\nVulnerable: FTP service is active.",
+  "check_content": "Check FTP daemon processes (vsftpd/proftpd/in.ftpd/pure-ftpd), port 21 listening, and inetd/xinetd ftp configuration.",
+  "fix_text": "Step 1) Stop/disable FTP daemons (vsftpd/proftpd/pure-ftpd).\nStep 2) Comment out ftp service lines in /etc/inetd.conf if present.\nStep 3) If /etc/xinetd.d/ftp exists and disable=no, set disable=yes and restart xinetd/inetd.",
+  "payload": {
+    "severity": "medium",
+    "port": [21],
+    "service": ["ftp", "vsftpd", "proftpd", "inetd", "xinetd"],
+    "protocol": ["TCP"],
+    "threat": ["Cleartext credential exposure", "Traffic sniffing", "Brute force against login"],
+    "TTP": ["T1040", "T1110", "T1021"],
+    "files_checked": ["/etc/inetd.conf", "/etc/xinetd.d/ftp"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "ftp_processes_found": "no",
+      "ftp_process_list": "",
+      "port21_listening": "no",
+      "inetd_ftp_line": "no",
+      "xinetd_ftp_enabled": "no",
+      "systemd_vsftpd": "inactive",
+      "systemd_proftpd": "inactive",
+      "systemd_pure_ftpd": "inactive"
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "ftp_processes_found": "no",
+      "ftp_process_list": "",
+      "port21_listening": "no",
+      "inetd_ftp_line": "no",
+      "xinetd_ftp_enabled": "no",
+      "systemd_vsftpd": "inactive",
+      "systemd_proftpd": "inactive",
+      "systemd_pure_ftpd": "inactive"
+    }
+  ]
+}

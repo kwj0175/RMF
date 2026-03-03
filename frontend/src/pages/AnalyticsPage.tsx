@@ -1,10 +1,10 @@
 import { ExternalLink } from "lucide-react";
 
-const GRAFANA_URL = "http://localhost:3000";
+const GRAFANA_URL = "http://localhost:8030";
 
 const PANELS = [
   { title: "전체 PASS / FAIL", panelId: 1 },
-  { title: "심각도별 분포", panelId: 2 },
+  { title: "중요도별 분포", panelId: 2 },
   { title: "카테고리별 FAIL 현황", panelId: 3 },
 ];
 

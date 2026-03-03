@@ -1,0 +1,24 @@
+{
+  "date": "2026-03-03T04:38:21-0800",
+  "control_family": ["SC-7", "AC-18"],
+  "check_target": "Web Service Upper Directory Access Restriction",
+  "payload": {
+    "severity": "high",
+    "service": ["apache2"],
+    "files_checked": ["/etc/apache2/apache2.conf"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "Apache active": "no",
+      "AllowOverride setting": "Apache service not active"
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "Apache active": "no",
+      "AllowOverride setting": "Apache service not active"
+    }
+  ]
+}

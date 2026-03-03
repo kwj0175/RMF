@@ -142,12 +142,14 @@ init_path() {
 # ==============================================================================
 MODE_REMEDIATION=false
 MODE_AUTO_CONFIRM=false
+MODE_NO_REMEDIATE=false
 while [[ $# -gt 0 ]]; do
     case "$1" in
         -f|--fix) MODE_REMEDIATION=true; shift ;;
         -y|--yes) MODE_AUTO_CONFIRM=true; shift ;;
+        -n|--no)  MODE_NO_REMEDIATE=true; shift ;;
         -c|--config) log_info "No config option supported"; shift 2 ;;
-        -h|--help) echo "Usage: $0 [-f|--fix] [-y|--yes]"; exit 0 ;;
+        -h|--help) echo "Usage: $0 [-f|--fix] [-y|--yes] [-n|--no]"; exit 0 ;;
         *) log_error "Unknown option: $1"; exit 1 ;;
     esac
 done
@@ -203,7 +205,7 @@ detect() {
 remediate() {
     if [ "$MODE_REMEDIATION" != true ]; then
         log_info "Remediation mode disabled. Skipping remediation."
-        remediate_status="N/A"
+        remediate_status="SKIPPED"
         return
     fi
     if [ "$detect_status" != "FAIL" ]; then
@@ -213,21 +215,23 @@ remediate() {
     fi
 
     local DO_REMEDIATE="no"
-    if [ "$MODE_AUTO_CONFIRM" != true ]; then
+    if [ "$MODE_NO_REMEDIATE" = true ]; then
+        DO_REMEDIATE="no"
+    elif [ "$MODE_AUTO_CONFIRM" = true ]; then
+        DO_REMEDIATE="yes"
+    else
         read -rp "Do you want to remediate? (Y/n): " answer
         case "$answer" in
             [Yy]|"") DO_REMEDIATE="yes" ;;
             [Nn]) DO_REMEDIATE="no" ;;
             *) DO_REMEDIATE="yes" ;;
         esac
-    else
-        DO_REMEDIATE="yes"
     fi
     log_file "[INFO] Do you want to remediate? (Y/n): $DO_REMEDIATE"
 
     if [ "$DO_REMEDIATE" == "no" ]; then
         log_info "Remediation skipped by user request."
-        remediate_status="N/A"
+        remediate_status="SKIPPED"
         return
     fi
 

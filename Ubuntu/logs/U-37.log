@@ -1,0 +1,14 @@
+[2026-03-03 04:38:21] ================================================================
+[2026-03-03 04:38:21]      [U-37] Web Service Upper Directory Access Restriction      
+[2026-03-03 04:38:21] ================================================================
+[2026-03-03 04:38:21] [INFO] 2026-03-03T04:38:21-0800
+[2026-03-03 04:38:22] [INFO] assessment file: /etc/apache2/apache2.conf
+[2026-03-03 04:38:22] 
+[2026-03-03 04:38:22] ========================= Detect Result =========================
+[2026-03-03 04:38:22] [OK] Detect status: PASS
+[2026-03-03 04:38:22] [OK] Apache service not active
+[2026-03-03 04:38:22] =================================================================
+[2026-03-03 04:38:22] 
+[2026-03-03 04:38:22] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-37.log
+[2026-03-03 04:38:22] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-37.json
+[2026-03-03 04:38:22] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/backup/U-37 no backup

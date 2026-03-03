@@ -80,7 +80,7 @@ remediate() {
         printf "Proceed with remediation? (Y/n): "
         read answer < /dev/tty
     fi
-    case "$answer" in [Yy]|"") ;; *) log_info "Remediation skipped."; REMEDIATE_STATUS="FAIL"; return ;; esac
+    case "$answer" in [Yy]|"") ;; *) log_info "Remediation skipped."; REMEDIATE_STATUS="SKIPPED"; return ;; esac
 
     log_info "Starting remediation..."
     backup "/etc/login.defs"

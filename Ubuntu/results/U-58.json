@@ -1,0 +1,29 @@
+{
+    "date": "2026-03-03T04:38:37-0800",
+    "control_family": ["AC-17", "IA-2"],
+    "check_target": "Manage the existence of the directory designated as the home directory",
+    "discussion": "Compliant: No accounts were found with an unassigned home directory. Vulnerable: One or more accounts were found with an unassigned home directory.",
+    "check_content": "Verify whether a home directory is assigned for each user account # cat /etc/passwd",
+    "fix_text": "Step 1) Delete user accounts without a home directory Linux command: # userdel <user_name> Step 2) Assign a home directory to user accounts without one Edit /etc/passwd: # vi /etc/passwd Example (home directory set to /): test:x:501:501::/:/bin/bash Example (corrected home directory: / → /home/test): test:x:501:501::/home/test:/bin/bash",
+    "payload": {
+        "severity": "medium",
+        "port": [],
+        "service": [],
+        "protocol": [],
+        "threat": [],
+        "TTP": [],
+        "files_checked": ["/etc/passwd"]
+    },
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "Users without a home directory": ""
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "Users without a home directory": ""
+        }
+    ]
+}

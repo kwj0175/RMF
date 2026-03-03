@@ -1,0 +1,33 @@
+{
+  "date": "2026-03-03T04:38:37-0800",
+  "control_family": ["AC-3"],
+  "check_target": "Set the owner and permissions of the hosts.lpd file",
+  "discussion": "Compliant (Good): The hosts.lpd file is deleted, or—if it must be used—the file is owned by root and has permissions set to 600. Vulnerable: The hosts.lpd file is not deleted, or the file is not owned by root, or its permissions are not set to 600.",
+  "check_content": "ls –l /etc/hosts.lpd rw------- root <hosts.lpd>",
+  "fix_text": "Step 1) Delete the hosts.lpd file # rm -rf /etc/hosts.lpd Step 2) Change the file permissions (if the hosts.lpd file is required) # chmod 600 /etc/hosts.lpd Step 3) Change the owner to root (if the hosts.lpd file is required) # chown root /etc/hosts.lpd",
+  "payload": {
+        "severity": "low",
+        "port": [515],
+        "service": ["LPD"],
+        "protocol": ["TCP", "LPD"],
+        "threat": [],
+        "TTP": [],
+        "files_checked": ["/etc/hosts.lpd"]
+  },
+  "results": [
+    {
+        "phase": "detect",
+        "status": "PASS",
+        "hosts.lpd file exist": "no",
+        "hosts.lpd owner": "N/A",
+        "hosts.lpd permission": "N/A"
+    },
+    {
+        "phase": "remediate",
+        "status": "PASS",
+        "hosts.lpd file exist": "no",
+        "hosts.lpd owner": "N/A",
+        "hosts.lpd permission": "N/A"
+    }
+  ]
+}

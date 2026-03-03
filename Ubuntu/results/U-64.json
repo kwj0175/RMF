@@ -1,0 +1,37 @@
+{
+  "date": "2026-03-03T04:39:42-0800",
+  "control_family": ["SC-7"],
+  "check_target": "FTP root account access restriction",
+  "discussion": "Good: FTP service is disabled, or if enabled, root login is blocked.\nVulnerable: FTP service is enabled and root login is allowed.",
+  "check_content": "Check whether FTP service is active and verify root login is blocked by ftpusers/user_list deny settings (or ProFTPD RootLogin off).",
+  "fix_text": "If FTP is used, block direct root login.\n- vsftpd/pure-ftpd/general: add or uncomment 'root' in ftpusers/user_list deny file(s).\n- proftpd: set 'RootLogin off' in proftpd configuration and restart the service.",
+  "payload": {
+    "severity": "medium",
+    "port": [21],
+    "service": ["ftp", "vsftpd", "proftpd", "pure-ftpd"],
+    "protocol": ["TCP"],
+    "threat": ["Credential sniffing over cleartext", "Root account compromise"],
+    "TTP": ["T1040", "T1078", "T1110"],
+    "files_checked": ["/etc/ftpusers", "/etc/ftpd/ftpusers", "/etc/vsftpd/ftpusers", "/etc/vsftpd/user_list", "/etc/vsftpd.ftpusers", "/etc/vsftpd.user_list", "/etc/vsftpd.conf", "/etc/proftpd/proftpd.conf", "/etc/proftpd.conf"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "ftp_service_active": "no",
+      "ftp_service_type": "none",
+      "root_login_blocked": "yes",
+      "checked_file": "",
+      "backup_files": []
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "ftp_service_active": "no",
+      "ftp_service_type": "none",
+      "root_login_blocked": "yes",
+      "checked_file": "",
+      "backup_files": []
+    }
+  ]
+}

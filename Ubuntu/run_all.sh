@@ -20,29 +20,75 @@ SCRIPTS=(
   U-63 U-64 U-65 U-66 U-67 U-68 U-69 U-70 U-71
 )
 
-TOTAL=0; OK=0; ERR=0; SKIP=0
+TOTAL=0; PASS_COUNT=0; FAIL_COUNT=0; ERR_COUNT=0; SKIP_COUNT=0
+
+# Per-script result summary (populated after each run)
+declare -a SUMMARY_LINES=()
+
+get_detect_status() {
+  local id="$1"
+  local json_file="$SCRIPT_DIR/results/${id}.json"
+  if [ ! -f "$json_file" ]; then
+    echo "NO_JSON"
+    return
+  fi
+  # Extract the detect phase status from JSON
+  local status
+  status=$(grep -A3 '"phase": "detect"' "$json_file" | grep '"status"' | head -1 | sed 's/.*"status":[[:space:]]*"\([^"]*\)".*/\1/')
+  if [ -z "$status" ]; then
+    echo "PARSE_ERR"
+  else
+    echo "$status"
+  fi
+}
 
 for id in "${SCRIPTS[@]}"; do
   script="$SCRIPT_DIR/${id}.sh"
   if [ ! -f "$script" ]; then
-    echo "[SKIP] $id — not found"
-    ((SKIP++)) || true
+    echo "[SKIP] $id — script not found"
+    SUMMARY_LINES+=("$(printf '  %-6s  %-8s  %s' "$id" "SKIP" "script not found")")
+    ((SKIP_COUNT++)) || true
     continue
   fi
   ((TOTAL++)) || true
   echo ""
-  echo "════════════════════════════════════════"
-  echo "[RUN] $id"
-  echo "════════════════════════════════════════"
   if bash "$script" $PASS_ARG; then
-    ((OK++)) || true
+    exit_ok=true
   else
+    exit_ok=false
     echo "[WARN] $id exited with non-zero status"
-    ((ERR++)) || true
   fi
+
+  detect_status=$(get_detect_status "$id")
+
+  if [ "$exit_ok" = false ]; then
+    status_label="ERR"
+    ((ERR_COUNT++)) || true
+  elif [ "$detect_status" = "PASS" ]; then
+    status_label="PASS"
+    ((PASS_COUNT++)) || true
+  elif [ "$detect_status" = "FAIL" ]; then
+    status_label="FAIL"
+    ((FAIL_COUNT++)) || true
+  elif [ "$detect_status" = "NO_JSON" ]; then
+    status_label="ERR"
+    ((ERR_COUNT++)) || true
+    detect_status="no result JSON"
+  else
+    status_label="ERR"
+    ((ERR_COUNT++)) || true
+  fi
+
+  SUMMARY_LINES+=("$(printf '  %-6s  %-8s  detect=%s' "$id" "$status_label" "$detect_status")")
 done
 
 echo ""
-echo "════════════════════════════════════════"
-echo "Summary: Total=$TOTAL  OK=$OK  ERR=$ERR  SKIP=$SKIP"
-echo "════════════════════════════════════════"
+echo "════════════════════════════════════════════════════════════════"
+echo "  Per-Script Detect Results"
+echo "════════════════════════════════════════════════════════════════"
+for line in "${SUMMARY_LINES[@]}"; do
+  echo "$line"
+done
+echo "════════════════════════════════════════════════════════════════"
+echo "  Summary: Total=$TOTAL  PASS=$PASS_COUNT  FAIL=$FAIL_COUNT  ERR=$ERR_COUNT  SKIP=$SKIP_COUNT"
+echo "════════════════════════════════════════════════════════════════"

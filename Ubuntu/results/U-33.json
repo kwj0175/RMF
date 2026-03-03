@@ -1,0 +1,31 @@
+{
+  "date": "2026-03-03T04:38:20-0800",
+  "control_family": ["CM-6"],
+  "check_target": "DNS BIND Security Version Check",
+  "discussion": "Good: A secure version of BIND is in use.\nVulnerable: An outdated, vulnerable version of BIND is in use.",
+  "check_content": "# named -v",
+  "fix_text": "Update BIND to the latest security patch using the system package manager (apt/yum).",
+  "payload": {
+    "severity": "high",
+    "port": [53],
+    "service": ["bind"],
+    "protocol": ["UDP", "TCP"],
+    "threat": ["DNS Cache Poisoning"],
+    "TTP": ["T1584"],
+    "files_checked": ["named"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "bind_active": "no",
+      "bind_version": "N/A"
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "bind_active": "no",
+      "bind_version": "N/A"
+    }
+  ]
+}

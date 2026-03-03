@@ -1,0 +1,38 @@
+{
+  "date": "2026-03-03T04:39:49-0800",
+  "control_family": ["AC-6"],
+  "check_target": "SNMP Community String complexity (U-67)",
+  "discussion": "Good: SNMP community string is not 'public'/'private' (or SNMP config not present: N/A).\nVulnerable: community string uses 'public' or 'private'.",
+  "check_content": "Check /etc/snmp/snmpd.conf for rocommunity/rwcommunity/com2sec directives containing 'public' or 'private' (case-insensitive).",
+  "fix_text": "Replace default community strings ('public'/'private') with a hard-to-guess value and ensure clients use the same value. Restart SNMP service if in use.",
+  "payload": {
+    "severity": "medium",
+    "port": [161, 162],
+    "service": ["snmp", "snmpd"],
+    "protocol": ["UDP"],
+    "threat": ["Information disclosure", "Unauthorized monitoring", "Device enumeration"],
+    "TTP": ["T1046", "T1082"],
+    "files_checked": ["/etc/snmp/snmpd.conf"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "applicable": "no",
+      "conf_exists": "no",
+      "vulnerable_found": "no",
+      "vulnerable_count": "0",
+      "vulnerable_lines": ""
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "conf_exists": "no",
+      "vulnerable_found": "no",
+      "vulnerable_count": "0",
+      "vulnerable_lines": "",
+      "new_community_masked": "n/a",
+      "backup_files": []
+    }
+  ]
+}

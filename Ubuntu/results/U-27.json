@@ -1,0 +1,21 @@
+{
+  "date": "2026-03-03T04:38:19-0800",
+  "control_family": ["CM-7"],
+  "check_target": "RPC Service Check",
+  "discussion": "Vulnerable: Unnecessary RPC services are running (e.g., cmsd, ttdbserverd, sadmind).\nGood: Unnecessary RPC services are disabled.",
+  "check_content": "Check for active RPC services in Inetd, Xinetd, and Systemd.",
+  "fix_text": "Step 1) Comment out services in /etc/inetd.conf.\nStep 2) Disable xinetd services.\nStep 3) Stop and disable systemd units.",
+  "payload": {
+    "severity": "high",
+    "port": [],
+    "service": ["rpc.cmsd", "rpc.ttdbserverd", "sadmind", "rusersd", "walld", "sprayd", "rstatd", "rpc.nisd", "rexd", "rpc.pcnfsd", "rpc.statd", "rpc.ypupdated", "rpc.rquotad", "kcms_server", "cachefsd"],
+    "protocol": ["TCP", "UDP"],
+    "threat": ["Buffer Overflow", "DoS", "Remote Execution"],
+    "TTP": ["T1210", "T1068"],
+    "files_checked": ["/etc/inetd.conf", "/etc/xinetd.d/*"]
+  },
+  "results": [
+    { "phase": "detect", "status": "PASS", "rpc_services_active": "no" },
+    { "phase": "remediate", "status": "PASS", "rpc_services_active": "no" }
+  ]
+}

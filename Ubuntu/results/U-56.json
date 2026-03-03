@@ -1,0 +1,29 @@
+{
+  "date": "2026-03-03T04:38:37-0800",
+  "control_family": ["AC-3"],
+  "check_target": "UMASK setting management",
+  "discussion": "Compliant (Good): The UMASK value is set to 022 or higher. Vulnerable: The UMASK value is not set to 022 or higher.",
+  "check_content": "#vi /etc/profile UMASK=022",
+  "fix_text": "Step 1) Open the /etc/profile file using the vi editor. Step 2) Modify the file as shown below, or add the following lines if they do not exist: umask 022 export umask",
+  "payload": {
+    "severity": "medium",
+    "port": [],
+    "service": [],
+    "protocol": [],
+    "threat": [],
+    "TTP": [],
+    "files_checked": ["/etc/profile"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "FAIL",
+      "UMASK setting": "not set"
+    },
+    {
+      "phase": "remediate",
+      "status": "SKIPPED",
+      "UMASK setting": "not set"
+    }
+  ]
+}

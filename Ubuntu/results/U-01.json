@@ -1,5 +1,5 @@
 {
-    "date": "2026-03-02T15:37:53+0000",
+    "date": "2026-03-03T04:36:43-0800",
     "control_family": ["AC-2", "IA-2", "AC-17"],
     "check_target": "Restrict remote root login",
     "discussion": "Good: Remote terminal services are not used, or if used, direct root login is blocked.\nVulnerable: When remote terminal services are used, direct root login is permitted.",

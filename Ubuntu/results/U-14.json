@@ -1,0 +1,31 @@
+{
+  "date": "2026-03-03T04:37:00-0800",
+  "control_family": ["AC-2"],
+  "check_target": "User environment files ownership and permissions",
+  "discussion": "Good: Home environment file owner is root or the account owner, and Other does not have write permission.\nVulnerable: The owner is inappropriate or Others have write permission.",
+  "check_content": "Check owner and permissions of .profile, .bashrc, etc. in home directories",
+  "fix_text": "Step 1) Change owner to account owner: # chown <user> <file>\nStep 2) Remove group/other write permission: # chmod go-w <file>",
+  "payload": {
+    "severity": "medium",
+    "port": [],
+    "service": ["shell", "user environment"],
+    "protocol": [],
+    "threat": ["Unauthorized environment modification", "User service manipulation"],
+    "TTP": ["T1546.004", "T1037"],
+    "files_checked": ["Home environment files (.bashrc, .profile, etc)"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "owner": "N/A",
+      "permissions": "N/A"
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "owner": "verified",
+      "permissions": "verified"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "date": "2026-03-03T04:37:24-0800",
+  "control_family": ["AC-6", "SC-28"],
+  "check_target": "cron related files permissions",
+  "discussion": "Good: cron files are owned by root and permissions are <= 640.\nVulnerable: cron files have weak permissions or non-root owner.",
+  "check_content": "Check ownership and permissions for /etc/crontab, /etc/cron.*, /var/spool/cron.",
+  "fix_text": "Change owner to root (chown root) and permissions to 640 or 750 (chmod 640).",
+  "payload": {
+    "severity": "high",
+    "files_checked": ["/etc/crontab", "/etc/cron.*", "/var/spool/cron"]
+  },
+  "results": [
+    { "phase": "detect", "status": "FAIL" },
+    { "phase": "remediate", "status": "SKIPPED" }
+  ]
+}

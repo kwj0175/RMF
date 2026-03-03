@@ -1,30 +1,31 @@
 {
-  "date": "2026-03-02T10:02:00+09:00",
-  "control_family": ["AC-2"],
-  "check_target": "계정 잠금 임계값 설정",
-  "discussion": "양호: 로그인 실패 5회 이하에서 계정이 잠금됩니다.\n취약: 계정 잠금 설정이 없거나 임계값이 너무 높습니다.",
-  "check_content": "#grep pam_tally2 /etc/pam.d/common-auth\nauth required pam_tally2.so deny=5 unlock_time=300",
-  "fix_text": "/etc/pam.d/common-auth에 추가:\nauth required pam_tally2.so deny=5 unlock_time=300",
+  "date": "2026-03-03T04:36:44-0800",
+  "control_family": ["IA-5", "AC-7"],
+  "check_target": "Set account lockout threshold",
+  "discussion": "Good: Account lockout threshold is configured to 10 or fewer failed authentication attempts.\nVulnerable: Account lockout threshold is not configured, or is configured to a value greater than 10.",
+  "check_content": "[Linux]\n#cat /etc/security/faillock.conf\n(Check deny value)\n\nor\n\n#cat /etc/pam.d/system-auth\n(Check pam_tally.so or pam_faillock.so lines for deny=<N>)",
+  "fix_text": "[Linux]\nStep 1) Set account lockout threshold to 10 or less.\n- If using /etc/security/faillock.conf: set 'deny = 10'\n- If using PAM in /etc/pam.d/system-auth: set 'deny=10' on pam_tally.so or pam_faillock.so lines",
   "payload": {
-    "severity": "medium",
+    "severity": "high",
     "port": [],
     "service": [],
     "protocol": [],
-    "threat": ["Brute Force"],
+    "threat": ["Brute Force Attack", "Dictionary Attack", "Account compromise due to repeated login failures"],
     "TTP": ["T1110"],
-    "files_checked": ["/etc/pam.d/common-auth"]
+    "files_checked": ["/etc/security/faillock.conf", "/etc/pam.d/system-auth"]
   },
   "results": [
     {
       "phase": "detect",
       "status": "PASS",
-      "deny": "5",
-      "unlock_time": "300"
+      "lock_limit_found": "10",
+      "engine": "faillock.conf"
     },
     {
       "phase": "remediate",
-      "status": "SKIPPED",
-      "reason": "detect PASS — 조치 불필요"
+      "status": "PASS",
+      "lock_limit_found": "10",
+      "engine": "faillock.conf"
     }
   ]
 }

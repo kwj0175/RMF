@@ -1,0 +1,48 @@
+{
+  "date": "2026-03-03T04:39:50-0800",
+  "control_family": ["SI-4", "SC-7"],
+  "check_target": "NFS config file permission (U-69)",
+  "discussion": "Good: NFS access control config file owner is root and permission is 644 or less (or config file not present: N/A).\nVulnerable: owner is not root or permission is greater than 644.",
+  "check_content": "Check NFS access control config file (/etc/exports on Linux/AIX/HP-UX or /etc/dfs/dfstab on Solaris) for owner=root and permission<=644.",
+  "fix_text": "Set owner to root and permission to 644. (chown root:root <file>; chmod 644 <file>)",
+  "payload": {
+    "severity": "medium",
+    "port": [2049],
+    "service": ["nfs"],
+    "protocol": ["TCP", "UDP"],
+    "threat": ["Unauthorized modification of NFS exports", "Unauthorized mount and data exposure"],
+    "files_checked": ["/etc/exports", "/etc/dfs/dfstab"],
+    "required_owner": "root",
+    "required_max_perm": "644"
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "applicable": "no",
+      "file_path": "n/a",
+      "conf_exists": "no",
+      "owner_before": "n/a",
+      "perm_before": "n/a",
+      "owner_after": "n/a",
+      "perm_after": "n/a",
+      "required_owner": "root",
+      "required_max_perm": "644",
+      "backup_files": []
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "applicable": "no",
+      "file_path": "n/a",
+      "conf_exists": "no",
+      "owner_before": "n/a",
+      "perm_before": "n/a",
+      "owner_after": "n/a",
+      "perm_after": "n/a",
+      "required_owner": "root",
+      "required_max_perm": "644",
+      "backup_files": []
+    }
+  ]
+}

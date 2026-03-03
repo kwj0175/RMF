@@ -1,0 +1,34 @@
+{
+  "date": "2026-03-03T04:36:59-0800",
+  "control_family": ["IA-5"],
+  "check_target": "/etc/hosts file owner and permission",
+  "discussion": "Good: /etc/hosts is owned by root and permission is 600 or more restrictive.\nVulnerable: /etc/hosts owner is not root or permission is more permissive than 600, which may allow unauthorized modification of host resolution.",
+  "check_content": "[Linux]\n# ls -l /etc/hosts\n- Owner must be root\n- Permission must be 600 or lower",
+  "fix_text": "[Linux]\nStep 1) Backup /etc/hosts.\nStep 2) Set owner to root and permission to 600.\n- chown root:root /etc/hosts\n- chmod 600 /etc/hosts",
+  "payload": {
+    "severity": "high",
+    "port": [],
+    "service": [],
+    "protocol": [],
+    "threat": [],
+    "TTP": [],
+    "files_checked": ["/etc/hosts"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "FAIL",
+      "owner": "root",
+      "group": "root",
+      "mode": "644"
+    },
+    {
+      "phase": "remediate",
+      "status": "SKIPPED",
+      "owner": "root",
+      "group": "root",
+      "mode": "644",
+      "backup_files_top": []
+    }
+  ]
+}

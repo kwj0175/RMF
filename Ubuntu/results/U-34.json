@@ -1,0 +1,31 @@
+{
+  "date": "2026-03-03T04:38:21-0800",
+  "control_family": ["CM-6"],
+  "check_target": "DNS Zone Transfer Restriction",
+  "discussion": "Good: Zone transfer is restricted to authorized servers.\nVulnerable: Zone transfer is allowed to 'any' or option is missing (Default Allow).",
+  "check_content": "# grep -i \"allow-transfer\" /etc/bind/named.conf.options",
+  "fix_text": "Step 1) Open /etc/bind/named.conf.options.\nStep 2) Add or update: allow-transfer { none; };\nStep 3) Restart BIND service.",
+  "payload": {
+    "severity": "medium",
+    "port": [53],
+    "service": ["bind"],
+    "protocol": ["TCP"],
+    "threat": ["Information Leakage"],
+    "TTP": ["T1590"],
+    "files_checked": ["/etc/bind/named.conf.options", "/etc/bind/named.conf.local"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "dns_active": "no",
+      "zone_transfer": "N/A"
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "dns_active": "no",
+      "zone_transfer": "N/A"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+[2026-03-03 04:38:38] =============================================================
+[2026-03-03 04:38:38] \t\t[U-60] Allow ssh remote access
+[2026-03-03 04:38:38] =============================================================
+[2026-03-03 04:38:38] [INFO] 2026-03-03T04:38:38-0800
+[2026-03-03 04:38:38] [INFO] assessment file(ssh): ssh.socket ssh.service sshd.service
+[2026-03-03 04:38:38] [INFO] assessment file(telnet): telnet.socket xinetd.service inetd.service openbsd-inetd.service
+[2026-03-03 04:38:38] [INFO] assessment file(rservices): xinetd.service inetd.service openbsd-inetd.service
+[2026-03-03 04:38:38] [INFO] assessment file(ftp): vsftpd.service proftpd.service pure-ftpd.service
+[2026-03-03 04:38:58] [INFO] service=ssh unit=N/A active=no
+[2026-03-03 04:39:11] [INFO] service=telnet unit=N/A active=no
+[2026-03-03 04:39:21] [INFO] service=rservices unit=N/A active=no
+[2026-03-03 04:39:31] [INFO] service=ftp unit=N/A active=no
+[2026-03-03 04:39:31] \n======================= Detect Result =======================
+[2026-03-03 04:39:31] [OK] Detect status: PASS
+[2026-03-03 04:39:31] [OK] Remote service use: no (no remote service active or installed)
+[2026-03-03 04:39:31] =============================================================\n
+[2026-03-03 04:39:31] [INFO] Not vulnerable. Remediation skipped.

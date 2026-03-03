@@ -1,0 +1,31 @@
+{
+  "date": "2026-03-03T04:38:20-0800",
+  "control_family": ["AC-6"],
+  "check_target": "Sendmail Spam Relay Restriction",
+  "discussion": "Good: Sendmail relays are restricted to localhost or specific IPs.\nVulnerable: Sendmail allows open relaying (* RELAY).",
+  "check_content": "Check /etc/mail/access for wildcards (* RELAY) and verify /etc/mail/sendmail.cf existence.",
+  "fix_text": "Step 1) Edit /etc/mail/access.\nStep 2) Comment out lines with wildcards (* RELAY).\nStep 3) Run 'makemap hash /etc/mail/access < /etc/mail/access'.",
+  "payload": {
+    "severity": "high",
+    "port": [25],
+    "service": ["sendmail"],
+    "protocol": ["TCP"],
+    "threat": ["Spam Propagation", "Blacklisting"],
+    "TTP": ["T1583.003", "T1071"],
+    "files_checked": ["/etc/mail/access", "/etc/mail/sendmail.cf"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "sendmail_active": "no",
+      "relay_setting": "N/A"
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "sendmail_active": "no",
+      "relay_setting": "N/A"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+    "date": "2026-03-03T04:37:03-0800",
+    "control_family": ["AC-6", "CM-6"],
+    "check_target": "Checking for non-existent device files in /dev",
+    "discussion": "Good: All files in /dev are valid device files. Vulnerable: Normal files exist in /dev, potentially hiding rootkits.",
+    "check_content": "Scan for files in /dev that are not character or block devices",
+    "fix_text": "Step 1) Find non-device files: find /dev -type f\nStep 2) Remove suspicious files: rm <file>",
+    "payload": {
+        "severity": "high",
+        "service": ["File System Integrity"],
+        "threat": ["Rootkit hiding", "Unauthorized system modification"],
+        "files_checked": ["/dev directory contents"]
+    },
+    "results": [
+        { "phase": "detect", "status": "PASS" },
+        { "phase": "remediate", "status": "PASS" }
+    ]
+}

@@ -1,0 +1,53 @@
+{
+  "date": "2026-03-03T04:39:42-0800",
+  "control_family": ["IA-5"],
+  "check_target": "at file owner and permission settings",
+  "discussion": "Good: at command is restricted and related access files (if present) are owned by root with permission <= 640.\nVulnerable: at command is usable by other users or related files have improper owner/permission.",
+  "check_content": "Check /usr/bin/at owner and whether 'other' permissions are disabled. Check /etc/at.allow and /etc/at.deny owner(root) and permission(<=640) if files exist.",
+  "fix_text": "Set /usr/bin/at owner to root and restrict permission (chmod 4750). If /etc/at.allow or /etc/at.deny exists, set owner root and permission 640.",
+  "payload": {
+    "severity": "medium",
+    "port": [],
+    "service": ["atd"],
+    "protocol": [],
+    "threat": ["Abuse of scheduled job execution"],
+    "TTP": [],
+    "files_checked": ["/usr/bin/at", "/etc/at.allow", "/etc/at.deny"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "at_binary_exists": "no",
+      "at_owner_root": "N/A",
+      "at_other_disabled": "N/A",
+      "at_permission": "N/A",
+      "at_allow_exists": "no",
+      "at_allow_owner_root": "N/A",
+      "at_allow_perm_ok": "N/A",
+      "at_allow_permission": "N/A",
+      "at_deny_exists": "no",
+      "at_deny_owner_root": "N/A",
+      "at_deny_perm_ok": "N/A",
+      "at_deny_permission": "N/A",
+      "backup_files": []
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "at_binary_exists": "no",
+      "at_owner_root": "N/A",
+      "at_other_disabled": "N/A",
+      "at_permission": "N/A",
+      "at_allow_exists": "no",
+      "at_allow_owner_root": "N/A",
+      "at_allow_perm_ok": "N/A",
+      "at_allow_permission": "N/A",
+      "at_deny_exists": "no",
+      "at_deny_owner_root": "N/A",
+      "at_deny_perm_ok": "N/A",
+      "at_deny_permission": "N/A",
+      "backup_files": []
+    }
+  ]
+}

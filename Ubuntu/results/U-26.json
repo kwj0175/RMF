@@ -1,0 +1,21 @@
+{
+  "date": "2026-03-03T04:38:18-0800",
+  "control_family": ["CM-7"],
+  "check_target": "Disable Automount Service",
+  "discussion": "Vulnerable: Automount service (autofs) is running.\nGood: Automount service is disabled.",
+  "check_content": "Check if automount/autofs service or processes are active.",
+  "fix_text": "Step 1) Stop autofs service.\nStep 2) Disable autofs service from startup.",
+  "payload": {
+    "severity": "medium",
+    "port": [],
+    "service": ["automount", "autofs"],
+    "protocol": [],
+    "threat": ["Unauthorized Mounting", "Privilege Escalation"],
+    "TTP": ["T1098"],
+    "files_checked": ["/etc/rc.d/rc*.d/*", "/usr/lib/systemd/system/autofs.service"]
+  },
+  "results": [
+    { "phase": "detect", "status": "PASS", "automount_active": "no", "automount_enabled": "no" },
+    { "phase": "remediate", "status": "PASS", "automount_active": "no", "automount_enabled": "no" }
+  ]
+}

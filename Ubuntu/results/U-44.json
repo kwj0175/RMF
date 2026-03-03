@@ -1,30 +1,29 @@
 {
-  "date": "2026-03-02T10:03:00+09:00",
-  "control_family": ["SC-7"],
-  "check_target": "불필요한 서비스(finger) 비활성화",
-  "discussion": "양호: finger 서비스가 비활성화되어 있습니다.\n취약: finger 서비스가 활성화되어 사용자 정보가 노출될 수 있습니다.",
-  "check_content": "#systemctl is-active finger\n#dpkg -l finger 2>/dev/null",
-  "fix_text": "apt remove finger -y\nsystemctl disable finger --now",
+  "date": "2026-03-03T04:38:34-0800",
+  "control_family": ["IA-2"],
+  "check_target": "Prohibit UID 0 for Non-Root Account",
+  "discussion": "Good: No account exists with the same UID as the root account.\nVulnerable: An account exists with the same UID as the root account.",
+  "check_content": "If an account with UID 0 exists, verify a valid UID and change it to a different one using direct file modification followed by usermod, then reboot.",
+  "fix_text": "Step 1) Modify the UID in /etc/passwd using sed to bypass process checks.\nStep 2) Run usermod to finalize account settings.\nStep 3) Reboot the system.",
   "payload": {
-    "severity": "low",
-    "port": [79],
-    "service": ["finger"],
-    "protocol": ["TCP"],
-    "threat": ["Information Disclosure"],
-    "TTP": ["T1592"],
-    "files_checked": ["/etc/inetd.conf", "/etc/xinetd.d/finger"]
+    "severity": "medium",
+    "port": [],
+    "service": [],
+    "protocol": [],
+    "threat": ["Malicious Attacker", "APT Group"],
+    "TTP": ["T1136.001", "T1098", "T1078.003", "T1070.006"],
+    "files_checked": ["/etc/passwd"]
   },
   "results": [
     {
       "phase": "detect",
       "status": "PASS",
-      "finger_installed": "no",
-      "finger_active": "no"
+      "non_root_users_with_uid_0": []
     },
     {
       "phase": "remediate",
       "status": "SKIPPED",
-      "reason": "detect PASS — 조치 불필요"
+      "non_root_users_with_uid_0": []
     }
   ]
 }

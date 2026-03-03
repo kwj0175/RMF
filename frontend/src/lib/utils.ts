@@ -31,11 +31,20 @@ export function statusColor(status: string) {
   }
 }
 
+const CATEGORY_MAP: Record<string, number[]> = {
+  "계정 관리":            [1, 2, 3, 4, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54],
+  "파일 및 디렉토리 관리": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 55, 56, 57, 58, 59],
+  "서비스 관리":          [19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33,
+                           34, 35, 36, 37, 38, 39, 40, 41, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71],
+  "패치 관리":            [42],
+  "로그 관리":            [43, 72],
+};
+
+const _numToCategory = new Map<number, string>(
+  Object.entries(CATEGORY_MAP).flatMap(([cat, nums]) => nums.map((n) => [n, cat]))
+);
+
 export function categoryOf(checkId: string): string {
   const num = parseInt(checkId.split("-")[1], 10);
-  if (num >= 1 && num <= 9) return "계정 관리";
-  if (num >= 10 && num <= 22) return "파일 및 디렉토리 관리";
-  if (num >= 23 && num <= 58) return "서비스 관리";
-  if (num === 59) return "패치 관리";
-  return "로그 관리";
+  return _numToCategory.get(num) ?? "기타";
 }

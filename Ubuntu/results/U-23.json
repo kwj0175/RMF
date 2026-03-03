@@ -1,0 +1,21 @@
+{
+  "date": "2026-03-03T04:37:24-0800",
+  "control_family": ["CM-7"],
+  "check_target": "DoS Vulnerable Service Deactivation",
+  "discussion": "Vulnerable: Simple TCP/UDP services are running.\nGood: echo, discard, daytime, chargen services are disabled.",
+  "check_content": "Check for simple services in Inetd, Xinetd, and Systemd.",
+  "fix_text": "Step 1) Disable services in configuration files.\nStep 2) Stop systemd units.",
+  "payload": {
+    "severity": "high",
+    "port": [7, 9, 13, 19],
+    "service": ["echo", "discard", "daytime", "chargen"],
+    "protocol": ["TCP", "UDP"],
+    "threat": ["DoS", "Amplification Attack"],
+    "TTP": ["T1498"],
+    "files_checked": ["/etc/inetd.conf", "/etc/xinetd.d/*"]
+  },
+  "results": [
+    { "phase": "detect", "status": "PASS", "dos_services_active": "no" },
+    { "phase": "remediate", "status": "PASS", "dos_services_active": "no" }
+  ]
+}

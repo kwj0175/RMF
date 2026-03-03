@@ -1,0 +1,33 @@
+{
+  "date": "2026-03-03T04:38:36-0800",
+  "control_family": ["SC-7"],
+  "check_target": "Prohibit GIDs without corresponding accounts",
+  "discussion": "Compliant (Good): Unnecessary groups that are not required for system administration or operation have been removed.\nVulnerable: Unnecessary groups that are not required for system administration or operation exist on the system.",
+  "check_content": "#cat /etc/group\n #cat /etc/passwd",
+  "fix_text": "Groups that have no associated user accounts and are not used for system administration or operation, as well as groups that do have associated user accounts but are not used for system administration or operation, shall be removed in accordance with the security configuration procedures below.",
+  "payload": {
+    "severity": "low",
+    "port": [],
+    "service": [],
+    "protocol": [],
+    "threat": [],
+    "TTP": [],
+    "files_checked": ["/etc/passwd", "/etc/group"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "Missing primary GID referenced in passwd": "0",
+      "Stale group members not in passwd": "0",
+      "Unused group candidates": "0"
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "Missing primary GID referenced in passwd": "0",
+      "Stale group members not in passwd": "0",
+      "Unused group candidates": "0"
+    }
+  ]
+}

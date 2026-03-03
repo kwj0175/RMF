@@ -1,0 +1,45 @@
+{
+  "date": "2026-03-03T04:39:42-0800",
+  "control_family": ["AC-8"],
+  "check_target": "SNMP service running/listening status",
+  "discussion": "Good: SNMP is not running and UDP 161/162 are NOT listening.\nVulnerable: SNMP is running OR UDP 161/162 are listening.",
+  "check_content": "Check snmpd/snmptrapd processes, systemd active, and UDP 161/162 listening.",
+  "fix_text": "Stop/disable/mask SNMP services and terminate listeners. If ports cannot be closed safely, apply firewall DROP as mitigation.",
+  "payload": {
+    "severity": "medium",
+    "port": [161, 162],
+    "service": ["snmp", "snmpd", "snmptrapd"],
+    "protocol": ["UDP"],
+    "threat": ["Information exposure", "Unauthorized monitoring", "Configuration disclosure"],
+    "TTP": ["T1046", "T1082"],
+    "files_checked": ["/etc/snmp/snmpd.conf"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "snmp_processes_found": "no",
+      "snmp_process_list": "",
+      "udp161_listening": "no",
+      "udp162_listening": "no",
+      "udp161_blocked_by_kisa_fw": "n/a",
+      "udp162_blocked_by_kisa_fw": "n/a",
+      "systemd_snmpd": "inactive",
+      "systemd_snmptrapd": "inactive"
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "snmp_processes_found": "no",
+      "snmp_process_list": "",
+      "udp161_listening": "no",
+      "udp162_listening": "no",
+      "udp161_blocked_by_kisa_fw": "n/a",
+      "udp162_blocked_by_kisa_fw": "n/a",
+      "systemd_snmpd": "inactive",
+      "systemd_snmptrapd": "inactive",
+      "firewall_method": "none",
+      "backup_files": []
+    }
+  ]
+}

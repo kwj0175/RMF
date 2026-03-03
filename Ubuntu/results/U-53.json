@@ -1,0 +1,33 @@
+{
+  "date": "2026-03-03T04:38:36-0800",
+  "control_family": ["AC-3"],
+  "check_target": "Audit user shells",
+  "discussion": "Compliant (good): Non-login accounts are assigned a restricted shell (e.g., /bin/false or /sbin/nologin). Vulnerable (Vulnerable): Non-login accounts are not assigned a restricted shell (e.g., /bin/false or /sbin/nologin)",
+  "check_content": "#cat /etc/passwd | egrep '^daemon|^bin|^sys|^adm|^listen|^nobody|^nobody4|^noaccess|^diag|^operator|^games|^gopher' | grep –v 'admin'",
+  "fix_text": "Assigning /bin/false or /sbin/nologin shells to non-login accounts",
+  "payload": {
+    "severity": "low",
+    "port": [],
+    "service": [],
+    "protocol": [],
+    "threat": [],
+    "TTP": [],
+    "files_checked": ["/etc/passwd"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "total_accounts": 12,
+      "vulnerable_count": 0
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "total_accounts": 12,
+      "vulnerable_count": 0,
+      "success_count": 0,
+      "fail_count": 0
+    }
+  ]
+}

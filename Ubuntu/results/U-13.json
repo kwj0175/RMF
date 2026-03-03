@@ -1,0 +1,27 @@
+{
+    "date": "2026-03-03T04:37:00-0800",
+    "control_family": ["AC-2"],
+    "check_target": "SUID, SGID configuration file inspection",
+    "discussion": "Good: No unnecessary SUID/SGID bits on major executable files.\nVulnerable: Unnecessary or suspicious SUID/SGID bits are set on files.",
+    "check_content": "Scan for files with 4000 or 2000 permissions owned by root",
+    "fix_text": "Step 1) Identify unnecessary SUID/SGID files\nStep 2) Remove the bit: # chmod -s <file_name>",
+    "payload": {
+        "severity": "medium",
+        "port": [],
+        "service": ["system safety"],
+        "protocol": [],
+        "threat": ["Privilege escalation via SUID/SGID exploitation"],
+        "TTP": ["T1548.001"],
+        "files_checked": ["/usr/bin", "/usr/sbin", "/bin", "/sbin"]
+    },
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS"
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS"
+        }
+    ]
+}

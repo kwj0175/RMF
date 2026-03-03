@@ -1,0 +1,31 @@
+{
+  "date": "2026-03-03T04:38:20-0800",
+  "control_family": ["AC-6"],
+  "check_target": "Restrict Sendmail execution by ordinary users",
+  "discussion": "Good: The 'restrictqrun' option is set.\nVulnerable: Ordinary users can execute the mail queue.",
+  "check_content": "# grep -i \"PrivacyOptions\" /etc/mail/sendmail.cf",
+  "fix_text": "Step 1) Open /etc/mail/sendmail.cf.\nStep 2) Add 'restrictqrun' to PrivacyOptions.\nStep 3) Restart Sendmail service.",
+  "payload": {
+    "severity": "medium",
+    "port": [25],
+    "service": ["sendmail"],
+    "protocol": ["TCP"],
+    "threat": ["Mail Queue Manipulation"],
+    "TTP": ["T1586"],
+    "files_checked": ["/etc/mail/sendmail.cf"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "sendmail_active": "no",
+      "restrictqrun_setting": "N/A"
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "sendmail_active": "no",
+      "restrictqrun_setting": "N/A"
+    }
+  ]
+}

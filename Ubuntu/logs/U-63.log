@@ -1,0 +1,10 @@
+[2026-03-03 04:39:42] ============================================================
+[2026-03-03 04:39:42]            [U-63] ftpusers File Owner and Permission
+[2026-03-03 04:39:42] ============================================================
+[2026-03-03 04:39:42] [INFO] 2026-03-03T04:39:42-0800
+[2026-03-03 04:39:42] [INFO] assessment file: /etc/ftpusers, /etc/ftpd/ftpusers, /etc/vsftpd/ftpusers, /etc/vsftpd/user_list, /etc/vsftpd.ftpusers, /etc/vsftpd.user_list
+[2026-03-03 04:39:42] ====================== Detect Result ======================
+[2026-03-03 04:39:42] [OK] Detect Status: PASS
+[2026-03-03 04:39:42] [OK] ftpusers file exists: NO
+[2026-03-03 04:39:42] ===========================================================
+[2026-03-03 04:39:42] [INFO] ftpusers file owner/permission are properly configured. No change required.

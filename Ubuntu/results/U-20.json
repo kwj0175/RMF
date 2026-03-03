@@ -1,0 +1,27 @@
+{
+    "date": "2026-03-03T04:37:04-0800",
+    "control_family": ["AC-6", "SC-7"],
+    "check_target": "Anonymous FTP",
+    "discussion": "Check and restrict anonymous FTP access across OS accounts, proftpd, and vsftpd.",
+    "check_content": "Check /etc/passwd and FTP daemon configurations.",
+    "fix_text": "Delete ftp accounts and disable anonymous access in daemon configurations.",
+    "payload": {
+        "severity": "high",
+        "port": [21],
+        "service": ["ftp"],
+        "protocol": ["TCP"],
+        "threat": ["Unauthorized Access", "Local Exploit"],
+        "TTP": ["Initial Access"],
+        "files_checked": ["/etc/passwd", "vsftpd.conf", "proftpd.conf"]
+    },
+    "results": [
+        {
+        "phase": "detect",
+        "status": "PASS"
+        },
+        {
+        "phase": "remediate",
+        "status": "PASS"
+        }
+    ]
+}

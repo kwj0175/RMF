@@ -1,0 +1,21 @@
+{
+    "date": "2026-03-03T04:37:00-0800",
+    "control_family": ["AC-12", "AC-11"],
+    "check_target": "World-writable file restriction",
+    "discussion": "Good: No files are world-writable. Vulnerable: Files exist with world-writable permissions, allowing unauthorized modification.",
+    "check_content": "Scan for files with Other-Write(2) permission across the system",
+    "fix_text": "Step 1) Find world-writable files\nStep 2) Remove Other-Write permission: # chmod o-w <file>",
+    "payload": {
+        "severity": "high",
+        "port": [],
+        "service": ["File System"],
+        "protocol": [],
+        "threat": ["Unauthorized modification", "Malicious code execution"],
+        "TTP": ["T1543", "T1210"],
+        "files_checked": ["All local files excluding virtual filesystems"]
+    },
+    "results": [
+        { "phase": "detect", "status": "PASS" },
+        { "phase": "remediate", "status": "PASS" }
+    ]
+}

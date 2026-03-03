@@ -1,0 +1,31 @@
+{
+  "date": "2026-03-03T04:38:22-0800",
+  "control_family": ["AC-18"],
+  "check_target": "Forbid Web Service Links",
+  "discussion": "Good: FollowSymLinks is disabled globally and in VirtualHosts.\nVulnerable: FollowSymLinks is enabled in Options.",
+  "check_content": "# grep -r \"Options\" /etc/apache2 | grep \"FollowSymLinks\"",
+  "fix_text": "Remove 'FollowSymLinks' from Options in all config files in /etc/apache2.",
+  "payload": {
+    "severity": "high",
+    "port": [80, 443],
+    "service": ["apache2"],
+    "protocol": ["TCP"],
+    "threat": ["Directory Traversal", "Unauthorized Access"],
+    "TTP": ["T1083", "T1553.003"],
+    "files_checked": ["/etc/apache2 (Recursive)"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "apache_active": "no",
+      "symlink_setting": "N/A"
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "apache_active": "no",
+      "symlink_setting": "N/A"
+    }
+  ]
+}

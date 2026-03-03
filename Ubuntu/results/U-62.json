@@ -1,0 +1,34 @@
+{
+  "date": "2026-03-03T04:39:41-0800",
+  "control_family": ["AC-2"],
+  "check_target": "ftp account shell restriction",
+  "discussion": "Good: ftp account is absent or has a non-login shell.\nVulnerable: ftp account has a login-capable shell.",
+  "check_content": "Check whether ftp account exists and if its login shell is restricted (e.g., /bin/false, /sbin/nologin, /usr/sbin/nologin).",
+  "fix_text": "Set ftp account shell to a non-login shell (e.g., usermod -s /bin/false ftp or usermod -s /usr/sbin/nologin ftp) after backing up /etc/passwd.",
+  "payload": {
+    "severity": "medium",
+    "port": [],
+    "service": ["ftp"],
+    "protocol": [],
+    "threat": ["Unauthorized interactive login via ftp account"],
+    "TTP": [],
+    "files_checked": ["/etc/passwd"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "ftp_account_exists": "no",
+      "ftp_shell_before": "",
+      "backup_files": []
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "ftp_account_exists": "no",
+      "ftp_shell_before": "",
+      "ftp_shell_after": "",
+      "backup_files": []
+    }
+  ]
+}

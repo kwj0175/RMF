@@ -1,31 +1,51 @@
 {
-  "date": "2026-03-02T10:01:00+09:00",
-  "control_family": ["AC-2", "AC-6"],
-  "check_target": "패스워드 복잡성 설정",
-  "discussion": "양호: 패스워드 복잡성 정책이 적절히 설정되어 있습니다.\n취약: 패스워드 최소 길이 또는 복잡성 요건이 미흡합니다.",
-  "check_content": "#cat /etc/security/pwquality.conf\nminlen = 8\nminclass = 3",
-  "fix_text": "/etc/security/pwquality.conf 편집:\nminlen = 8\nminclass = 3\ndcredit = -1\nucredit = -1\nlcredit = -1\nocredit = -1",
+  "date": "2026-03-03T04:36:44-0800",
+  "control_family": ["IA-5", "IA-2"],
+  "check_target": "Password complexity configuration",
+  "discussion": "Good: Password complexity policy is enforced (minlen >= 8, credits set, and additional checks enabled).\nVulnerable: Password complexity policy is missing or weaker than the baseline.",
+  "check_content": "Verify /etc/security/pwquality.conf contains minlen >= 8, lcredit/ucredit/dcredit/ocredit <= -1, minclass >= 3, maxrepeat <= 2, maxclassrepeat <= 3, dictcheck/usercheck/enforcing enabled, retry <= 3.",
+  "fix_text": "Edit /etc/security/pwquality.conf to include minlen=8 lcredit=-1 ucredit=-1 dcredit=-1 ocredit=-1 difok=10 minclass=3 maxrepeat=2 maxclassrepeat=3 dictcheck=1 usercheck=1 enforcing=1 retry=3.",
   "payload": {
-    "severity": "medium",
+    "severity": "high",
     "port": [],
     "service": [],
     "protocol": [],
-    "threat": ["Brute Force"],
-    "TTP": ["T1110"],
-    "files_checked": ["/etc/security/pwquality.conf", "/etc/pam.d/common-password"]
+    "threat": ["Brute Force", "Password Guessing", "Password Cracking", "Password Spraying", "Credential Stuffing", "Unsecured Credentials", "Valid Accounts"],
+    "TTP": ["T1110", "T1110.001", "T1110.002", "T1110.003", "T1110.004", "T1078", "T1552"],
+    "files_checked": ["/etc/security/pwquality.conf"]
   },
   "results": [
     {
       "phase": "detect",
       "status": "FAIL",
-      "minlen": "6",
-      "minclass": "1"
+      "pwquality_minlen": "<none>",
+      "pwquality_lcredit": "<none>",
+      "pwquality_ucredit": "<none>",
+      "pwquality_dcredit": "<none>",
+      "pwquality_ocredit": "<none>",
+      "pwquality_minclass": "<none>",
+      "pwquality_maxrepeat": "<none>",
+      "pwquality_maxclassrepeat": "<none>",
+      "pwquality_dictcheck": "<none>",
+      "pwquality_usercheck": "<none>",
+      "pwquality_enforcing": "<none>",
+      "pwquality_retry": "<none>"
     },
     {
       "phase": "remediate",
-      "status": "PASS",
-      "minlen": "8",
-      "minclass": "3"
+      "status": "SKIPPED",
+      "pwquality_minlen": "<none>",
+      "pwquality_lcredit": "<none>",
+      "pwquality_ucredit": "<none>",
+      "pwquality_dcredit": "<none>",
+      "pwquality_ocredit": "<none>",
+      "pwquality_minclass": "<none>",
+      "pwquality_maxrepeat": "<none>",
+      "pwquality_maxclassrepeat": "<none>",
+      "pwquality_dictcheck": "<none>",
+      "pwquality_usercheck": "<none>",
+      "pwquality_enforcing": "<none>",
+      "pwquality_retry": "<none>"
     }
   ]
 }

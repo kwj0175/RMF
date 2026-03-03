@@ -1,0 +1,31 @@
+{
+    "date": "2026-03-03T04:38:36-0800",
+    "control_family": ["AC-6"],
+    "check_target": "Prohibit duplicate UIDs",
+    "discussion": "Good: No user accounts are configured with the same UID.\nVulnerable: User accounts are configured with the same UID.",
+    "check_content": "#cat /etc/passwd",
+    "fix_text": "Change the UID of user accounts configured with the same UID by using the usermod command.\n#usermod -u <new_UID> <user_name>",
+    "payload": {
+        "severity": "medium",
+        "port": [],
+        "service": [],
+        "protocol": [],
+        "threat": ["System User Recognition Issue", "Redundant Permission", "Audit Trail Issue"],
+        "TTP": ["T1078", "T1098", "T1136.001", "T1087.001", "T1036"],
+        "files_checked": ["/etc/passwd"]
+    },
+    "results": [
+        {
+        "phase": "detect",
+        "status": "PASS",
+        "uid_duplicated": "NO",
+        "duplicate_uids": "NONE"
+        },
+        {
+        "phase": "remediate",
+        "status": "PASS",
+        "uid_duplicated": "NO",
+        "duplicate_uids": "NONE"
+        }
+    ]
+}

@@ -1,0 +1,48 @@
+{
+  "date": "2026-03-03T04:39:50-0800",
+  "control_family": ["SI-2", "SI-5"],
+  "check_target": "Restrict expn, vrfy commands (U-70)",
+  "discussion": "Good: SMTP service is not used (N/A) or PrivacyOptions includes noexpn/novrfy/goaway.\nVulnerable: SMTP service is used and PrivacyOptions does NOT include noexpn/novrfy/goaway.",
+  "check_content": "If SMTP(sendmail) is active, check 'O PrivacyOptions=...' in sendmail.cf for noexpn, novrfy, or goaway.",
+  "fix_text": "Add noexpn, novrfy (or goaway) to PrivacyOptions in sendmail.cf and restart the SMTP service.",
+  "payload": {
+    "severity": "medium",
+    "port": [25],
+    "service": ["sendmail", "smtp"],
+    "protocol": ["TCP"],
+    "threat": ["Information leakage via VRFY/EXPN", "User enumeration", "Social engineering"],
+    "TTP": ["T1592", "T1595.002"],
+    "required_options": ["noexpn", "novrfy", "goaway"],
+    "files_checked": ["/etc/mail/sendmail.cf", "/etc/sendmail.cf"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "applicable": "no",
+      "smtp_active": "no",
+      "file_path": "n/a",
+      "conf_exists": "no",
+      "privacyoptions_line_before": "n/a",
+      "privacyoptions_line_after": "n/a",
+      "option_set": "n/a",
+      "options_found": "n/a",
+      "restart_status": "n/a",
+      "backup_files": []
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "applicable": "no",
+      "smtp_active": "no",
+      "file_path": "n/a",
+      "conf_exists": "no",
+      "privacyoptions_line_before": "n/a",
+      "privacyoptions_line_after": "n/a",
+      "option_set": "n/a",
+      "options_found": "n/a",
+      "restart_status": "n/a",
+      "backup_files": []
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+[2026-03-03 04:36:44] ===============================================================
+[2026-03-03 04:36:44]              [U-02] Linux Security Assessment
+[2026-03-03 04:36:44] ===============================================================
+[2026-03-03 04:36:44] [INFO] assessment time: 2026-03-03T04:36:44-0800
+[2026-03-03 04:36:44] [INFO] assessment file: /etc/security/pwquality.conf
+[2026-03-03 04:36:44] ==================== Detect Result =============================
+[2026-03-03 04:36:44] [DETECTED] Detect Status: FAIL
+[2026-03-03 04:36:44] [DETECTED] Password Policy Weak: YES
+[2026-03-03 04:36:44] [DETECTED] Noncompliant items: minlen,lcredit,ucredit,dcredit,ocredit,minclass,maxrepeat,maxclassrepeat,dictcheck,usercheck,enforcing,retry
+[2026-03-03 04:36:44] -------------------- Detected Values ---------------------------
+[2026-03-03 04:36:44] [DETECTED] Checked minlen -> <none> (>= 8)
+[2026-03-03 04:36:44] [DETECTED] Checked lcredit -> <none> (<= -1)
+[2026-03-03 04:36:44] [DETECTED] Checked ucredit -> <none> (<= -1)
+[2026-03-03 04:36:44] [DETECTED] Checked dcredit -> <none> (<= -1)
+[2026-03-03 04:36:44] [DETECTED] Checked ocredit -> <none> (<= -1)
+[2026-03-03 04:36:44] [DETECTED] Checked minclass -> <none> (>= 3)
+[2026-03-03 04:36:44] [DETECTED] Checked maxrepeat -> <none> (1..2)
+[2026-03-03 04:36:44] [DETECTED] Checked maxclassrepeat -> <none> (1..3)
+[2026-03-03 04:36:44] [DETECTED] Checked dictcheck -> <none> (>= 1)
+[2026-03-03 04:36:44] [DETECTED] Checked usercheck -> <none> (>= 1)
+[2026-03-03 04:36:44] [DETECTED] Checked enforcing -> <none> (>= 1)
+[2026-03-03 04:36:44] [DETECTED] Checked retry -> <none> (1..3)
+[2026-03-03 04:36:44] ===============================================================
+[2026-03-03 04:36:44] [DETECTED] The current password policy does not meet the security baseline.
+[2026-03-03 04:36:44] [INFO] Proceed with remediation? (Y/n): no
+[2026-03-03 04:36:44] [INFO] Remediation skipped by user request.
+[2026-03-03 04:36:44] ==================== Remediate Result =========================
+[2026-03-03 04:36:44] [OK] Remediate Status: SKIPPED
+[2026-03-03 04:36:44] ===============================================================
+[2026-03-03 04:36:44] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-02.log
+[2026-03-03 04:36:44] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-02.json
+[2026-03-03 04:36:44] [INFO] Exit.

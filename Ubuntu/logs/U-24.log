@@ -1,0 +1,11 @@
+==============================================================================
+               [U-24] NFS Service Deactivation Check
+==============================================================================
+[37m[INFO] Target: ubuntu (192.168.239.172) | Time: 2026-03-03T04:38:18-0800[0m
+============================== Detect Result ===============================
+[32m[1m[OK] Detect Status: PASS[0m
+[37m[INFO] NFS is not running. (/etc/exports check bypassed)[0m
+==============================================================================
+[37m[INFO] Process completed. Log: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-24.log | JSON: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-24.json[0m
+[37m[INFO] Backups saved to: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/backup/U-24[0m
+==============================================================================

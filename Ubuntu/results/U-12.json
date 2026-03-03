@@ -1,0 +1,21 @@
+{
+  "date": "2026-03-03T04:37:00-0800",
+  "control_family": ["AC-2"],
+  "check_target": "/etc/services file owner and permission settings",
+  "discussion": "Good: The owner is root (or bin, sys) and permission is 644 or lower.\nVulnerable: The owner is not root (or bin, sys) or permission exceeds 644.",
+  "check_content": "Check /etc/services file owner and permission",
+  "fix_text": "Step 1) Change owner to root: # chown root /etc/services\nStep 2) Change permission to 644: # chmod 644 /etc/services",
+  "payload": {
+    "severity": "medium",
+    "port": [],
+    "service": ["network services"],
+    "protocol": [],
+    "threat": ["Unauthorized service configuration changes", "System service manipulation"],
+    "TTP": ["T1562.004", "T1205"],
+    "files_checked": ["/etc/services"]
+  },
+  "results": [
+    { "phase": "detect", "status": "PASS", "owner": "root", "permissions": "644" },
+    { "phase": "remediate", "status": "PASS", "owner": "root", "permissions": "644" }
+  ]
+}

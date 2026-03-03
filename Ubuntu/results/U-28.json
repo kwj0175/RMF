@@ -1,0 +1,21 @@
+{
+  "date": "2026-03-03T04:38:19-0800",
+  "control_family": ["CM-7"],
+  "check_target": "NIS, NIS+ Service Check",
+  "discussion": "Vulnerable: Insecure NIS services (ypserv, ypbind, ypxfrd, etc.) are running.\nGood: NIS services are disabled or secure NIS+ is used.",
+  "check_content": "Check for active NIS services (ypserv, ypbind, ypxfrd, rpc.yppasswdd, rpc.ypupdated).",
+  "fix_text": "Step 1) Stop NIS services.\nStep 2) Disable NIS services from startup.",
+  "payload": {
+    "severity": "high",
+    "port": [],
+    "service": ["ypserv", "ypbind", "ypxfrd", "rpc.yppasswdd", "rpc.ypupdated", "nis"],
+    "protocol": ["TCP", "UDP"],
+    "threat": ["Unauthorized Access", "Information Disclosure", "Privilege Escalation"],
+    "TTP": ["T1078", "T1046"],
+    "files_checked": ["/usr/lib/systemd/system/ypserv.service", "/usr/lib/systemd/system/ypbind.service"]
+  },
+  "results": [
+    { "phase": "detect", "status": "PASS", "nis_services_active": "no" },
+    { "phase": "remediate", "status": "PASS", "nis_services_active": "no" }
+  ]
+}

@@ -1,0 +1,14 @@
+[2026-03-03 04:36:59] =============================================================
+[2026-03-03 04:36:59] \t\t[U-10] Owner and permission of (x)inetd.conf
+[2026-03-03 04:36:59] =============================================================
+[2026-03-03 04:36:59] [INFO] 2026-03-03T04:36:59-0800
+[2026-03-03 04:36:59] [INFO] assessment file: /etc/inetd.conf, /etc/xinetd.conf, /etc/xinetd.d/*
+[2026-03-03 04:36:59] ====================== Detect Result =========================
+[2026-03-03 04:36:59] [OK] Detect Status: PASS
+[2026-03-03 04:36:59] [OK] inetd_conf_root_600: Not Found
+[2026-03-03 04:36:59] [OK] xinetd_conf_root_600: Not Found
+[2026-03-03 04:36:59] [OK] xinetd_dir_root_600: Not Found
+[2026-03-03 04:36:59] =============================================================\n
+[2026-03-03 04:36:59] [INFO] Not vulnerable. Remediation skipped.
+[2026-03-03 04:36:59] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-10.log
+[2026-03-03 04:36:59] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-10.json

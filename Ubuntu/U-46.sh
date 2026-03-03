@@ -193,6 +193,7 @@ init_path() {
 # 1. 매개변수 정의
 MODE_REMEDIATION=false         # 기본: 진단 모드 (Audit only)
 MODE_AUTO_CONFIRM=false        # 기본: 대화형 모드 (Interactive)
+MODE_NO_REMEDIATE=false        # -n 옵션이면 true
 CONFIG_FILE_PATH=""            # 기본: 설정 파일 없음
 
 # 2. 매개변수 파싱 루프
@@ -206,6 +207,10 @@ while [[ $# -gt 0 ]]; do
             MODE_AUTO_CONFIRM=true
             shift
             ;;
+        -n|--no)
+            MODE_NO_REMEDIATE=true
+            shift
+            ;;
         -c|--config)
             if [[ -z "$2" || "$2" == -* ]]; then
                 log_error "Option '$1' requires a valid file path argument."
@@ -215,7 +220,7 @@ while [[ $# -gt 0 ]]; do
             shift 2
             ;;
         -h|--help)
-            echo "Usage: $0 [-c config_file] [-f|--fix] [-y|--yes]"
+            echo "Usage: $0 [-c config_file] [-f|--fix] [-y|--yes] [-n|--no]"
             exit 0
             ;;
         *)
@@ -329,7 +334,7 @@ detect() {
 remediate() {
     if [ "$MODE_REMEDIATION" != true ]; then
         log_info "Remediation mode disabled. Skipping remediation."
-        remediate_status="N/A"
+        remediate_status="SKIPPED"
         pass_min_len_after="$pass_min_len" # 미조치 시 발견된 값과 동기화
         return
     fi
@@ -341,23 +346,25 @@ remediate() {
         return
     fi
 
-    if [ "$MODE_AUTO_CONFIRM" != true ]; then
+    if [ "$MODE_NO_REMEDIATE" = true ]; then
+        DO_REMEDIATE="no"
+    elif [ "$MODE_AUTO_CONFIRM" = true ]; then
+        DO_REMEDIATE="yes"
+    else
         read -rp "Do you want to remediate? (Y/n): " answer
         case "$answer" in
             [Yy]|"") DO_REMEDIATE="yes" ;;
             [Nn]) DO_REMEDIATE="no" ;;
             *) DO_REMEDIATE="yes" ;;
         esac
-    else
-        DO_REMEDIATE="yes"
     fi
 
     log_file "[INFO] Do you want to remediate? (Y/n): $DO_REMEDIATE"
 
     if [ "$DO_REMEDIATE" == "no" ]; then
         log_info "Remediation skipped by user request."
-        remediate_status="N/A"
-        pass_min_len_after="N/A"
+        remediate_status="SKIPPED"
+        pass_min_len_after="$pass_min_len"
         return
     fi
 
@@ -421,13 +428,7 @@ remediate() {
 }
 
 write_json() {
-    # remediate_status에 따라 pass_min_len_after 값 결정
-    local after_len="$pass_min_len_after"
-    if [ "$remediate_status" == "N/A" ]; then
-        after_len="N/A"
-    elif [ -z "$after_len" ]; then
-        after_len="$pass_min_len"
-    fi
+    local after_len="${pass_min_len_after:-$pass_min_len}"
 
     cat <<EOF > "$JSON_FILE"
 {
@@ -450,12 +451,12 @@ write_json() {
     {
       "phase": "detect",
       "status": "$detect_status",
-      "min_password_length": $pass_min_len
+      "min_password_length": "$pass_min_len"
     },
     {
       "phase": "remediate",
       "status": "$remediate_status",
-      "min_password_length": $after_len
+      "min_password_length": "$after_len"
     }
   ]
 }

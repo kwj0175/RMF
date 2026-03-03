@@ -1,0 +1,19 @@
+[2026-03-03 04:39:42] ============================================================
+[2026-03-03 04:39:42]           [U-65] at File Owner and Permission Settings
+[2026-03-03 04:39:42] ============================================================
+[2026-03-03 04:39:42] [INFO] 2026-03-03T04:39:42-0800
+[2026-03-03 04:39:42] [INFO] assessment file: /usr/bin/at, /etc/at.allow, /etc/at.deny
+[2026-03-03 04:39:42] ====================== Detect Result ======================
+[2026-03-03 04:39:42] [OK] Detect Status: PASS
+[2026-03-03 04:39:42] [OK] at binary exists: NO
+[2026-03-03 04:39:42] [OK] /usr/bin/at owner is root: N/A
+[2026-03-03 04:39:42] [OK] /usr/bin/at other permission disabled: N/A
+[2026-03-03 04:39:42] [OK] /etc/at.allow file exists: NO
+[2026-03-03 04:39:42] [OK] /etc/at.allow owner is root: N/A
+[2026-03-03 04:39:42] [OK] /etc/at.allow permission <= 640: N/A
+[2026-03-03 04:39:42] [OK] /etc/at.deny file exists: NO
+[2026-03-03 04:39:42] [OK] /etc/at.deny owner is root: N/A
+[2026-03-03 04:39:42] [OK] /etc/at.deny permission <= 640: N/A
+[2026-03-03 04:39:42] ===========================================================
+[2026-03-03 04:39:42] [INFO] Proceed with remediation? (Y/n): no
+[2026-03-03 04:39:42] [INFO] at command and related access files are properly configured. No change required.

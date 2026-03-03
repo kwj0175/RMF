@@ -1,0 +1,31 @@
+{
+    "date": "2026-03-03T04:38:35-0800",
+    "control_family": ["AC-4", "SC-7"],
+    "check_target": "Minimize accounts in administrator groups",
+    "discussion": "Good : If unnecessary accounts are not registered in the administrator group. \nVulnerability: Unnecessary accounts are registered in the administrator group",
+    "check_content": "Review currently registered accounts and remove unnecessary ones.",
+    "fix_text": "Step 1) Open '/etc/group' file using vi editor \nStep 2) Delete unnecessary accounts registered in the root group \n(e.g. deleting unnecessary test accounts registered in root group \n(Before revision) root:x:0:root, test \n(After modification) root:x:0:root",
+    "payload": {
+        "severity": "low",
+        "port": [],
+        "service": [],
+        "protocol": [],
+        "threat": ["Privilege escalation or unauthorized system configuration risk"],
+        "TTP": ["T1098"],
+        "files_checked": ["/etc/group"]
+    },
+    "results": [
+        {
+      "phase": "detect",
+      "status": "PASS",
+      "root_group_exists": "yes",
+      "root_group_members": ""
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "root_group_exists": "no",
+      "root_group_members": ""
+    }
+  ]
+}

@@ -401,11 +401,9 @@ remediate(){
 
   if [ "$DO_REMEDIATE" = "no" ]; then
     log_info "Remediation skipped by user request."
-    REMEDIATE_STATUS="FAIL"
+    REMEDIATE_STATUS="SKIPPED"
     log "==================== Remediate Result ========================="
-    log_detected "Remediate Status: FAIL"
-    log_detected "Password Policy Weak: YES"
-    log_detected "Noncompliant items: $(IFS=,; echo "${NONCOMPLIANT_ITEMS[*]}")"
+    log_ok "Remediate Status: SKIPPED"
     log "==============================================================="
     return 0
   fi

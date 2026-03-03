@@ -1,0 +1,27 @@
+{
+    "date": "2026-03-03T04:37:04-0800",
+    "control_family": ["AC-6", "SC-28"],
+    "check_target": "Finger Service",
+    "discussion": "Finger protocol provides system user information to the network.",
+    "check_content": "Check if finger service is disabled in inetd/xinetd",
+    "fix_text": "Disable finger service in daemon configuration and restart service",
+    "payload": {
+        "severity": "high",
+        "port": [79],
+        "service": ["finger"],
+        "protocol": ["TCP"],
+        "threat": ["Information Disclosure", "OSINT"],
+        "TTP": ["Reconnaissance"],
+        "files_checked": ["/etc/inetd.conf", "/etc/xinetd.d/finger"]
+    },
+    "results": [
+        {
+        "phase": "detect",
+        "status": "PASS"
+        },
+        {
+        "phase": "remediate",
+        "status": "PASS"
+        }
+    ]
+}

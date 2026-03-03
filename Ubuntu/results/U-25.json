@@ -1,0 +1,21 @@
+{
+  "date": "2026-03-03T04:38:18-0800",
+  "control_family": ["AC-3"],
+  "check_target": "NFS Access Control",
+  "discussion": "Vulnerable: NFS service is running and /etc/exports contains '*' (everyone) permission.\nGood: Access restricted to specific hosts.",
+  "check_content": "Check for '*' in /etc/exports.",
+  "fix_text": "Step 1) Remove wildcard entries in /etc/exports.\nStep 2) Apply changes (exportfs -ra).",
+  "payload": {
+    "severity": "high",
+    "port": [111, 2049],
+    "service": ["nfs", "rpcbind", "mountd"],
+    "protocol": ["TCP", "UDP"],
+    "threat": ["Unauthorized access"],
+    "TTP": ["T1135"],
+    "files_checked": ["/etc/exports"]
+  },
+  "results": [
+    { "phase": "detect", "status": "PASS", "nfs_service_active": "no", "wildcard_exposure": "no" },
+    { "phase": "remediate", "status": "PASS", "nfs_service_active": "no", "wildcard_exposure": "no" }
+  ]
+}

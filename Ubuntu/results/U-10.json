@@ -1,0 +1,35 @@
+{
+    "date": "2026-03-03T04:36:59-0800",
+    "control_family": ["AC-2"],
+    "check_target": "Set the owner and permissions of the /etc/(x)inetd.conf file",
+    "discussion": "Good : If the owner of the /etc/inetd.conf file is root and permission is 600. \nVulnerability: If the owner of the /etc/inetd.conf file is not root or permission is not 600",
+    "check_content": "#ls -l /etc/inetd.conf\nrw------- root <inetd.conf file>\n[Xinetd]\n#ls -l /etc/xinetd.conf\n#ls -al /etc/xinetd.d/*\nrw------- root <xinetd.conf file>\nrw------- root <xinetd All files in the directory>",
+    "fix_text": "#chown root /etc/inetd.conf\n#chmod 600 /etc/inetd.conf\n[Xinetd]\n#chown root /etc/xinetd.conf\n#chmod 600 /etc/xinetd.conf",
+    "payload": {
+        "severity": "high",
+        "port": [],
+        "service": [],
+        "protocol": [],
+        "threat": [],
+        "TTP": [],
+        "files_checked": ["/etc/inetd.conf", "/etc/xinetd.conf", "/etc/xinetd.d/*"]
+    },
+    "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "inetd_conf_exists": "no",
+      "inetd_conf_root_600": "Not Found",
+      "xinetd_conf_root_600": "Not Found",
+      "xinetd_dir_root_600": "Not Found"
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "inetd_conf_exists": "no",
+      "inetd_conf_root_600": "Not Found",
+      "xinetd_conf_root_600": "Not Found",
+      "xinetd_dir_root_600": "Not Found"
+    }
+  ]
+}

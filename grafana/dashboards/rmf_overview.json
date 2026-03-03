@@ -2,7 +2,10 @@
   "id": null,
   "uid": "rmf-overview",
   "title": "RMF Security Overview",
-  "tags": ["rmf", "kisa"],
+  "tags": [
+    "rmf",
+    "kisa"
+  ],
   "timezone": "browser",
   "schemaVersion": 39,
   "version": 1,
@@ -12,15 +15,26 @@
       "id": 1,
       "title": "전체 PASS / FAIL",
       "type": "piechart",
-      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
-      "datasource": { "type": "postgres", "uid": "${DS_RMF_POSTGRESQL}" },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "rmf-postgresql"
+      },
       "options": {
         "pieType": "pie",
-        "legend": { "displayMode": "list", "placement": "bottom" }
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
       },
       "targets": [
         {
-          "rawSql": "SELECT detect_status AS metric, COUNT(*) AS value FROM scan_results GROUP BY detect_status",
+          "rawSql": "SELECT COUNT(*) FILTER (WHERE detect_status = 'PASS') AS \"PASS\", COUNT(*) FILTER (WHERE detect_status = 'FAIL') AS \"FAIL\", COUNT(*) FILTER (WHERE detect_status = 'N/A') AS \"N/A\" FROM scan_results",
           "format": "table",
           "refId": "A"
         }
@@ -28,51 +42,152 @@
     },
     {
       "id": 2,
-      "title": "심각도별 분포",
+      "title": "중요도별 분포",
       "type": "barchart",
-      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
-      "datasource": { "type": "postgres", "uid": "${DS_RMF_POSTGRESQL}" },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 0
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "rmf-postgresql"
+      },
       "options": {
         "orientation": "vertical",
         "xTickLabelRotation": 0,
-        "legend": { "displayMode": "list", "placement": "bottom" }
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
       },
       "targets": [
         {
-          "rawSql": "SELECT severity AS metric, COUNT(*) AS value FROM scan_results GROUP BY severity ORDER BY CASE severity WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 END",
+          "rawSql": "SELECT '중요도' AS category, COUNT(*) FILTER (WHERE severity = 'high') AS \"상 (high)\", COUNT(*) FILTER (WHERE severity = 'medium') AS \"중 (medium)\", COUNT(*) FILTER (WHERE severity = 'low') AS \"하 (low)\" FROM scan_results",
           "format": "table",
           "refId": "A"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "상 (high)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "중 (medium)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "하 (low)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": 3,
       "title": "카테고리별 FAIL 현황",
       "type": "barchart",
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
-      "datasource": { "type": "postgres", "uid": "${DS_RMF_POSTGRESQL}" },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 0
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "rmf-postgresql"
+      },
       "options": {
         "orientation": "horizontal",
-        "legend": { "displayMode": "list", "placement": "bottom" }
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
       },
       "targets": [
         {
-          "rawSql": "SELECT\n  CASE\n    WHEN CAST(SPLIT_PART(check_id, '-', 2) AS INT) BETWEEN 1 AND 9 THEN '계정 관리'\n    WHEN CAST(SPLIT_PART(check_id, '-', 2) AS INT) BETWEEN 10 AND 22 THEN '파일 및 디렉토리 관리'\n    WHEN CAST(SPLIT_PART(check_id, '-', 2) AS INT) BETWEEN 23 AND 58 THEN '서비스 관리'\n    WHEN CAST(SPLIT_PART(check_id, '-', 2) AS INT) = 59 THEN '패치 관리'\n    ELSE '로그 관리'\n  END AS category,\n  COUNT(*) FILTER (WHERE detect_status = 'FAIL') AS fail_count\nFROM scan_results\nGROUP BY category\nORDER BY fail_count DESC",
+          "rawSql": "SELECT\n  CASE CAST(SPLIT_PART(check_id, '-', 2) AS INT)\n    WHEN 1  THEN '계정 관리' WHEN 2  THEN '계정 관리' WHEN 3  THEN '계정 관리' WHEN 4  THEN '계정 관리'\n    WHEN 44 THEN '계정 관리' WHEN 45 THEN '계정 관리' WHEN 46 THEN '계정 관리' WHEN 47 THEN '계정 관리'\n    WHEN 48 THEN '계정 관리' WHEN 49 THEN '계정 관리' WHEN 50 THEN '계정 관리' WHEN 51 THEN '계정 관리'\n    WHEN 52 THEN '계정 관리' WHEN 53 THEN '계정 관리' WHEN 54 THEN '계정 관리'\n    WHEN 5  THEN '파일 및 디렉토리 관리' WHEN 6  THEN '파일 및 디렉토리 관리' WHEN 7  THEN '파일 및 디렉토리 관리'\n    WHEN 8  THEN '파일 및 디렉토리 관리' WHEN 9  THEN '파일 및 디렉토리 관리' WHEN 10 THEN '파일 및 디렉토리 관리'\n    WHEN 11 THEN '파일 및 디렉토리 관리' WHEN 12 THEN '파일 및 디렉토리 관리' WHEN 13 THEN '파일 및 디렉토리 관리'\n    WHEN 14 THEN '파일 및 디렉토리 관리' WHEN 15 THEN '파일 및 디렉토리 관리' WHEN 16 THEN '파일 및 디렉토리 관리'\n    WHEN 17 THEN '파일 및 디렉토리 관리' WHEN 18 THEN '파일 및 디렉토리 관리'\n    WHEN 55 THEN '파일 및 디렉토리 관리' WHEN 56 THEN '파일 및 디렉토리 관리' WHEN 57 THEN '파일 및 디렉토리 관리'\n    WHEN 58 THEN '파일 및 디렉토리 관리' WHEN 59 THEN '파일 및 디렉토리 관리'\n    WHEN 19 THEN '서비스 관리' WHEN 20 THEN '서비스 관리' WHEN 21 THEN '서비스 관리' WHEN 22 THEN '서비스 관리'\n    WHEN 23 THEN '서비스 관리' WHEN 24 THEN '서비스 관리' WHEN 25 THEN '서비스 관리' WHEN 26 THEN '서비스 관리'\n    WHEN 27 THEN '서비스 관리' WHEN 28 THEN '서비스 관리' WHEN 29 THEN '서비스 관리' WHEN 30 THEN '서비스 관리'\n    WHEN 31 THEN '서비스 관리' WHEN 32 THEN '서비스 관리' WHEN 33 THEN '서비스 관리' WHEN 34 THEN '서비스 관리'\n    WHEN 35 THEN '서비스 관리' WHEN 36 THEN '서비스 관리' WHEN 37 THEN '서비스 관리' WHEN 38 THEN '서비스 관리'\n    WHEN 39 THEN '서비스 관리' WHEN 40 THEN '서비스 관리' WHEN 41 THEN '서비스 관리'\n    WHEN 60 THEN '서비스 관리' WHEN 61 THEN '서비스 관리' WHEN 62 THEN '서비스 관리' WHEN 63 THEN '서비스 관리'\n    WHEN 64 THEN '서비스 관리' WHEN 65 THEN '서비스 관리' WHEN 66 THEN '서비스 관리' WHEN 67 THEN '서비스 관리'\n    WHEN 68 THEN '서비스 관리' WHEN 69 THEN '서비스 관리' WHEN 70 THEN '서비스 관리' WHEN 71 THEN '서비스 관리'\n    WHEN 42 THEN '패치 관리'\n    WHEN 43 THEN '로그 관리' WHEN 72 THEN '로그 관리'\n    ELSE '기타'\n  END AS category,\n  COUNT(*) FILTER (WHERE detect_status = 'FAIL') AS fail_count\nFROM scan_results\nGROUP BY category\nORDER BY fail_count DESC",
           "format": "table",
           "refId": "A"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "fail_count"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": 4,
       "title": "항목별 점검 결과",
       "type": "table",
-      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 8 },
-      "datasource": { "type": "postgres", "uid": "${DS_RMF_POSTGRESQL}" },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "rmf-postgresql"
+      },
       "fieldConfig": {
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "detect_status" },
+            "matcher": {
+              "id": "byName",
+              "options": "detect_status"
+            },
             "properties": [
               {
                 "id": "custom.displayMode",
@@ -81,13 +196,28 @@
               {
                 "id": "mappings",
                 "value": [
-                  { "type": "value", "options": { "PASS": { "color": "green", "index": 0 }, "FAIL": { "color": "red", "index": 1 } } }
+                  {
+                    "type": "value",
+                    "options": {
+                      "PASS": {
+                        "color": "green",
+                        "index": 0
+                      },
+                      "FAIL": {
+                        "color": "red",
+                        "index": 1
+                      }
+                    }
+                  }
                 ]
               }
             ]
           },
           {
-            "matcher": { "id": "byName", "options": "severity" },
+            "matcher": {
+              "id": "byName",
+              "options": "중요도"
+            },
             "properties": [
               {
                 "id": "custom.displayMode",
@@ -96,7 +226,23 @@
               {
                 "id": "mappings",
                 "value": [
-                  { "type": "value", "options": { "high": { "color": "red", "index": 0 }, "medium": { "color": "orange", "index": 1 }, "low": { "color": "blue", "index": 2 } } }
+                  {
+                    "type": "value",
+                    "options": {
+                      "high": {
+                        "color": "red",
+                        "index": 0
+                      },
+                      "medium": {
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "low": {
+                        "color": "blue",
+                        "index": 2
+                      }
+                    }
+                  }
                 ]
               }
             ]
@@ -105,7 +251,7 @@
       },
       "targets": [
         {
-          "rawSql": "SELECT check_id, check_target, severity, detect_status, remediate_status, date FROM scan_results ORDER BY check_id",
+          "rawSql": "SELECT check_id, check_target, severity AS \"중요도\", detect_status, remediate_status, date FROM scan_results ORDER BY check_id",
           "format": "table",
           "refId": "A"
         }
@@ -113,13 +259,6 @@
     }
   ],
   "templating": {
-    "list": [
-      {
-        "name": "DS_RMF_POSTGRESQL",
-        "type": "datasource",
-        "pluginId": "postgres",
-        "hide": 2
-      }
-    ]
+    "list": []
   }
 }

@@ -1,0 +1,16 @@
+{
+  "date": "2026-03-03T04:38:18-0800",
+  "control_family": ["CM-7"],
+  "check_target": "NFS Service Deactivation",
+  "discussion": "Good: NFS service is not running.\nVulnerable: NFS (nfsd, statd, lockd) is active.",
+  "check_content": "Check running NFS processes. Only triggers if processes are active.",
+  "fix_text": "Stop and disable nfs-server, rpc-statd, nfs-lock services.",
+  "payload": {
+    "severity": "high",
+    "service": ["nfs", "statd", "lockd"]
+  },
+  "results": [
+    { "phase": "detect", "status": "PASS" },
+    { "phase": "remediate", "status": "PASS" }
+  ]
+}

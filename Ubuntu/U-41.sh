@@ -893,6 +893,7 @@ declare -A DOCROOT_CONFIG_MAP
 
 MODE_REMEDIATION=false
 MODE_AUTO_CONFIRM=false
+MODE_NO_REMEDIATE=false
 CONFIG_FILE_PATH=""
 
 while [[ $# -gt 0 ]]; do
@@ -905,6 +906,10 @@ while [[ $# -gt 0 ]]; do
             MODE_AUTO_CONFIRM=true
             shift
             ;;
+        -n|--no)
+            MODE_NO_REMEDIATE=true
+            shift
+            ;;
         -c|--config)
             if [[ -z "$2" || "$2" == -* ]]; then
                 log_error "Option '$1' requires a valid file path argument."
@@ -914,19 +919,19 @@ while [[ $# -gt 0 ]]; do
             shift 2
             ;;
         -h|--help)
-            echo "Usage: $0 [-c config_file] [-f|--fix] [-y|--yes]"
+            echo "Usage: $0 [-c config_file] [-f|--fix] [-y|--yes] [-n|--no]"
             echo ""
             echo "Options:"
             echo "  -c, --config FILE   Load remediation paths from configuration file"
             echo "  -f, --fix           Enable remediation mode"
             echo "  -y, --yes           Auto-confirm all prompts"
+            echo "  -n, --no            Skip remediation (detect only)"
             echo "  -h, --help          Display this help message"
             exit 0
             ;;
         *)
             log_error "Unknown option: $1"
             echo "Use -h for help."
-            exit 1
             ;;
     esac
 done
@@ -1144,7 +1149,7 @@ detect() {
 remediate() {
     if [ "$MODE_REMEDIATION" != true ]; then
         log_info "Remediation mode disabled. Skipping remediation."
-        remediate_status="N/A"
+        remediate_status="SKIPPED"
         return
     fi
 
@@ -1162,8 +1167,10 @@ remediate() {
     fi
 
     local DO_REMEDIATE="yes"
-    
-    if [ "$MODE_AUTO_CONFIRM" != true ]; then
+
+    if [ "$MODE_NO_REMEDIATE" = true ]; then
+        DO_REMEDIATE="no"
+    elif [ "$MODE_AUTO_CONFIRM" != true ]; then
         read -rp "Proceed with remediation? (Y/n): " answer
         case "$answer" in
             [Yy]|"") DO_REMEDIATE="yes" ;;
@@ -1176,7 +1183,7 @@ remediate() {
 
     if [ "$DO_REMEDIATE" == "no" ]; then
         log_info "Remediation skipped by user request."
-        remediate_status="N/A"
+        remediate_status="SKIPPED"
         return
     fi
 

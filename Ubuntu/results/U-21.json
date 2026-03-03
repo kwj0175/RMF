@@ -1,0 +1,21 @@
+{
+  "date": "2026-03-03T04:37:04-0800",
+  "control_family": ["CM-7"],
+  "check_target": "r-command Service Deactivation",
+  "discussion": "Vulnerable: Using r-commands allows unencrypted data transmission.\nGood: Use SSH instead of r-commands.",
+  "check_content": "Check for active r-services in Systemd, Inetd, and Xinetd.",
+  "fix_text": "Step 1) Stop and disable r-services.\nStep 2) Remove related packages.",
+  "payload": {
+    "severity": "high",
+    "port": [512, 513, 514],
+    "service": ["rsh", "rlogin", "rexec"],
+    "protocol": ["TCP"],
+    "threat": ["Sniffing", "Spoofing"],
+    "TTP": ["T1021.001"],
+    "files_checked": ["/etc/inetd.conf", "/etc/xinetd.d/*"]
+  },
+  "results": [
+    { "phase": "detect", "status": "PASS", "r_services_active": "no" },
+    { "phase": "remediate", "status": "PASS", "r_services_active": "no" }
+  ]
+}

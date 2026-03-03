@@ -1,0 +1,23 @@
+[2026-03-03 04:38:35] ======================================================================
+[2026-03-03 04:38:35] ======================================================================
+[2026-03-03 04:38:35] ======================================================================
+[2026-03-03 04:38:35] ======================================================================
+[2026-03-03 04:38:35] [U-45] Check if a specific group is configured to allow the use of the 'su' command.
+[2026-03-03 04:38:35] ======================================================================
+[2026-03-03 04:38:35] ======================================================================
+[2026-03-03 04:38:35] [INFO] 2026-03-03T04:38:35-0800
+[2026-03-03 04:38:35] [INFO] Assessment file: /usr/bin/su
+[2026-03-03 04:38:35] [INFO] Checking if only root account exists (UID >= 1000)...
+[2026-03-03 04:38:35] [INFO] General users detected: nselab 
+[2026-03-03 04:38:35] [INFO] Checking /usr/bin/su permissions and group ownership...
+[2026-03-03 04:38:35] [INFO] Current permissions: 4755
+[2026-03-03 04:38:35] [INFO] Current group ownership: root
+[2026-03-03 04:38:35] [DETECTED] Permission is not 4750 (current: 4755)
+[2026-03-03 04:38:35] [DETECTED] Group ownership is 'root' (not separated to a dedicated group)
+[2026-03-03 04:38:35] =========================== Detect Result ============================
+[2026-03-03 04:38:35] [DETECTED] Detect status: FAIL
+[2026-03-03 04:38:35] [DETECTED] Detected su owner group: root
+[2026-03-03 04:38:35] [DETECTED] Current su permission: 4755
+[2026-03-03 04:38:35] ======================================================================
+[2026-03-03 04:38:35] [INFO] Remediation mode disabled. Skipping remediation.
+[2026-03-03 04:38:35] [INFO] Report saved to: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-45.json

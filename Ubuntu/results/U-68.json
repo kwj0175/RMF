@@ -1,0 +1,46 @@
+{
+  "date": "2026-03-03T04:39:49-0800",
+  "control_family": ["SI-4"],
+  "check_target": "Logon warning message (U-68)",
+  "discussion": "Good: logon warning message is configured for server and applicable services, and issue.net does not expose OS/version info.\nVulnerable: warning message is missing or issue.net exposes OS/version info.",
+  "check_content": "Check /etc/motd and /etc/issue.net for warning keywords/marker. Also check /etc/issue.net for OS/version exposure patterns (\\s, \\r, \\v, \\m). If FTP/SMTP/DNS are applicable, check their banner/warning settings.",
+  "fix_text": "Configure a clear warning message about authorized use and monitoring at logon. Remove OS/version exposure patterns from /etc/issue.net. Apply to /etc/motd, /etc/issue.net and service banners as needed.",
+  "payload": {
+    "severity": "low",
+    "files_checked": ["/etc/motd","/etc/issue.net","/etc/mail/sendmail.cf"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "FAIL",
+      "motd_exists": "no",
+      "motd_warning_set": "no",
+      "issue_net_exists": "yes",
+      "issue_net_warning_set": "yes",
+      "issue_net_osinfo_exposed": "no",
+      "ftp_applicable": "no",
+      "ftp_banner_set": "no",
+      "smtp_applicable": "no",
+      "smtp_banner_set": "n/a",
+      "dns_applicable": "no",
+      "dns_warning_set": "n/a",
+      "backup_files": []
+    },
+    {
+      "phase": "remediate",
+      "status": "SKIPPED",
+      "motd_exists": "no",
+      "motd_warning_set": "no",
+      "issue_net_exists": "yes",
+      "issue_net_warning_set": "yes",
+      "issue_net_osinfo_exposed": "no",
+      "ftp_applicable": "no",
+      "ftp_banner_set": "no",
+      "smtp_applicable": "no",
+      "smtp_banner_set": "n/a",
+      "dns_applicable": "no",
+      "dns_warning_set": "n/a",
+      "backup_files": []
+    }
+  ]
+}

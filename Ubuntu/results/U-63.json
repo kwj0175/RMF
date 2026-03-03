@@ -1,0 +1,33 @@
+{
+  "date": "2026-03-03T04:39:42-0800",
+  "control_family": ["AC-6"],
+  "check_target": "ftpusers file owner and permission",
+  "discussion": "Good: ftpusers access control file is owned by root and permission is 640 or less.\nVulnerable: ftpusers file owner is not root or permission is greater than 640.",
+  "check_content": "Check ftpusers file owner and permission. (e.g., ls -al /etc/ftpusers or /etc/ftpd/ftpusers)",
+  "fix_text": "Step 1) Backup the ftpusers file.\nStep 2) Set owner to root and permission to 640. (chown root:root <file>, chmod 640 <file>)",
+  "payload": {
+    "severity": "low",
+    "port": [],
+    "service": ["ftp"],
+    "protocol": [],
+    "threat": ["Unauthorized modification of FTP access control file", "Unauthorized FTP access"],
+    "TTP": [],
+    "files_checked": ["/etc/ftpusers", "/etc/ftpd/ftpusers", "/etc/vsftpd/ftpusers", "/etc/vsftpd/user_list", "/etc/vsftpd.ftpusers", "/etc/vsftpd.user_list"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "ftpusers_files_present": "no",
+      "ftpusers_files": [],
+      "backup_files": []
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "ftpusers_files_present": "no",
+      "ftpusers_files": [],
+      "backup_files": []
+    }
+  ]
+}

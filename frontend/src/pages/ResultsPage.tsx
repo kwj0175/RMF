@@ -63,7 +63,7 @@ export function ResultsPage() {
           value={severity}
           onChange={setSeverity}
           options={SEVERITY_OPTIONS}
-          placeholder="심각도"
+          placeholder="중요도"
         />
         <Select
           value={detectStatus}
@@ -87,7 +87,7 @@ export function ResultsPage() {
               <th className="px-4 py-3 text-left">ID</th>
               <th className="px-4 py-3 text-left">점검 항목</th>
               <th className="px-4 py-3 text-left">카테고리</th>
-              <th className="px-4 py-3 text-left">심각도</th>
+              <th className="px-4 py-3 text-left">중요도</th>
               <th className="px-4 py-3 text-left">탐지</th>
               <th className="px-4 py-3 text-left">조치</th>
               <th className="px-4 py-3 text-left">점검일</th>

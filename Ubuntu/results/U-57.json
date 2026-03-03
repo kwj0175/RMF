@@ -1,0 +1,29 @@
+{
+    "date": "2026-03-03T04:38:37-0800",
+    "control_family": ["SC-7", "AC-3"],
+    "check_target": "Home directory owner and permission setting",
+    "discussion": "Compliant (Good): The home directory is owned by the corresponding account, and write permissions for other users are removed. Vulnerable: The home directory is not owned by the corresponding account, and write permissions for other users are granted.",
+    "check_content": "Check each user’s home directory from the /etc/passwd file, then verify the owner and permissions. # cat /etc/passwd # ls -ald <user-home-directory>",
+    "fix_text": "Change the owner and permissions of the user’s home directory listed in /etc/passwd. # chown <user_name> <user_home_directory> # chmod o-w <user_home_directory>",
+    "payload": {
+        "severity": "medium",
+        "port": [],
+        "service": [],
+        "protocol": [],
+        "threat": ["unauthorized modification", "privilege escalation", "service disruption"],
+        "TTP": [],
+        "files_checked": ["/etc/passwd"]
+    },
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "Detected home directory": ""
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "Detected home directory": ""
+        }
+    ]
+}

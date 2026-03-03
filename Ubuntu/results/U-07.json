@@ -1,0 +1,36 @@
+{
+  "date": "2026-03-03T04:36:58-0800",
+  "control_family": ["IA-5"],
+  "check_target": "/etc/passwd file owner and permission",
+  "discussion": "Good: /etc/passwd is owned by root and permission is 644 or more restrictive.\nVulnerable: /etc/passwd owner is not root or permission is more permissive than 644, allowing unauthorized modification and privilege escalation.",
+  "check_content": "[Linux]\n# ls -l /etc/passwd\n- Owner must be root\n- Permission must be 644 or lower",
+  "fix_text": "[Linux]\nStep 1) Backup /etc/passwd.\nStep 2) Set owner to root and permission to 644.\n- chown root:root /etc/passwd\n- chmod 644 /etc/passwd",
+  "payload": {
+    "severity": "high",
+    "port": [],
+    "service": [],
+    "protocol": [],
+    "threat": [],
+    "TTP": [],
+    "files_checked": ["/etc/passwd"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "owner": "root",
+      "group": "root",
+      "mode": "644"
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "owner": "root",
+      "group": "root",
+      "mode": "644",
+      "backup_files_top": [
+
+      ]
+    }
+  ]
+}

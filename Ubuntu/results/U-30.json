@@ -1,0 +1,16 @@
+{
+  "date": "2026-03-03T04:38:20-0800",
+  "control_family": ["SI-2"],
+  "check_target": "Sendmail Version Check",
+  "discussion": "Good: Sendmail is inactive or running version >= 8.15.2.\nVulnerable: Running older vulnerable version.",
+  "check_content": "Compare running Sendmail version against 8.15.2.",
+  "fix_text": "Stop service if unneeded or patch to the latest version.",
+  "payload": {
+    "severity": "high",
+    "version_found": "Unknown"
+  },
+  "results": [
+    { "phase": "detect", "status": "PASS" },
+    { "phase": "remediate", "status": "PASS" }
+  ]
+}

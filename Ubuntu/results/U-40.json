@@ -1,0 +1,31 @@
+{
+  "date": "2026-03-03T04:38:22-0800",
+  "control_family": ["AC-3", "SC-7"],
+  "check_target": "File Upload/Download Capacity Limit",
+  "discussion": "Good: LimitRequestBody is configured (e.g., 5MB).\nVulnerable: LimitRequestBody is missing or set to 0 (Unlimited).",
+  "check_content": "# grep -i \"LimitRequestBody\" /etc/apache2/apache2.conf",
+  "fix_text": "Step 1) Open /etc/apache2/apache2.conf\nStep 2) Set 'LimitRequestBody 5242880' (5MB).\nStep 3) Restart Apache.",
+  "payload": {
+    "severity": "medium",
+    "port": [80, 443],
+    "service": ["apache2"],
+    "protocol": ["TCP"],
+    "threat": ["Denial of Service"],
+    "TTP": ["T1499"],
+    "files_checked": ["/etc/apache2/apache2.conf"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "apache_active": "no",
+      "limit_setting": "N/A"
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "apache_active": "no",
+      "limit_setting": "N/A"
+    }
+  ]
+}

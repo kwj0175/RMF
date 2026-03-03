@@ -96,10 +96,10 @@ export function OverviewPage() {
           </ResponsiveContainer>
         </div>
 
-        {/* 심각도별 바차트 */}
+        {/* 중요도별 바차트 */}
         <div className="rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4">
           <h2 className="mb-4 text-sm font-semibold text-[hsl(var(--muted-foreground))]">
-            심각도별 분포
+            중요도별 분포
           </h2>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={severityData}>

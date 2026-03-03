@@ -1,0 +1,27 @@
+{
+    "date": "2026-03-03T04:37:03-0800",
+    "control_family": ["AC-6", "SI-7"],
+    "check_target": "Access IP and Port Restriction",
+    "discussion": "Configure TCP wrappers to restrict unauthorized network access.",
+    "check_content": "Check if ALL:ALL is configured in /etc/hosts.deny",
+    "fix_text": "Add ALL:ALL to /etc/hosts.deny and configure allowed IPs in /etc/hosts.allow",
+    "payload": {
+        "severity": "high",
+        "port": [],
+        "service": ["tcp_wrappers"],
+        "protocol": ["TCP"],
+        "threat": ["Unauthorized Access", "Brute-force"],
+        "TTP": ["Initial Access"],
+        "files_checked": ["/etc/hosts.deny"]
+    },
+    "results": [
+        {
+        "phase": "detect",
+        "status": "FAIL"
+        },
+        {
+        "phase": "remediate",
+        "status": "SKIPPED"
+        }
+    ]
+}

@@ -1,0 +1,34 @@
+{
+  "date": "2026-03-03T04:36:45-0800",
+  "control_family": ["AC-2", "AC-6"],
+  "check_target": "Prevent PATH hijacking by removing '.' from root PATH",
+  "discussion": "Good: Root PATH does not include '.' as a path segment.\nVulnerable: Root PATH includes '.' (current directory), which may allow malicious command execution via PATH hijacking.",
+  "check_content": "[Linux]\n# su - root\n# echo \/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin\n- Ensure '.' is not included as a PATH segment (e.g., '.:' or ':.' or ':/./')\n\n# Review PATH config files\n- /etc/profile, /root/.profile, /root/.bash_profile, /root/.bashrc, etc.",
+  "fix_text": "[Linux]\nStep 1) Remove '.' segment from PATH in config files.\nStep 2) Re-login (or source the profile) to apply changes.",
+  "payload": {
+    "severity": "high",
+    "port": [],
+    "service": ["shell", "environment"],
+    "protocol": [],
+    "threat": ["PATH hijacking", "Malicious command execution"],
+    "TTP": ["T1574.007"],
+    "files_checked": ["/etc/profile", "/root/.profile", "/root/.bash_profile", "/root/.bashrc", "/root/.cshrc", "/root/.login", "/root/.kshrc"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "root_path": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+      "root_path_contains_dot": "no",
+      "path_config_evidence_top": []
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "root_path": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+      "root_path_contains_dot": "no",
+      "path_config_evidence_top": [],
+      "backup_files_top": []
+    }
+  ]
+}

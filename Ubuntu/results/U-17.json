@@ -1,0 +1,27 @@
+{
+    "date": "2026-03-03T04:37:03-0800",
+    "control_family": ["AC-6"],
+    "check_target": "rhosts and hosts.equiv files",
+    "discussion": "Unrestricted r-commands permit remote access without passwords.",
+    "check_content": "Check existence, ownership, permissions, and '+' sign in .rhosts/hosts.equiv",
+    "fix_text": "Change owner, set permissions to 600, and remove '+' signs",
+    "payload": {
+        "severity": "high",
+        "port": [512, 513, 514],
+        "service": ["rsh", "rlogin", "rexec"],
+        "protocol": ["TCP"],
+        "threat": ["Unauthorized Access", "Remote Code Execution"],
+        "TTP": ["Lateral Movement"],
+        "files_checked": [""]
+    },
+    "results": [
+        {
+        "phase": "detect",
+        "status": "PASS"
+        },
+        {
+        "phase": "remediate",
+        "status": "PASS"
+        }
+    ]
+}

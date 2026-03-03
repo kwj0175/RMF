@@ -1,0 +1,31 @@
+{
+  "date": "2026-03-03T04:38:21-0800",
+  "control_family": ["AC-6"],
+  "check_target": "Web Service Web Process Privilege Restriction",
+  "discussion": "Good: Web child processes run as a non-privileged user.\nVulnerable: Web processes run as root, posing a high risk of system takeover.",
+  "check_content": "# ps -ef | grep apache2",
+  "fix_text": "Set 'User' and 'Group' to a non-privileged account (e.g., www-data) in /etc/apache2/apache2.conf.",
+  "payload": {
+    "severity": "high",
+    "port": [80, 443],
+    "service": ["http"],
+    "protocol": ["TCP"],
+    "threat": ["Privilege Escalation"],
+    "TTP": ["T1068"],
+    "files_checked": ["/etc/apache2/apache2.conf"]
+  },
+  "results": [
+    {
+      "phase": "detect",
+      "status": "PASS",
+      "apache_active": "no",
+      "running_user": "N/A"
+    },
+    {
+      "phase": "remediate",
+      "status": "PASS",
+      "apache_active": "no",
+      "running_user": "N/A"
+    }
+  ]
+}

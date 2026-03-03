@@ -193,6 +193,7 @@ init_path() {
 # 1. 매개변수 정의
 MODE_REMEDIATION=false         # 기본: 진단 모드 (Audit only)
 MODE_AUTO_CONFIRM=false        # 기본: 대화형 모드 (Interactive)
+MODE_NO_REMEDIATE=false        # -n 옵션이면 true
 CONFIG_FILE_PATH=""            # 기본: 설정 파일 없음
 
 # 2. 매개변수 파싱 루프
@@ -206,6 +207,10 @@ while [[ $# -gt 0 ]]; do
             MODE_AUTO_CONFIRM=true
             shift
             ;;
+        -n|--no)
+            MODE_NO_REMEDIATE=true
+            shift
+            ;;
         -c|--config)
             if [[ -z "$2" || "$2" == -* ]]; then
                 log_error "Option '$1' requires a valid file path argument."
@@ -215,7 +220,7 @@ while [[ $# -gt 0 ]]; do
             shift 2
             ;;
         -h|--help)
-            echo "Usage: $0 [-c config_file] [-f|--fix] [-y|--yes]"
+            echo "Usage: $0 [-c config_file] [-f|--fix] [-y|--yes] [-n|--no]"
             exit 0
             ;;
         *)
@@ -330,7 +335,7 @@ detect() {
 remediate() {
     if [ "$MODE_REMEDIATION" != true ]; then
         log_info "Remediation mode disabled. Skipping remediation."
-        remediate_status="N/A"
+        remediate_status="SKIPPED"
         max_pass_age_after="$max_pass_age" # 미조치 시 발견된 값과 동기화
         return
     fi
@@ -342,23 +347,25 @@ remediate() {
         return
     fi
 
-    if [ "$MODE_AUTO_CONFIRM" != true ]; then
+    if [ "$MODE_NO_REMEDIATE" = true ]; then
+        DO_REMEDIATE="no"
+    elif [ "$MODE_AUTO_CONFIRM" = true ]; then
+        DO_REMEDIATE="yes"
+    else
         read -rp "Do you want to remediate? (Y/n): " answer
         case "$answer" in
             [Yy]|"") DO_REMEDIATE="yes" ;;
             [Nn]) DO_REMEDIATE="no" ;;
             *) DO_REMEDIATE="yes" ;;
         esac
-    else
-        DO_REMEDIATE="yes"
     fi
 
     log_file "[INFO] Do you want to remediate? (Y/n): $DO_REMEDIATE"
 
     if [ "$DO_REMEDIATE" == "no" ]; then
         log_info "Remediation skipped by user request."
-        remediate_status="N/A"
-        max_pass_age_after="N/A"
+        remediate_status="SKIPPED"
+        max_pass_age_after="$max_pass_age"
         return
     fi
 
@@ -421,12 +428,7 @@ remediate() {
 }
 
 write_json() {
-    local after_age="$max_pass_age_after"
-    if [ "$remediate_status" == "N/A" ]; then
-        after_age="N/A"
-    elif [ -z "$after_age" ]; then
-        after_age="$max_pass_age"
-    fi
+    local after_age="${max_pass_age_after:-$max_pass_age}"
 
     cat <<EOF > "$JSON_FILE"
 {
@@ -435,7 +437,7 @@ write_json() {
   "check_target": "Verify that the Maximum password age is set to 90 days or less in the system policy",
   "discussion": "Good: Maximum password age is set to 90 days (12 weeks) or less.\\nVulnerable: Maximum password age is not set to 90 days (12 weeks) or less (>90).",
   "check_content": "Modify the password policy configuration file to set the maximum password age to 90 days (12 weeks)",
-  "fix_text": "Step 1) Open the \\\"/etc/login.defs\\\" file using the vi editor\\nStep 2) Modify or insert the entry as follows:\\n\\t(Before) PASS_MAX_DAYS 99999\\n\\t(After) PASS_MAX_DAYS 90",
+  "fix_text": "Step 1) Open the '/etc/login.defs' file using the vi editor\\nStep 2) Modify or insert the entry as follows:\\n\\t(Before) PASS_MAX_DAYS 99999\\n\\t(After) PASS_MAX_DAYS 90",
   "payload": {
     "severity": "medium",
     "port": [],
@@ -449,12 +451,12 @@ write_json() {
     {
       "phase": "detect",
       "status": "$detect_status",
-      "max_password_age": $max_pass_age
+      "max_password_age": "$max_pass_age"
     },
     {
       "phase": "remediate",
       "status": "$remediate_status",
-      "max_password_age": $after_age
+      "max_password_age": "$after_age"
     }
   ]
 }
