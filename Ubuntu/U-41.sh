@@ -980,9 +980,9 @@ detect() {
     
     if ! command -v apache2ctl &> /dev/null; then
         log_info "Apache2 service not found."
-        detect_status="N/A"
+        detect_status="PASS"
         print_line_with_text "Detect Result"
-        log_ok "Detect status: N/A"
+        log_ok "Detect status: PASS (Apache2 not installed)"
         return 0
     fi
 
@@ -1071,18 +1071,18 @@ detect() {
     # VirtualHost 설정 파일이 없고 전역 DocumentRoot도 없는 경우
     if [ $config_count -eq 0 ] && [ -z "$global_docroot" ]; then
         log_info "No DocumentRoot configuration found."
-        detect_status="N/A"
+        detect_status="PASS"
         print_line_with_text "Detect Result"
-        log_ok "Detect status: N/A"
+        log_ok "Detect status: PASS (No DocumentRoot configuration found)"
         return 0
     fi
-    
+
     # 설정 파일은 있지만 DocumentRoot가 없는 경우
     if [ ${#all_roots_array[@]} -eq 0 ]; then
         log_info "Configuration files found, but no DocumentRoot directives detected."
-        detect_status="N/A"
+        detect_status="PASS"
         print_line_with_text "Detect Result"
-        log_ok "Detect status: N/A"
+        log_ok "Detect status: PASS (No DocumentRoot directives detected)"
         return 0
     fi
 

@@ -19,7 +19,7 @@ BOLD="\033[1m"
 
 log_raw() { echo -e "$*" | tee -a "$LOG_FILE"; }
 log_info() { log_raw "${WHITE}[INFO] $*${RESET}"; }
-log_detected_fail() { log_raw "${RED}${BOLD}[DETECTED] $*${RESET}"; }
+log_detected_fail() { log_raw "${YELLOW}${BOLD}[DETECTED] $*${RESET}"; }
 log_ok_label() { log_raw "${GREEN}${BOLD}[OK] $*${RESET}"; }
 log_patched() { log_raw "${GREEN}${BOLD}[PATCHED] $*${RESET}"; }
 log_backup() { log_raw "${WHITE}[BACKUP] $*${RESET}"; }
@@ -43,6 +43,7 @@ DETECT_STATUS="PASS"
 REMEDIATE_STATUS="PASS"
 VULN_ITEMS=()
 VULN_TYPES=()
+BF_VULN_JSON="[]"
 
 TARGET_FILES=(
     "/etc/crontab"
@@ -92,6 +93,14 @@ log_info "Target: $SYS_HOSTNAME ($SYS_IP) | Time: $TS"
 detect
 INIT_STATUS="$DETECT_STATUS"
 
+# BF 근거 JSON 빌드
+BF_VULN_JSON="["
+for i in "${!VULN_ITEMS[@]}"; do
+    [ $i -gt 0 ] && BF_VULN_JSON+=","
+    BF_VULN_JSON+="{\"path\":\"${VULN_ITEMS[$i]}\",\"current_owner_perm\":\"${VULN_TYPES[$i]}\"}"
+done
+BF_VULN_JSON+="]"
+
 log_raw "============================== Detect Result ==============================="
 if [[ "$INIT_STATUS" == "FAIL" ]]; then
     log_detected_fail "Detect Status: FAIL"
@@ -138,7 +147,7 @@ cat <<EOF > "$JSON_FILE"
     "files_checked": ["/etc/crontab", "/etc/cron.*", "/var/spool/cron"]
   },
   "results": [
-    { "phase": "detect", "status": "$INIT_STATUS" },
+    { "phase": "detect", "status": "$INIT_STATUS", "BF_vuln_files": $BF_VULN_JSON },
     { "phase": "remediate", "status": "$REMEDIATE_STATUS" }
   ]
 }

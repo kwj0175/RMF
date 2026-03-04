@@ -4,7 +4,7 @@ import { api } from "@/lib/api";
 import { StatusBadge } from "@/components/StatusBadge";
 import { SeverityBadge } from "@/components/SeverityBadge";
 import { categoryOf } from "@/lib/utils";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export function ResultDetailPage() {
   const { checkId } = useParams<{ checkId: string }>();
@@ -13,6 +13,20 @@ export function ResultDetailPage() {
     queryFn: () => api.getResult(checkId!),
     enabled: !!checkId,
   });
+  const { data: list } = useQuery({
+    queryKey: ["results"],
+    queryFn: () => api.getResults(),
+  });
+
+  const sortedIds = list
+    ?.map((r) => r.check_id)
+    .sort((a, b) => {
+      const n = (id: string) => parseInt(id.replace("U-", ""), 10);
+      return n(a) - n(b);
+    }) ?? [];
+  const currentIndex = sortedIds.indexOf(checkId ?? "");
+  const prevId = currentIndex > 0 ? sortedIds[currentIndex - 1] : null;
+  const nextId = currentIndex < sortedIds.length - 1 ? sortedIds[currentIndex + 1] : null;
 
   if (isLoading) {
     return (
@@ -35,14 +49,46 @@ export function ResultDetailPage() {
 
   return (
     <div className="space-y-6">
-      {/* 뒤로가기 */}
-      <Link
-        to="/results"
-        className="inline-flex items-center gap-1 text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
-      >
-        <ChevronLeft size={14} />
-        목록으로
-      </Link>
+      {/* 네비게이션 */}
+      <div className="flex items-center justify-between">
+        <Link
+          to="/results"
+          className="inline-flex items-center gap-1 text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+        >
+          <ChevronLeft size={14} />
+          목록으로
+        </Link>
+        <div className="flex gap-2">
+          {prevId ? (
+            <Link
+              to={`/results/${prevId}`}
+              className="inline-flex items-center gap-1 rounded border border-[hsl(var(--border))] px-3 py-1.5 text-sm hover:bg-[hsl(var(--card))]"
+            >
+              <ChevronLeft size={14} />
+              {prevId}
+            </Link>
+          ) : (
+            <span className="inline-flex items-center gap-1 rounded border border-[hsl(var(--border))] px-3 py-1.5 text-sm opacity-30 cursor-not-allowed">
+              <ChevronLeft size={14} />
+              이전
+            </span>
+          )}
+          {nextId ? (
+            <Link
+              to={`/results/${nextId}`}
+              className="inline-flex items-center gap-1 rounded border border-[hsl(var(--border))] px-3 py-1.5 text-sm hover:bg-[hsl(var(--card))]"
+            >
+              {nextId}
+              <ChevronRight size={14} />
+            </Link>
+          ) : (
+            <span className="inline-flex items-center gap-1 rounded border border-[hsl(var(--border))] px-3 py-1.5 text-sm opacity-30 cursor-not-allowed">
+              다음
+              <ChevronRight size={14} />
+            </span>
+          )}
+        </div>
+      </div>
 
       {/* 헤더 */}
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -156,14 +202,14 @@ function PhaseCard({
         <StatusBadge status={status} />
       </div>
       {detail && Object.keys(detail).length > 0 ? (
-        <table className="w-full text-sm">
+        <table className="w-full table-fixed text-sm">
           <tbody className="divide-y divide-[hsl(var(--border))]">
             {Object.entries(detail).map(([k, v]) => (
               <tr key={k}>
-                <td className="py-1.5 pr-4 font-mono text-xs text-[hsl(var(--muted-foreground))]">
+                <td className="w-1/3 break-all py-1.5 pr-4 font-mono text-xs text-[hsl(var(--muted-foreground))]">
                   {k}
                 </td>
-                <td className="py-1.5 font-mono text-xs">{String(v)}</td>
+                <td className="w-2/3 break-all py-1.5 font-mono text-xs">{String(v)}</td>
               </tr>
             ))}
           </tbody>

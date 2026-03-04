@@ -14,6 +14,7 @@ DETECT_STATUS="FAIL"
 REMEDIATE_STATUS="FAIL"
 BF_DETAILS="NONE"
 AF_DETAILS="NONE"
+BF_FOUND_COUNT=0
 
 BF_OWNER="N/A"; BF_PERM="N/A"
 AF_OWNER="N/A"; AF_PERM="N/A"
@@ -114,6 +115,7 @@ fn_detect() {
         DETECT_STATUS="FAIL"; UID_DUPLICATED="YES"; DUPLICATE_UIDS="$details"
     fi
     BF_DETAILS="$DUPLICATE_UIDS"
+    BF_FOUND_COUNT=$vuln_count
 }
 
 # -------------------------------------------------------------------------
@@ -202,14 +204,13 @@ cat > "$JSON_FILE" <<EOF
     {
       "phase": "detect",
       "status": "$DETECT_STATUS",
-      "owner": "$BF_OWNER",
-      "permissions": "$BF_PERM"
+      "BF_found_count": $BF_FOUND_COUNT,
+      "BF_vuln_files": "$BF_DETAILS"
     },
     {
       "phase": "remediate",
       "status": "$REMEDIATE_STATUS",
-      "owner": "$AF_OWNER",
-      "permissions": "$AF_PERM"
+      "AF_vuln_files": "$AF_DETAILS"
     }
   ]
 }
@@ -247,19 +248,24 @@ main() {
         log_detected "Duplicate UIDs: $BF_DETAILS"
     fi
 
-    log "========================================================================"
-    fn_remediate
-
-    log "========================= Remediate Result ========================="
-
-    if [ "$REMEDIATE_STATUS" == "PASS" ]; then
-        log_ok "Remediate Status: $REMEDIATE_STATUS"
-        log_ok "UID Duplicated: NO"
-        log_ok "Duplicate UIDs: NONE"
+    if [ "$DETECT_STATUS" = "FAIL" ]; then
+        log "========================================================================"
+        fn_remediate
+        log "========================= Remediate Result ========================="
+        if [ "$REMEDIATE_STATUS" == "PASS" ]; then
+            log_ok "Remediate Status: $REMEDIATE_STATUS"
+            log_ok "UID Duplicated: NO"
+            log_ok "Duplicate UIDs: NONE"
+        else
+            log_error "Remediate Status: $REMEDIATE_STATUS"
+            log_error "UID Duplicated: YES"
+            log_error "Duplicate UIDs: $AF_DETAILS"
+        fi
     else
-        log_error "Remediate Status: $REMEDIATE_STATUS"
-        log_error "UID Duplicated: YES"
-        log_error "Duplicate UIDs: $AF_DETAILS"
+        REMEDIATE_STATUS="PASS"
+        AF_DETAILS="NONE"
+        AF_OWNER="verified"
+        AF_PERM="verified"
     fi
     
     log_info "$LOG_FILE"

@@ -175,7 +175,7 @@ main() {
     write_json
     log_info "$LOG_FILE"
     log_info "$JSON_FILE"
-    [ -n "$LATEST_BACKUP" ] && log_info "$LATEST_BACKUP"
+    if [ -n "$LATEST_BACKUP" ]; then log_info "$LATEST_BACKUP"; fi
 }
 
 main

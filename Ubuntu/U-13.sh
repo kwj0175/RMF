@@ -14,6 +14,8 @@ DETECT_STATUS="FAIL"
 REMEDIATE_STATUS="FAIL"
 BF_DETAILS="NONE"
 AF_DETAILS="NONE"
+BF_FOUND_COUNT=0
+AF_FOUND_COUNT=0
 
 BF_OWNER="root"; BF_PERM="SUID/SGID"
 AF_OWNER="N/A"; AF_PERM="N/A"
@@ -80,6 +82,7 @@ detect() {
         log_info "Suspicious SUID/SGID files detected."
     fi
     BF_DETAILS="$DUPLICATE_UIDS"
+    BF_FOUND_COUNT=$vuln_count
 
     log "========================== Detect Result =========================="
     if [ "$DETECT_STATUS" == "PASS" ]; then
@@ -118,15 +121,17 @@ remediate() {
         esac
     fi
 
-    log "========================= Remediate Result ========================="
-    if [ "$REMEDIATE_STATUS" == "PASS" ]; then
-        log_ok "Remediate Status: $REMEDIATE_STATUS"
-        log_ok "UID Duplicated: NO"
-        log_ok "Duplicate UIDs: NONE"
-    else
-        log_error "Remediate Status: $REMEDIATE_STATUS"
-        log_error "UID Duplicated: YES"
-        log_error "Duplicate UIDs: $AF_DETAILS"
+    if [ "$DETECT_STATUS" = "FAIL" ]; then
+        log "========================= Remediate Result ========================="
+        if [ "$REMEDIATE_STATUS" == "PASS" ]; then
+            log_ok "Remediate Status: $REMEDIATE_STATUS"
+            log_ok "UID Duplicated: NO"
+            log_ok "Duplicate UIDs: NONE"
+        else
+            log_error "Remediate Status: $REMEDIATE_STATUS"
+            log_error "UID Duplicated: YES"
+            log_error "Duplicate UIDs: $AF_DETAILS"
+        fi
     fi
 
 log_info "$LOG_FILE"
@@ -163,11 +168,14 @@ write_json() {
     "results": [
         {
             "phase": "detect",
-            "status": "$DETECT_STATUS"
+            "status": "$DETECT_STATUS",
+            "BF_found_count": $BF_FOUND_COUNT,
+            "BF_suid_sgid_files": "$BF_DETAILS"
         },
         {
             "phase": "remediate",
-            "status": "$REMEDIATE_STATUS"
+            "status": "$REMEDIATE_STATUS",
+            "AF_suid_sgid_files": "$AF_DETAILS"
         }
     ]
 }
@@ -181,7 +189,12 @@ main() {
     [ "$EUID" -ne 0 ] && { echo "[ERROR] Root privileges required."; exit 1; }
     init_path
     detect
-    remediate
+    if [ "$DETECT_STATUS" = "FAIL" ]; then
+        remediate
+    else
+        REMEDIATE_STATUS="PASS"
+        AF_DETAILS="NONE"
+    fi
     write_json
 }
 

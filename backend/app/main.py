@@ -9,7 +9,7 @@ from app.routers import ingestion, results, stats
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # DB 테이블 자동 생성 (Alembic 미사용 시 폴백)
+    # DB 테이블 자동 생성
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     yield

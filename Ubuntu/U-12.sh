@@ -211,18 +211,23 @@ main() {
         log_detected "Permissions: $BF_PERM"
     fi
 
-    log "========================================================================"
-    fn_remediate
-
-    log "========================= Remediate Result ========================="
-    if [ "$REMEDIATE_STATUS" == "PASS" ]; then
-        log_ok "Remediate Status: $REMEDIATE_STATUS"
-        log_ok "Owner: $BF_OWNER"
-        log_ok "Permissions: $BF_PERM"
+    if [ "$DETECT_STATUS" = "FAIL" ]; then
+        log "========================================================================"
+        fn_remediate
+        log "========================= Remediate Result ========================="
+        if [ "$REMEDIATE_STATUS" == "PASS" ]; then
+            log_ok "Remediate Status: $REMEDIATE_STATUS"
+            log_ok "Owner: $BF_OWNER"
+            log_ok "Permissions: $BF_PERM"
+        else
+            log_error "Remediate Status: $REMEDIATE_STATUS"
+            log_error "Owner: $AF_OWNER"
+            log_error "Permissions: $AF_PERM"
+        fi
     else
-        log_error "Remediate Status: $REMEDIATE_STATUS"
-        log_error "Owner: $AF_OWNER"
-        log_error "Permissions: $AF_PERM"
+        REMEDIATE_STATUS="PASS"
+        AF_OWNER="$BF_OWNER"
+        AF_PERM="$BF_PERM"
     fi
     
     log_info "$LOG_FILE"

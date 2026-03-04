@@ -91,7 +91,7 @@ export function OverviewPage() {
                   <Cell key={entry.name} fill={STATUS_COLORS[entry.name as keyof typeof STATUS_COLORS]} />
                 ))}
               </Pie>
-              <Tooltip contentStyle={{ background: "hsl(222,47%,15%)", border: "1px solid hsl(217,33%,25%)" }} />
+              <Tooltip contentStyle={{ background: "hsl(222,47%,15%)", border: "1px solid hsl(217,33%,25%)" }} itemStyle={{ color: "#e2e8f0" }} labelStyle={{ color: "#e2e8f0" }} />
             </PieChart>
           </ResponsiveContainer>
         </div>
@@ -105,7 +105,7 @@ export function OverviewPage() {
             <BarChart data={severityData}>
               <XAxis dataKey="name" tick={{ fill: "hsl(215,20%,65%)", fontSize: 12 }} />
               <YAxis tick={{ fill: "hsl(215,20%,65%)", fontSize: 12 }} allowDecimals={false} />
-              <Tooltip contentStyle={{ background: "hsl(222,47%,15%)", border: "1px solid hsl(217,33%,25%)" }} />
+              <Tooltip contentStyle={{ background: "hsl(222,47%,15%)", border: "1px solid hsl(217,33%,25%)" }} itemStyle={{ color: "#e2e8f0" }} labelStyle={{ color: "#e2e8f0" }} />
               <Bar dataKey="value" radius={[4, 4, 0, 0]}>
                 {severityData.map((entry) => (
                   <Cell key={entry.name} fill={SEV_COLORS[entry.name.toLowerCase() as keyof typeof SEV_COLORS]} />
@@ -124,7 +124,7 @@ export function OverviewPage() {
             <BarChart data={categoryData} layout="vertical">
               <XAxis type="number" tick={{ fill: "hsl(215,20%,65%)", fontSize: 11 }} allowDecimals={false} />
               <YAxis type="category" dataKey="name" width={110} tick={{ fill: "hsl(215,20%,65%)", fontSize: 10 }} />
-              <Tooltip contentStyle={{ background: "hsl(222,47%,15%)", border: "1px solid hsl(217,33%,25%)" }} />
+              <Tooltip contentStyle={{ background: "hsl(222,47%,15%)", border: "1px solid hsl(217,33%,25%)" }} itemStyle={{ color: "#e2e8f0" }} labelStyle={{ color: "#e2e8f0" }} />
               <Legend />
               <Bar dataKey="PASS" stackId="a" fill="#4ade80" radius={[0, 0, 0, 0]} />
               <Bar dataKey="FAIL" stackId="a" fill="#f87171" radius={[0, 4, 4, 0]} />

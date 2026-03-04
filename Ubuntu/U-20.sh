@@ -209,7 +209,9 @@ write_json() {
     "results": [
         {
         "phase": "detect",
-        "status": "$DETECT_STATUS"
+        "status": "$DETECT_STATUS",
+        "BF_detected_cases": "$DETECTED_ITEMS",
+        "BF_detected_files": "$SAFE_DETECTED_FILES"
         },
         {
         "phase": "remediate",

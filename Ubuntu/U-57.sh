@@ -242,12 +242,12 @@ cat > "$JSON_FILE" <<EOF
         {
             "phase": "detect",
             "status": "$BF_DETECT_STATUS",
-            "Detected home directory": "$BF_DETECT_HOMES_STR"
+            "BF_vuln_home_dirs": "$BF_DETECT_HOMES_STR"
         },
         {
             "phase": "remediate",
             "status": "$REMEDIATE_STATUS",
-            "Detected home directory": "$BF_REMEDIATE_HOMES_STR"
+            "AF_remaining_vuln_dirs": "$BF_REMEDIATE_HOMES_STR"
         }
     ]
 }

@@ -264,6 +264,7 @@ trap cleanup_handler EXIT INT TERM
 SU_BINARY="/usr/bin/su"
 su_owned_group=""
 su_access_permissions=""
+BF_GENERAL_USERS_COUNT=0
 
 # 조치 후 상태
 su_owned_group_after=""
@@ -285,7 +286,8 @@ detect() {
     # Step 1: root 계정만 존재하는지 확인
     log_info "Checking if only root account exists (UID >= 1000)..."
     general_users=$(awk -F: '$3 >= 1000 && $3 < 65534 {print $1}' /etc/passwd 2>/dev/null)
-    
+    BF_GENERAL_USERS_COUNT=$(echo "$general_users" | grep -c . 2>/dev/null || echo 0)
+
     if [ -z "$general_users" ]; then
         log_ok "Only root account exists. No general users found."
         log_ok "su command restriction is not required."
@@ -530,14 +532,16 @@ write_json() {
         {
             "phase": "detect",
             "status": "$detect_status",
-            "su_owned_group": "$su_owned_group",
-            "su_access_permissions": "$su_access_permissions"
+            "BF_general_users_count": $BF_GENERAL_USERS_COUNT,
+            "BF_su_owned_group": "$su_owned_group",
+            "BF_su_access_permissions": "$su_access_permissions",
+            "BF_required_permissions": "4750"
         },
         {
             "phase": "remediate",
             "status": "$remediate_status",
-            "su_owned_group": "$su_owned_group_after",
-            "su_access_permissions": "$su_access_permissions_after"
+            "AF_su_owned_group": "$su_owned_group_after",
+            "AF_su_access_permissions": "$su_access_permissions_after"
         }
     ]
 }

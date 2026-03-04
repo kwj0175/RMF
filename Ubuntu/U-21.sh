@@ -19,7 +19,7 @@ BOLD="\033[1m"
 
 log_raw() { echo -e "$*" | tee -a "$LOG_FILE"; }
 log_info() { log_raw "${WHITE}[INFO] $*${RESET}"; }
-log_detected_fail() { log_raw "${RED}${BOLD}[DETECTED] $*${RESET}"; }
+log_detected_fail() { log_raw "${YELLOW}${BOLD}[DETECTED] $*${RESET}"; }
 log_ok_label() { log_raw "${GREEN}${BOLD}[OK] $*${RESET}"; }
 log_patched() { log_raw "${GREEN}${BOLD}[PATCHED] $*${RESET}"; }
 log_backup() { log_raw "${WHITE}[BACKUP] $*${RESET}"; }

@@ -15,6 +15,7 @@ TARGET_FILE="/etc/profile"
 UMASK_SETTING=""
 BF_UMASK_SETTING=""
 BF_DETECT_STATUS=""
+BF_UMASK_VALUE="not_set"
 
 init_path() {
   mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")"
@@ -100,6 +101,7 @@ detect() {
   log_info "assessment file: $TARGET_FILE"
 
   check_umask_value
+  BF_UMASK_VALUE=$(get_umask); [ -z "$BF_UMASK_VALUE" ] && BF_UMASK_VALUE="not_set"
 
   BF_UMASK_SETTING=$UMASK_SETTING
   BF_DETECT_STATUS=$DETECT_STATUS
@@ -203,12 +205,13 @@ write_json() {
     {
       "phase": "detect",
       "status": "$BF_DETECT_STATUS",
-      "UMASK setting": "$BF_UMASK_SETTING"
+      "BF_umask_value": "$BF_UMASK_VALUE",
+      "BF_umask_status": "$BF_UMASK_SETTING"
     },
     {
       "phase": "remediate",
       "status": "$REMEDIATE_STATUS",
-      "UMASK setting": "$UMASK_SETTING"
+      "AF_umask_status": "$UMASK_SETTING"
     }
   ]
 }

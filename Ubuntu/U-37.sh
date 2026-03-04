@@ -12,6 +12,7 @@ CONF="/etc/apache2/apache2.conf"
 
 APACHE_ACTIVE="no"
 ALLOW_OVERRIDE_SETTING="none"
+FINAL_REASON=""
 DETECT_STATUS="FAIL"
 REMEDIATE_STATUS="FAIL"
 
@@ -163,14 +164,14 @@ write_json() {
     {
       "phase": "detect",
       "status": "$DETECT_STATUS",
-      "Apache active": "$APACHE_ACTIVE",
-      "AllowOverride setting": "$ALLOW_OVERRIDE_SETTING"
+      "BF_apache_active": "$APACHE_ACTIVE",
+      "BF_allow_override": "$ALLOW_OVERRIDE_SETTING"
     },
     {
       "phase": "remediate",
       "status": "$REMEDIATE_STATUS",
-      "Apache active": "$APACHE_ACTIVE",
-      "AllowOverride setting": "$ALLOW_OVERRIDE_SETTING"
+      "AF_apache_active": "$APACHE_ACTIVE",
+      "AF_allow_override": "${FINAL_REASON:-$ALLOW_OVERRIDE_SETTING}"
     }
   ]
 }
@@ -178,7 +179,7 @@ EOF
     log ""
     log_info "$LOG_FILE"
     log_info "$JSON_FILE"
-    [ -n "$BACKUP_FILE" ] && log_info "$BACKUP_FILE" || log_info "$BACKUP_DIR no backup"
+    if [ -n "$BACKUP_FILE" ]; then log_info "$BACKUP_FILE"; else log_info "$BACKUP_DIR no backup"; fi
 }
 
 main() {

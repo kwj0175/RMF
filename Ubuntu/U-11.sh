@@ -246,18 +246,23 @@ main() {
         log_detected "Duplicate UIDs: $DUPLICATE_UIDS"
     fi
 
-    log "========================================================================"
-    fn_remediate
-
-    log "================================== Remediate Result =================================="
-    if [ "$REMEDIATE_STATUS" == "PASS" ]; then
-        log_ok "Remediate Status: $REMEDIATE_STATUS"
-        log_ok "UID Duplicated: $UID_DUPLICATED"
-        log_ok "Duplicate UIDs: $DUPLICATE_UIDS"
+    if [ "$DETECT_STATUS" = "FAIL" ]; then
+        log "========================================================================"
+        fn_remediate
+        log "================================== Remediate Result =================================="
+        if [ "$REMEDIATE_STATUS" == "PASS" ]; then
+            log_ok "Remediate Status: $REMEDIATE_STATUS"
+            log_ok "UID Duplicated: $UID_DUPLICATED"
+            log_ok "Duplicate UIDs: $DUPLICATE_UIDS"
+        else
+            log_error "Remediate Status: $REMEDIATE_STATUS"
+            log_error "UID Duplicated: $UID_DUPLICATED"
+            log_error "Duplicate UIDs: $DUPLICATE_UIDS"
+        fi
     else
-        log_error "Remediate Status: $REMEDIATE_STATUS"
-        log_error "UID Duplicated: $UID_DUPLICATED"
-        log_error "Duplicate UIDs: $DUPLICATE_UIDS"
+        REMEDIATE_STATUS="PASS"
+        AF_OWNER="$BF_OWNER"
+        AF_PERM="$BF_PERM"
     fi
     
     log_info "$LOG_FILE"

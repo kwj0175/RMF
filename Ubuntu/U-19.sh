@@ -13,8 +13,9 @@ REMEDIATE_STATUS="FAIL"
 INETD_CONF="/etc/inetd.conf"
 XINETD_FINGER="/etc/xinetd.d/finger"
 
-# 탐지된 취약 파일 목록 저장용
 DETECTED_FILES=""
+BF_INETD_ACTIVE="no"
+BF_XINETD_ACTIVE="no"
 
 init_path() {
     mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")" "$BACKUP_DIR"
@@ -62,6 +63,7 @@ detect() {
     if [ -f "$INETD_CONF" ]; then
         if grep -qE "^[[:space:]]*finger" "$INETD_CONF"; then
             DETECT_STATUS="FAIL"
+            BF_INETD_ACTIVE="yes"
             DETECTED_FILES="$DETECTED_FILES $INETD_CONF"
         fi
     fi
@@ -70,6 +72,7 @@ detect() {
     if [ -f "$XINETD_FINGER" ]; then
         if grep -qiE "^[[:space:]]*disable[[:space:]]*=[[:space:]]*no" "$XINETD_FINGER"; then
             DETECT_STATUS="FAIL"
+            BF_XINETD_ACTIVE="yes"
             DETECTED_FILES="$DETECTED_FILES $XINETD_FINGER"
         fi
     fi
@@ -167,7 +170,10 @@ write_json() {
     "results": [
         {
         "phase": "detect",
-        "status": "$DETECT_STATUS"
+        "status": "$DETECT_STATUS",
+        "BF_inetd_finger_active": "$BF_INETD_ACTIVE",
+        "BF_xinetd_finger_active": "$BF_XINETD_ACTIVE",
+        "BF_detected_files": "$DETECTED_FILES"
         },
         {
         "phase": "remediate",

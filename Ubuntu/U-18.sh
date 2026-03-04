@@ -13,6 +13,9 @@ REMEDIATE_STATUS="FAIL"
 HOSTS_DENY="/etc/hosts.deny"
 HOSTS_ALLOW="/etc/hosts.allow"
 
+BF_HOSTS_DENY_EXISTS="no"
+BF_ALL_ALL_CONFIGURED="no"
+
 init_path() {
     mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")" "$BACKUP_DIR"
 }
@@ -68,13 +71,18 @@ detect() {
 
     # /etc/hosts.deny 파일 존재 여부 및 ALL:ALL 설정 확인
     if [ ! -f "$HOSTS_DENY" ]; then
+        BF_HOSTS_DENY_EXISTS="no"
         DETECT_STATUS="FAIL"
         log_detected "$HOSTS_DENY does not exist."
     else
+        BF_HOSTS_DENY_EXISTS="yes"
         # 주석이 아니면서 ALL:ALL 형태를 가진 라인이 있는지 정규식 검사
         if ! grep -qiE '^[[:space:]]*ALL[[:space:]]*:[[:space:]]*ALL' "$HOSTS_DENY"; then
+            BF_ALL_ALL_CONFIGURED="no"
             DETECT_STATUS="FAIL"
             log_detected "ALL:ALL rule is missing or commented out in $HOSTS_DENY."
+        else
+            BF_ALL_ALL_CONFIGURED="yes"
         fi
     fi
 
@@ -172,7 +180,9 @@ write_json() {
     "results": [
         {
         "phase": "detect",
-        "status": "$DETECT_STATUS"
+        "status": "$DETECT_STATUS",
+        "BF_hosts_deny_exists": "$BF_HOSTS_DENY_EXISTS",
+        "BF_all_all_configured": "$BF_ALL_ALL_CONFIGURED"
         },
         {
         "phase": "remediate",

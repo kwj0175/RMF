@@ -207,12 +207,12 @@ cat > "$JSON_FILE" <<EOF
         {
             "phase": "detect",
             "status": "$DETECT_STATUS",
-            "Users without a home directory": "$BF_DETECT_USERS"
+            "BF_users_missing_homedir": "$BF_DETECT_USERS"
         },
         {
             "phase": "remediate",
             "status": "$REMEDIATE_STATUS",
-            "Users without a home directory": "$BF_REMEDIATE_USERS_STR"
+            "AF_users_missing_homedir": "$BF_REMEDIATE_USERS_STR"
         }
     ]
 }

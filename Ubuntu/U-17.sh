@@ -15,6 +15,7 @@ EQUIV_FILE="/etc/hosts.equiv"
 # 취약한 파일과 예상 소유자 정보를 배열로 관리 (경로 공백 문제 방지)
 VULN_FILES=()
 DETECTED_LOGS=""
+BF_VULN_DETAILS=""
 
 init_path() {
     mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")" "$BACKUP_DIR"
@@ -89,6 +90,7 @@ check_file() {
         log_detected "$file ->$reason"
         DETECTED_LOGS="$DETECTED_LOGS$file,"
         VULN_FILES+=("$file:$expected_owner")
+        BF_VULN_DETAILS="${BF_VULN_DETAILS}${file}${reason} "
     fi
 }
 
@@ -204,9 +206,9 @@ remediate() {
 }
 
 write_json() {
-    # JSON 오류 방지를 위해 콤마 제거
     SAFE_LOGS=$(echo "$DETECTED_LOGS" | sed 's/,$//')
-    
+    SAFE_VULN_DETAILS=$(echo "$BF_VULN_DETAILS" | sed 's/"/\\"/g' | sed 's/[[:space:]]*$//')
+
     cat > "$JSON_FILE" <<EOF
 {
     "date": "$TS",
@@ -227,7 +229,8 @@ write_json() {
     "results": [
         {
         "phase": "detect",
-        "status": "$DETECT_STATUS"
+        "status": "$DETECT_STATUS",
+        "BF_vuln_files": "$SAFE_VULN_DETAILS"
         },
         {
         "phase": "remediate",

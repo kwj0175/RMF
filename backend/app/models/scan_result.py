@@ -7,7 +7,7 @@ from sqlalchemy.sql import func
 
 from app.database import Base
 
-
+# result JSON ->DB 테이블 구조 정의
 class ScanResult(Base):
     __tablename__ = "scan_results"
 

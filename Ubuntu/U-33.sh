@@ -162,7 +162,7 @@ EOF
     log ""
     log_info "$LOG_FILE"
     log_info "$JSON_FILE"
-    [ -n "$BACKUP_FILE" ] && log_info "$BACKUP_FILE" || log_info "$BACKUP_DIR no backup"
+    if [ -n "$BACKUP_FILE" ]; then log_info "$BACKUP_FILE"; fi || log_info "$BACKUP_DIR no backup"
 }
 
 main() {

@@ -16,6 +16,7 @@ REMEDIATE_STATUS="FAIL"
 BF_DETAILS="NONE"
 AF_DETAILS="NONE"
 BF_ITEMS=()
+BF_FOUND_COUNT=0
 
 # -------------------------------------------------------------------------
 # 초기 경로 및 로그 함수
@@ -77,7 +78,8 @@ detect() {
         DETECT_STATUS="FAIL"
         log_info "World-writable files detected."
     fi
-    BF_DETAILS="${details% }" 
+    BF_DETAILS="${details% }"
+    BF_FOUND_COUNT=$vuln_count 
 
     log "========================== Detect Result =========================="
     if [ "$DETECT_STATUS" == "PASS" ]; then
@@ -127,13 +129,15 @@ remediate() {
         esac
     fi
 
-    log "========================= Remediate Result ========================="
-    if [ "$REMEDIATE_STATUS" == "PASS" ]; then
-        log_ok "Remediate Status: $REMEDIATE_STATUS"
-        log_ok "Remaining Vulnerable Files: NONE"
-    else
-        log_error "Remediate Status: $REMEDIATE_STATUS"
-        log_error "Remaining Vulnerable Files: $AF_DETAILS"
+    if [ "$DETECT_STATUS" = "FAIL" ]; then
+        log "========================= Remediate Result ========================="
+        if [ "$REMEDIATE_STATUS" == "PASS" ]; then
+            log_ok "Remediate Status: $REMEDIATE_STATUS"
+            log_ok "Remaining Vulnerable Files: NONE"
+        else
+            log_error "Remediate Status: $REMEDIATE_STATUS"
+            log_error "Remaining Vulnerable Files: $AF_DETAILS"
+        fi
     fi
     log_info "$LOG_FILE"
     log_info "$JSON_FILE"
@@ -162,8 +166,8 @@ write_json() {
         "files_checked": ["All local files excluding virtual filesystems"]
     },
     "results": [
-        { "phase": "detect", "status": "$DETECT_STATUS" },
-        { "phase": "remediate", "status": "$REMEDIATE_STATUS" }
+        { "phase": "detect", "status": "$DETECT_STATUS", "BF_found_count": $BF_FOUND_COUNT, "BF_world_writable_files": "$BF_DETAILS" },
+        { "phase": "remediate", "status": "$REMEDIATE_STATUS", "AF_remaining_files": "$AF_DETAILS" }
     ]
 }
 EOF
@@ -176,7 +180,12 @@ main() {
     [ "$EUID" -ne 0 ] && { echo "[ERROR] Root privileges required."; exit 1; }
     init_path
     detect
-    remediate
+    if [ "$DETECT_STATUS" = "FAIL" ]; then
+        remediate
+    else
+        REMEDIATE_STATUS="PASS"
+        AF_DETAILS="NONE"
+    fi
     write_json
 }
 

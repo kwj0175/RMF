@@ -14,6 +14,9 @@ MAX_TMOUT=600
 TARGET_TMOUT=600
 
 BF_TMOUT_SET=""
+BF_TMOUT_VALUE="not_set"
+BF_FILE_EXISTS="no"
+BF_EXPORT_CONFIGURED="no"
 
 DETECT_STATUS="PASS"
 REMEDIATE_STATUS="FAIL"
@@ -71,6 +74,9 @@ detect() {
         log_info "tmout.sh not found"
         DETECT_STATUS="FAIL"
         TMOUT_SET="no"
+        BF_FILE_EXISTS="no"
+    else
+        BF_FILE_EXISTS="yes"
     fi
 
     if [[ "$DETECT_STATUS" == "PASS" ]]; then
@@ -102,13 +108,17 @@ detect() {
             log_info "FAIL|TMOUT not set|TMOUT=N/A|EXPORT=$EXPORT_FLAG"
             DETECT_STATUS="FAIL"
             TMOUT_SET="no"
+            BF_TMOUT_VALUE="not_set"
         else
+            BF_TMOUT_VALUE="$TMOUT_VAL"
             if [ "$TMOUT_VAL" -eq 0 ] || [ "$TMOUT_VAL" -gt "$MAX_TMOUT" ]; then
                 log_info "FAIL|TMOUT out of allowed range (1~$MAX_TMOUT)|TMOUT=$TMOUT_VAL|EXPORT=$EXPORT_FLAG"
                 DETECT_STATUS="FAIL"
                 TMOUT_SET="no"
             fi
         fi
+
+        [ "$EXPORT_FLAG" -eq 1 ] && BF_EXPORT_CONFIGURED="yes" || BF_EXPORT_CONFIGURED="no"
 
         if [[ "$DETECT_STATUS" == "PASS" ]] && [ "$EXPORT_FLAG" -ne 1 ]; then
             log_info "FAIL|export TMOUT not configured|TMOUT=$TMOUT_VAL|EXPORT=0"
@@ -229,12 +239,15 @@ write_json() {
     {
       "phase": "detect",
       "status": "$DETECT_STATUS",
-      "Session timeout setting": "$BF_TMOUT_SET"
+      "BF_file_exists": "$BF_FILE_EXISTS",
+      "BF_tmout_value": "$BF_TMOUT_VALUE",
+      "BF_export_configured": "$BF_EXPORT_CONFIGURED",
+      "BF_max_allowed": $MAX_TMOUT
     },
     {
       "phase": "remediate",
       "status": "$REMEDIATE_STATUS",
-      "Session timeout setting": "$TMOUT_SET"
+      "AF_tmout_configured": "$TMOUT_SET"
     }
   ]
 }
