@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # RMF 대시보드 시작 스크립트
+
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
