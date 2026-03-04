@@ -10,7 +10,6 @@ BACKUP_DIR="$DIR/backup/U-72"
 
 RSYSLOG_MAIN="/etc/rsyslog.conf"
 RSYSLOG_D="/etc/rsyslog.d"
-REMEDIATE_TARGET="/etc/rsyslog.d/50-default.conf"
 AUTH_LOG_FILE="/var/log/auth.log"
 CRON_LOG_FILE="/var/log/cron.log"
 
@@ -176,18 +175,18 @@ remediate() {
         return
     fi
 
-    backup "$REMEDIATE_TARGET"
+    backup "\$RSYSLOG_MAIN"
 
     # auth,authpriv.* 누락 시 추가
     if [ "$AUTH_FOUND" = "no" ]; then
-        echo "auth,authpriv.* $AUTH_LOG_FILE" >> "$REMEDIATE_TARGET"
-        log_patched "Added 'auth,authpriv.* $AUTH_LOG_FILE' to $REMEDIATE_TARGET"
+        echo "auth,authpriv.* $AUTH_LOG_FILE" >> "\$RSYSLOG_MAIN"
+        log_patched "Added 'auth,authpriv.* $AUTH_LOG_FILE' to \$RSYSLOG_MAIN"
     fi
 
     # cron.* 누락 시 추가
     if [ "$CRON_FOUND" = "no" ]; then
-        echo "cron.* $CRON_LOG_FILE" >> "$REMEDIATE_TARGET"
-        log_patched "Added 'cron.* $CRON_LOG_FILE' to $REMEDIATE_TARGET"
+        echo "cron.* $CRON_LOG_FILE" >> "\$RSYSLOG_MAIN"
+        log_patched "Added 'cron.* $CRON_LOG_FILE' to \$RSYSLOG_MAIN"
     fi
 
     # rsyslog 재시작
@@ -246,7 +245,7 @@ write_json() {
     "check_target": "System logging policy configuration",
     "discussion": "Compliant: Logging policy is configured and logs are collected per security policy. Vulnerable: Logging policy is not established or critical log sources (auth, cron) are not configured.",
     "check_content": "Verify auth/authpriv and cron logging directives exist in rsyslog config files\n# grep -hE 'auth|cron' /etc/rsyslog.conf /etc/rsyslog.d/*.conf",
-    "fix_text": "Add missing logging directives to $REMEDIATE_TARGET and restart rsyslog\n# echo 'auth,authpriv.* $AUTH_LOG_FILE' >> $REMEDIATE_TARGET\n# echo 'cron.* $CRON_LOG_FILE' >> $REMEDIATE_TARGET\n# systemctl restart rsyslog",
+    "fix_text": "Add missing logging directives to \$RSYSLOG_MAIN and restart rsyslog\n# echo 'auth,authpriv.* $AUTH_LOG_FILE' >> \$RSYSLOG_MAIN\n# echo 'cron.* $CRON_LOG_FILE' >> \$RSYSLOG_MAIN\n# systemctl restart rsyslog",
     "payload": {
         "severity": "low",
         "port": [],
