@@ -127,8 +127,8 @@ remediate() {
     if   [ "$_AUTO_ARG" = "-y" ] || [ "$_AUTO_ARG" = "--yes" ]; then
         log_file "[INFO] Proceed with remediation? (Y/n): yes"
     elif [ "$_AUTO_ARG" = "-n" ] || [ "$_AUTO_ARG" = "--no"  ]; then
-        log_info "Remediation skipped."
-        REMEDIATE_STATUS="FAIL"
+        log_info "Remediation skipped by user request."
+        REMEDIATE_STATUS="SKIPPED"
         AF_INETD_RES="$BF_INETD_RES"
         AF_XINETD_RES="$BF_XINETD_RES"
         AF_XINETD_DIR_RES="$BF_XINETD_DIR_RES"
@@ -138,8 +138,8 @@ remediate() {
         log_file "[INFO] Proceed with remediation? (Y/n): $answer"
         case "$answer" in
             [Yy]|"") ;;
-            *)  log_info "Remediation skipped."
-                REMEDIATE_STATUS="FAIL"
+            *)  log_info "Remediation skipped by user request."
+                REMEDIATE_STATUS="SKIPPED"
                 AF_INETD_RES="$BF_INETD_RES"
                 AF_XINETD_RES="$BF_XINETD_RES"
                 AF_XINETD_DIR_RES="$BF_XINETD_DIR_RES"
@@ -242,9 +242,9 @@ EOF
 
 # 7. 메인 실행
 main() {
-    if [ "$EUID" -ne 0 ]; then echo "Error: Run as root."; exit 1; fi
     init_path
     detect
+    local initial="$DETECT_STATUS"
     remediate
     write_json
     log_info "$LOG_FILE"

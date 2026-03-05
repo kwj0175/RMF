@@ -417,14 +417,12 @@ main() {
   remediate
   write_json
 
-  if [ "$initial" = "FAIL" ]; then
-    log_info "$LOG_FILE"
-    log_info "$JSON_FILE"
-    for f in "${BACKUP_FILES[@]}"; do
-      log_info "$f"
-    done
-    log_info "Exit."
-  fi
+  log_info "$LOG_FILE"
+  log_info "$JSON_FILE"
+  for f in "${BACKUP_FILES[@]}"; do
+    log_info "$f"
+  done
+  log_info "Exit."
 }
 
 main "$@"

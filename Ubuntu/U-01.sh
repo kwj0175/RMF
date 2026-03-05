@@ -414,18 +414,14 @@ main() {
     remediate
     write_json
 
-    if [ "${INITIAL_DETECT_STATUS:-$DETECT_STATUS}" = "FAIL" ]; then
-        log_info "$LOG_FILE"
-        log_info "$JSON_FILE"
+    log_info "$LOG_FILE"
+    log_info "$JSON_FILE"
 
-        for f in "${BACKUP_FILES[@]}"; do
-            log_info "$f"
-        done
+    for f in "${BACKUP_FILES[@]}"; do
+        log_info "$f"
+    done
 
-        log_info "Exit."
-    fi
-
-    
+    log_info "Exit."
 }
 
 main
