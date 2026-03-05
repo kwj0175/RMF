@@ -13,9 +13,11 @@ REMEDIATE_STATUS="FAIL"
 INETD_CONF="/etc/inetd.conf"
 XINETD_FINGER="/etc/xinetd.d/finger"
 
-DETECTED_FILES=""
 BF_INETD_ACTIVE="no"
 BF_XINETD_ACTIVE="no"
+AF_INETD_ACTIVE="no"
+AF_XINETD_ACTIVE="no"
+BACKUP_MADE="no"
 
 init_path() {
     mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")" "$BACKUP_DIR"
@@ -38,7 +40,7 @@ log_patched() { echo -e "\033[32m\033[1m[PATCHED] $*\033[0m"; log_file "[PATCHED
 backup() {
     local src="$1"
     local ts base name
-    
+
     if [ ! -f "$src" ]; then
         return
     fi
@@ -50,40 +52,54 @@ backup() {
 
     cp -p -- "$src" "$backup_path"
     log_backup "$src -> $backup_path"
+    BACKUP_MADE="yes"
+}
+
+check_finger() {
+    local _inetd_var="$1"
+    local _xinetd_var="$2"
+
+    # inetd.conf: 주석 아닌 finger 항목
+    if [ -f "$INETD_CONF" ] && grep -qE '^[[:space:]]*finger' "$INETD_CONF"; then
+        printf -v "$_inetd_var" "yes"
+    else
+        printf -v "$_inetd_var" "no"
+    fi
+
+    # xinetd.d/finger: disable = no
+    if [ -f "$XINETD_FINGER" ] && grep -qiE '^[[:space:]]*disable[[:space:]]*=[[:space:]]*no' "$XINETD_FINGER"; then
+        printf -v "$_xinetd_var" "yes"
+    else
+        printf -v "$_xinetd_var" "no"
+    fi
 }
 
 detect() {
     log "============================================================="
-    log "\t\t[U-19] Finger service deactivation"
+    log "\t\t[U-19] Finger Service Deactivation"
     log "============================================================="
     log_info "Time: $TS"
     log_info "Target files: $INETD_CONF, $XINETD_FINGER"
 
-    # 1. inetd.conf 점검 (주석 처리되지 않은 finger 확인)
-    if [ -f "$INETD_CONF" ]; then
-        if grep -qE "^[[:space:]]*finger" "$INETD_CONF"; then
-            DETECT_STATUS="FAIL"
-            BF_INETD_ACTIVE="yes"
-            DETECTED_FILES="$DETECTED_FILES $INETD_CONF"
-        fi
+    check_finger BF_INETD_ACTIVE BF_XINETD_ACTIVE
+
+    if [ "$BF_INETD_ACTIVE" = "yes" ]; then
+        DETECT_STATUS="FAIL"
+        log_detected "finger entry found (active) in $INETD_CONF"
     fi
 
-    # 2. xinetd.d/finger 점검 (disable = no 확인)
-    if [ -f "$XINETD_FINGER" ]; then
-        if grep -qiE "^[[:space:]]*disable[[:space:]]*=[[:space:]]*no" "$XINETD_FINGER"; then
-            DETECT_STATUS="FAIL"
-            BF_XINETD_ACTIVE="yes"
-            DETECTED_FILES="$DETECTED_FILES $XINETD_FINGER"
-        fi
+    if [ "$BF_XINETD_ACTIVE" = "yes" ]; then
+        DETECT_STATUS="FAIL"
+        log_detected "finger service is enabled (disable = no) in $XINETD_FINGER"
     fi
 
     log "\n======================= Detect Result ======================="
-    if [[ "$DETECT_STATUS" == "FAIL" ]]; then
-        log_detected "Detect status: $DETECT_STATUS"
-        log_detected "Detected vulnerable files:$DETECTED_FILES"
+    if [ "$DETECT_STATUS" = "FAIL" ]; then
+        log_detected "Detect status: FAIL"
+        log_detected "Finger service is active. Must be disabled."
     else
-        log_ok "Detect status: $DETECT_STATUS"
-        log_ok "No vulnerable Finger services detected."
+        log_ok "Detect status: PASS"
+        log_ok "Finger service is not active."
     fi
     log "=============================================================\n"
 }
@@ -103,49 +119,58 @@ remediate() {
         case "$answer" in
             [Yy]|"") DO_REMEDIATE="yes" ;;
             [Nn])    DO_REMEDIATE="no"  ;;
-            *)       DO_REMEDIATE="yes" ;;
+            *)       DO_REMEDIATE="no"  ;;
         esac
     fi
 
     log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
 
-    if [ "$DO_REMEDIATE" == "no" ]; then
+    if [ "$DO_REMEDIATE" = "no" ]; then
         log_info "Remediation skipped by user request."
+        REMEDIATE_STATUS="SKIPPED"
         return
     fi
 
     log "\n===================== Remediate Result ======================"
-    
-    # inetd 조치
-    if [[ "$DETECTED_FILES" == *"$INETD_CONF"* ]]; then
+
+    # inetd 조치: finger 라인 주석 처리
+    if [ "$BF_INETD_ACTIVE" = "yes" ]; then
         backup "$INETD_CONF"
-        sed -i 's/^[[:space:]]*finger/#finger/g' "$INETD_CONF"
-        log_patched "Commented out finger service in $INETD_CONF"
-        # Legacy daemon restart
-        if pgrep inetd > /dev/null; then
+        sed -i -E 's/^([[:space:]]*finger)/#\1/' "$INETD_CONF"
+        log_patched "Commented out finger entry in $INETD_CONF"
+        if pgrep -x inetd > /dev/null 2>&1; then
             pkill -HUP inetd
-            log_info "Restarted inetd service"
+            log_info "Sent HUP signal to inetd"
         fi
     fi
 
-    # xinetd 조치
-    if [[ "$DETECTED_FILES" == *"$XINETD_FINGER"* ]]; then
+    # xinetd 조치: disable = yes 로 변경
+    if [ "$BF_XINETD_ACTIVE" = "yes" ]; then
         backup "$XINETD_FINGER"
-        sed -i 's/^[[:space:]]*disable[[:space:]]*=[[:space:]]*no/disable = yes/gi' "$XINETD_FINGER"
+        sed -i -E 's/^([[:space:]]*)disable[[:space:]]*=[[:space:]]*no/\1disable = yes/gi' "$XINETD_FINGER"
         log_patched "Set disable = yes in $XINETD_FINGER"
-        # xinetd daemon restart
-        if command -v systemctl >/dev/null 2>&1; then
-            systemctl restart xinetd 2>/dev/null
-            log_info "Restarted xinetd via systemctl"
-        elif command -v service >/dev/null 2>&1; then
+        if systemctl is-active --quiet xinetd 2>/dev/null; then
+            systemctl restart xinetd
+            log_info "Restarted xinetd"
+        elif command -v service > /dev/null 2>&1; then
             service xinetd restart 2>/dev/null
-            log_info "Restarted xinetd via service command"
+            log_info "Restarted xinetd via service"
         fi
     fi
 
-    REMEDIATE_STATUS="PASS"
-    log_ok "Remediate status: $REMEDIATE_STATUS"
-    log_ok "Finger service has been successfully disabled."
+    # 조치 후 재검증
+    check_finger AF_INETD_ACTIVE AF_XINETD_ACTIVE
+
+    if [ "$AF_INETD_ACTIVE" = "no" ] && [ "$AF_XINETD_ACTIVE" = "no" ]; then
+        REMEDIATE_STATUS="PASS"
+        log_ok "Remediate status: PASS"
+        log_ok "Finger service has been successfully disabled."
+    else
+        REMEDIATE_STATUS="FAIL"
+        log_detected "Remediate status: FAIL"
+        [ "$AF_INETD_ACTIVE" = "yes" ] && log_detected "finger still active in $INETD_CONF"
+        [ "$AF_XINETD_ACTIVE" = "yes" ] && log_detected "finger still enabled in $XINETD_FINGER"
+    fi
     log "=============================================================\n"
 }
 
@@ -153,31 +178,32 @@ write_json() {
     cat > "$JSON_FILE" <<EOF
 {
     "date": "$TS",
-    "control_family": ["AC-6", "SC-28"],
-    "check_target": "Finger Service",
-    "discussion": "Finger protocol provides system user information to the network.",
-    "check_content": "Check if finger service is disabled in inetd/xinetd",
-    "fix_text": "Disable finger service in daemon configuration and restart service",
+    "control_family": ["CM-7"],
+    "check_target": "Finger service activation status (inetd/xinetd)",
+    "discussion": "Good: Finger service is commented out in /etc/inetd.conf or set to 'disable = yes' in /etc/xinetd.d/finger.\\nVulnerable: Finger service is active, exposing system user information (login name, full name, idle time, etc.) to the network.",
+    "check_content": "grep -E '^[[:space:]]*finger' /etc/inetd.conf\\ngrep -iE 'disable[[:space:]]*=[[:space:]]*no' /etc/xinetd.d/finger",
+    "fix_text": "inetd) Comment out finger line in /etc/inetd.conf, then restart inetd\\nxinetd) Set 'disable = yes' in /etc/xinetd.d/finger, then restart xinetd",
     "payload": {
         "severity": "high",
         "port": [79],
         "service": ["finger"],
         "protocol": ["TCP"],
-        "threat": ["Information Disclosure", "OSINT"],
-        "TTP": ["Reconnaissance"],
+        "threat": ["Information Disclosure", "User Enumeration"],
+        "TTP": ["T1592", "T1589"],
         "files_checked": ["$INETD_CONF", "$XINETD_FINGER"]
     },
     "results": [
         {
-        "phase": "detect",
-        "status": "$DETECT_STATUS",
-        "BF_inetd_finger_active": "$BF_INETD_ACTIVE",
-        "BF_xinetd_finger_active": "$BF_XINETD_ACTIVE",
-        "BF_detected_files": "$DETECTED_FILES"
+            "phase": "detect",
+            "status": "$DETECT_STATUS",
+            "inetd_finger_active": "$BF_INETD_ACTIVE",
+            "xinetd_finger_active": "$BF_XINETD_ACTIVE"
         },
         {
-        "phase": "remediate",
-        "status": "$REMEDIATE_STATUS"
+            "phase": "remediate",
+            "status": "$REMEDIATE_STATUS",
+            "inetd_finger_active": "$AF_INETD_ACTIVE",
+            "xinetd_finger_active": "$AF_XINETD_ACTIVE"
         }
     ]
 }
@@ -189,12 +215,12 @@ main() {
     detect
     remediate
     write_json
-    
-    echo ""
-    log_info "Execution Completed."
-    log_info "Log Path    : $LOG_FILE"
-    log_info "JSON Path   : $JSON_FILE"
-    log_info "Backup Path : $BACKUP_DIR/"
+
+    log_info "$LOG_FILE"
+    log_info "$JSON_FILE"
+    if [ "$BACKUP_MADE" = "yes" ]; then
+        log_info "$BACKUP_DIR"
+    fi
 }
 
 main

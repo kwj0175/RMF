@@ -17,6 +17,7 @@ BF_HOSTS_DENY_EXISTS="no"
 BF_ALL_ALL_CONFIGURED="no"
 AF_HOSTS_DENY_EXISTS="no"
 AF_ALL_ALL_CONFIGURED="no"
+BACKUP_MADE="no"
 
 init_path() {
     mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")" "$BACKUP_DIR"
@@ -51,6 +52,7 @@ backup() {
 
     cp -p -- "$src" "$backup_path"
     log_backup "$src -> $backup_path"
+    BACKUP_MADE="yes"
 }
 
 get_current_ssh_ip() {
@@ -222,7 +224,7 @@ main() {
 
     log_info "$LOG_FILE"
     log_info "$JSON_FILE"
-    if [ -n "$(ls -A "$BACKUP_DIR" 2>/dev/null)" ]; then
+    if [ "$BACKUP_MADE" = "yes" ]; then
         log_info "$BACKUP_DIR"
     fi
 }

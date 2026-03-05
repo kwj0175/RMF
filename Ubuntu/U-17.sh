@@ -16,6 +16,7 @@ EQUIV_FILE="/etc/hosts.equiv"
 VULN_FILES=()
 BF_VULN_FILES=()
 AF_STATUS="N/A"
+BACKUP_MADE="no"
 
 check_rservice_active() {
     local found="no"
@@ -99,6 +100,7 @@ backup() {
 
     cp -p -- "$src" "$backup_path"
     log_backup "$src -> $backup_path"
+    BACKUP_MADE="yes"
 }
 
 # 단일 파일 점검 함수
@@ -320,7 +322,7 @@ main() {
 
     log_info "$LOG_FILE"
     log_info "$JSON_FILE"
-    if [ -n "$(ls -A "$BACKUP_DIR" 2>/dev/null)" ]; then
+    if [ "$BACKUP_MADE" = "yes" ]; then
         log_info "$BACKUP_DIR"
     fi
 }
