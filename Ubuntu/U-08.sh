@@ -77,13 +77,6 @@ is_safe() {
   [ "$1" = "root" ] && [ "${2:-999}" -le 400 ]
 }
 
-require_root() {
-  if [ "$EUID" -ne 0 ]; then
-    echo "This script must be run as root. Use sudo." >&2
-    exit 1
-  fi
-}
-
 detect() {
   log "============================================================"
   log "      [U-08] /etc/shadow owner and permission"
