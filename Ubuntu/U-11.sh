@@ -24,13 +24,10 @@ fi
 
 DETECT_STATUS="FAIL"
 REMEDIATE_STATUS="FAIL"
-BF_OWNER="N/A" 
+BF_OWNER="N/A"
 BF_PERM="N/A"
 AF_OWNER="N/A"
 AF_PERM="N/A"
-
-UID_DUPLICATED="NO"
-DUPLICATE_UIDS="NONE"
 
 # 초기 경로 생성 함수
 init_path() {
@@ -105,12 +102,8 @@ fn_detect() {
 
     if [ "$is_owner_ok" = "yes" ] && [ "$is_perm_ok" = "yes" ]; then
         DETECT_STATUS="PASS"
-        UID_DUPLICATED="NO"
-        DUPLICATE_UIDS="NONE"
     else
         DETECT_STATUS="FAIL"
-        UID_DUPLICATED="YES"
-        DUPLICATE_UIDS="Owner($BF_OWNER), Perm($BF_PERM)"
     fi
 }
 
@@ -167,12 +160,8 @@ fn_remediate() {
 
     if [ "$af_is_owner_ok" = "yes" ] && [ "$af_is_perm_ok" = "yes" ]; then
         REMEDIATE_STATUS="PASS"
-        UID_DUPLICATED="NO"
-        DUPLICATE_UIDS="NONE"
     else
         REMEDIATE_STATUS="FAIL"
-        UID_DUPLICATED="YES"
-        DUPLICATE_UIDS="Owner($AF_OWNER), Perm($AF_PERM)"
         log_error "Remediation verification failed."
     fi
 }
@@ -221,7 +210,6 @@ EOF
 # -------------------------------------------------------------------------
 main() {
     init_path
-    [ "$EUID" -ne 0 ] && { log_error "Root privileges are required."; exit 1; }
 
     log "========================================================================"
     log "[U-11] Linux Security Assessment "
@@ -230,50 +218,39 @@ main() {
     log_info "assessment file: $TARGET_FILE"
 
     fn_detect
-    if [ "$DETECT_STATUS" == "FAIL" ]; then
-        log_info "The syslog configuration file has insecure permissions or owner."
-        log_info "Current state is shared by: $DUPLICATE_UIDS"
-    fi
 
     log "================================== Detect Result =================================="
-    if [ "$DETECT_STATUS" == "PASS" ]; then
+    if [ "$DETECT_STATUS" = "PASS" ]; then
         log_ok "Detect Status: $DETECT_STATUS"
-        log_ok "UID Duplicated: $UID_DUPLICATED"
-        log_ok "Duplicate UIDs: $DUPLICATE_UIDS"
+        log_ok "owner: $BF_OWNER"
+        log_ok "permissions: $BF_PERM"
     else
         log_detected "Detect Status: $DETECT_STATUS"
-        log_detected "UID Duplicated: $UID_DUPLICATED"
-        log_detected "Duplicate UIDs: $DUPLICATE_UIDS"
+        log_detected "owner: $BF_OWNER"
+        log_detected "permissions: $BF_PERM"
     fi
 
     if [ "$DETECT_STATUS" = "FAIL" ]; then
-        log "========================================================================"
         fn_remediate
-        log "================================== Remediate Result =================================="
-        if [ "$REMEDIATE_STATUS" == "PASS" ]; then
-            log_ok "Remediate Status: $REMEDIATE_STATUS"
-            log_ok "UID Duplicated: $UID_DUPLICATED"
-            log_ok "Duplicate UIDs: $DUPLICATE_UIDS"
-        else
-            log_error "Remediate Status: $REMEDIATE_STATUS"
-            log_error "UID Duplicated: $UID_DUPLICATED"
-            log_error "Duplicate UIDs: $DUPLICATE_UIDS"
+        if [ "$REMEDIATE_STATUS" = "FAIL" ]; then
+            log "================================== Remediate Result =================================="
+            log_detected "Remediate Status: FAIL"
+            log_detected "owner: $AF_OWNER"
+            log_detected "permissions: $AF_PERM"
         fi
     else
         REMEDIATE_STATUS="PASS"
         AF_OWNER="$BF_OWNER"
         AF_PERM="$BF_PERM"
     fi
-    
+
+    write_json
+
     log_info "$LOG_FILE"
     log_info "$JSON_FILE"
     if [ -n "$BACKUP_FILE" ] && [ -f "$BACKUP_FILE" ]; then
         log_info "$BACKUP_FILE"
-    else
-        log_info "No backup created"
     fi
-
-    write_json
 }
 
 main
