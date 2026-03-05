@@ -10,21 +10,13 @@ BACKUP_DIR="$DIR/backup/U-02"
 ## 점검 할 파일명
 FILE_PWQUALITY="/etc/security/pwquality.conf"
 
-## 요구되는 패스워드 정책 (최소)
+## 요구되는 패스워드 정책 (KISA 2021 기준)
 REQUIRED_MINLEN=8           # 최소 길이
 REQUIRED_LCREDIT=-1         # 최소 소문자 개수 (음수: 최소 1개)
 REQUIRED_UCREDIT=-1         # 최소 대문자 개수
 REQUIRED_DCREDIT=-1         # 최소 숫자 개수
 REQUIRED_OCREDIT=-1         # 최소 특수 문자 개수
-
-## 추가되는 패스워드 정책
-REQUIRED_MINCLASS=3         # 사용자 비밀번호에 포함되어야 하는 서로 다른 문자 클래스의 최소 개수
-REQUIRED_MAXREPEAT=2        # 연속으로 같은 문자를 허용하는 최대 횟수
-REQUIRED_MAXCLASSREPEAT=3   # 같은 문자 클래스가 연속으로 나올 수 있는 최대 수
-REQUIRED_DICTCHECK=1        # 사전에 나오는 단어인지 검사
-REQUIRED_USERCHECK=1        # 사용자 이름이 비밀번호에 포함되어 있는지 검사
-REQUIRED_ENFORCING=1        # 검사를 강제할지 여부
-REQUIRED_RETRY=3            # 사용자가 비밀번호 입력 시 재시도 허용 횟수 
+REQUIRED_DIFOK=10           # 이전 비밀번호와 달라야 하는 최소 문자 수
 
 DO_REMEDIATE="ask"
 
@@ -41,13 +33,7 @@ BF_FOUND_LCREDIT=""
 BF_FOUND_UCREDIT=""
 BF_FOUND_DCREDIT=""
 BF_FOUND_OCREDIT=""
-BF_FOUND_MINCLASS=""
-BF_FOUND_MAXREPEAT=""
-BF_FOUND_MAXCLASSREPEAT=""
-BF_FOUND_DICTCHECK=""
-BF_FOUND_USERCHECK=""
-BF_FOUND_ENFORCING=""
-BF_FOUND_RETRY=""
+BF_FOUND_DIFOK=""
 
 # 현재 탐지값(재탐지 시 갱신)
 FOUND_MINLEN=""
@@ -55,13 +41,7 @@ FOUND_LCREDIT=""
 FOUND_UCREDIT=""
 FOUND_DCREDIT=""
 FOUND_OCREDIT=""
-FOUND_MINCLASS=""
-FOUND_MAXREPEAT=""
-FOUND_MAXCLASSREPEAT=""
-FOUND_DICTCHECK=""
-FOUND_USERCHECK=""
-FOUND_ENFORCING=""
-FOUND_RETRY=""
+FOUND_DIFOK=""
 
 # 비준수 항목 목록
 NONCOMPLIANT_ITEMS=()
@@ -139,22 +119,6 @@ credit_ok() {
   num_le "$val" "$req"
 }
 
-# enabled 계열: 켜져야 함 => val >= req
-enabled_ok() {
-  local val="$1" req="$2"
-  [ -n "$val" ] || return 1
-  val="$(printf '%s' "$val" | tr -d ' ')"
-  num_ge "$val" "$req"
-}
-
-# 제한 계열: 1 이상이면서 req 이하 => 1..req
-le_pos_ok() {
-  local val="$1" req="$2"
-  [ -n "$val" ] || return 1
-  val="$(printf '%s' "$val" | tr -d ' ')"
-  awk -v a="$val" -v b="$req" 'BEGIN{ if (a+0>0 && a+0<=b+0) exit 0; else exit 1 }'
-}
-
 log_check() {
   local key="$1" val="$2" rule="$3" pass="$4"
   if [ "$pass" = "yes" ]; then
@@ -192,31 +156,10 @@ print_detect_details() {
   pass="yes"; credit_ok "$FOUND_OCREDIT" "$REQUIRED_OCREDIT" || pass="no"
   log_check "ocredit" "$FOUND_OCREDIT" "<= $REQUIRED_OCREDIT" "$pass"
 
-  # minclass (>=)
+  # difok (>=)
   pass="yes"
-  ([ -n "$FOUND_MINCLASS" ] && num_ge "$FOUND_MINCLASS" "$REQUIRED_MINCLASS") || pass="no"
-  log_check "minclass" "$FOUND_MINCLASS" ">= $REQUIRED_MINCLASS" "$pass"
-
-  # maxrepeat / maxclassrepeat (1..req)
-  pass="yes"; le_pos_ok "$FOUND_MAXREPEAT" "$REQUIRED_MAXREPEAT" || pass="no"
-  log_check "maxrepeat" "$FOUND_MAXREPEAT" "1..$REQUIRED_MAXREPEAT" "$pass"
-
-  pass="yes"; le_pos_ok "$FOUND_MAXCLASSREPEAT" "$REQUIRED_MAXCLASSREPEAT" || pass="no"
-  log_check "maxclassrepeat" "$FOUND_MAXCLASSREPEAT" "1..$REQUIRED_MAXCLASSREPEAT" "$pass"
-
-  # enabled (>=1)
-  pass="yes"; enabled_ok "$FOUND_DICTCHECK" "$REQUIRED_DICTCHECK" || pass="no"
-  log_check "dictcheck" "$FOUND_DICTCHECK" ">= $REQUIRED_DICTCHECK" "$pass"
-
-  pass="yes"; enabled_ok "$FOUND_USERCHECK" "$REQUIRED_USERCHECK" || pass="no"
-  log_check "usercheck" "$FOUND_USERCHECK" ">= $REQUIRED_USERCHECK" "$pass"
-
-  pass="yes"; enabled_ok "$FOUND_ENFORCING" "$REQUIRED_ENFORCING" || pass="no"
-  log_check "enforcing" "$FOUND_ENFORCING" ">= $REQUIRED_ENFORCING" "$pass"
-
-  # retry (1..req)
-  pass="yes"; le_pos_ok "$FOUND_RETRY" "$REQUIRED_RETRY" || pass="no"
-  log_check "retry" "$FOUND_RETRY" "1..$REQUIRED_RETRY" "$pass"
+  ([ -n "$FOUND_DIFOK" ] && num_ge "$FOUND_DIFOK" "$REQUIRED_DIFOK") || pass="no"
+  log_check "difok" "$FOUND_DIFOK" ">= $REQUIRED_DIFOK" "$pass"
 }
 
 parse_args() {
@@ -244,13 +187,7 @@ detect_core() {
   FOUND_UCREDIT="$(get_pwquality_value "ucredit")"
   FOUND_DCREDIT="$(get_pwquality_value "dcredit")"
   FOUND_OCREDIT="$(get_pwquality_value "ocredit")"
-  FOUND_MINCLASS="$(get_pwquality_value "minclass")"
-  FOUND_MAXREPEAT="$(get_pwquality_value "maxrepeat")"
-  FOUND_MAXCLASSREPEAT="$(get_pwquality_value "maxclassrepeat")"
-  FOUND_DICTCHECK="$(get_pwquality_value "dictcheck")"
-  FOUND_USERCHECK="$(get_pwquality_value "usercheck")"
-  FOUND_ENFORCING="$(get_pwquality_value "enforcing")"
-  FOUND_RETRY="$(get_pwquality_value "retry")"
+  FOUND_DIFOK="$(get_pwquality_value "difok")"
 
   # 기본 FAIL 가정 후 PASS 조건 충족 시 PASS
   DETECT_STATUS="PASS"
@@ -266,22 +203,10 @@ detect_core() {
   credit_ok "$FOUND_DCREDIT" "$REQUIRED_DCREDIT" || { DETECT_STATUS="FAIL"; add_noncompliant "dcredit"; }
   credit_ok "$FOUND_OCREDIT" "$REQUIRED_OCREDIT" || { DETECT_STATUS="FAIL"; add_noncompliant "ocredit"; }
 
-  # minclass (>=)
-  if ! ([ -n "$FOUND_MINCLASS" ] && num_ge "$FOUND_MINCLASS" "$REQUIRED_MINCLASS"); then
-    DETECT_STATUS="FAIL"; add_noncompliant "minclass"
+  # difok (>=)
+  if ! ([ -n "$FOUND_DIFOK" ] && num_ge "$FOUND_DIFOK" "$REQUIRED_DIFOK"); then
+    DETECT_STATUS="FAIL"; add_noncompliant "difok"
   fi
-
-  # maxrepeat / maxclassrepeat (1..req)
-  le_pos_ok "$FOUND_MAXREPEAT" "$REQUIRED_MAXREPEAT" || { DETECT_STATUS="FAIL"; add_noncompliant "maxrepeat"; }
-  le_pos_ok "$FOUND_MAXCLASSREPEAT" "$REQUIRED_MAXCLASSREPEAT" || { DETECT_STATUS="FAIL"; add_noncompliant "maxclassrepeat"; }
-
-  # enabled (>=1)
-  enabled_ok "$FOUND_DICTCHECK" "$REQUIRED_DICTCHECK" || { DETECT_STATUS="FAIL"; add_noncompliant "dictcheck"; }
-  enabled_ok "$FOUND_USERCHECK" "$REQUIRED_USERCHECK" || { DETECT_STATUS="FAIL"; add_noncompliant "usercheck"; }
-  enabled_ok "$FOUND_ENFORCING" "$REQUIRED_ENFORCING" || { DETECT_STATUS="FAIL"; add_noncompliant "enforcing"; }
-
-  # retry (1..req)
-  le_pos_ok "$FOUND_RETRY" "$REQUIRED_RETRY" || { DETECT_STATUS="FAIL"; add_noncompliant "retry"; }
 
   # 최초 탐지값 저장
   if [ "$BF_SAVED" = "no" ]; then
@@ -291,13 +216,7 @@ detect_core() {
     BF_FOUND_UCREDIT="$FOUND_UCREDIT"
     BF_FOUND_DCREDIT="$FOUND_DCREDIT"
     BF_FOUND_OCREDIT="$FOUND_OCREDIT"
-    BF_FOUND_MINCLASS="$FOUND_MINCLASS"
-    BF_FOUND_MAXREPEAT="$FOUND_MAXREPEAT"
-    BF_FOUND_MAXCLASSREPEAT="$FOUND_MAXCLASSREPEAT"
-    BF_FOUND_DICTCHECK="$FOUND_DICTCHECK"
-    BF_FOUND_USERCHECK="$FOUND_USERCHECK"
-    BF_FOUND_ENFORCING="$FOUND_ENFORCING"
-    BF_FOUND_RETRY="$FOUND_RETRY"
+    BF_FOUND_DIFOK="$FOUND_DIFOK"
     BF_SAVED="yes"
   fi
 }
@@ -386,7 +305,7 @@ remediate(){
   fi
 
   log_detected "The current password policy does not meet the security baseline."
-  
+
   # 옵션이 있으면 질문 생략, 없으면 질문
   if [ "$DO_REMEDIATE" = "ask" ]; then
     read -rp "Proceed with remediation? (Y/n): " answer
@@ -403,7 +322,7 @@ remediate(){
     log_info "Remediation skipped by user request."
     REMEDIATE_STATUS="SKIPPED"
     log "==================== Remediate Result ========================="
-    log_ok "Remediate Status: SKIPPED"
+    log_info "Remediate Status: SKIPPED"
     log "==============================================================="
     return 0
   fi
@@ -411,8 +330,6 @@ remediate(){
   log "========================= Remediation ========================="
 
   backup "$FILE_PWQUALITY"
-
-
 
   # 파일이 없으면 새로 생성
   if [ ! -e "$FILE_PWQUALITY" ]; then
@@ -423,21 +340,14 @@ remediate(){
     }
   fi
 
-  ## 원하는 설정
+  ## 원하는 설정 (KISA 2021 기준)
   desired_settings=(
     "minlen=$REQUIRED_MINLEN"
     "lcredit=$REQUIRED_LCREDIT"
     "ucredit=$REQUIRED_UCREDIT"
     "dcredit=$REQUIRED_DCREDIT"
     "ocredit=$REQUIRED_OCREDIT"
-    "difok=10"                      # 이전 문자와 겹치지 않도록 최소 변경 수
-    "minclass=$REQUIRED_MINCLASS"
-    "maxrepeat=$REQUIRED_MAXREPEAT"
-    "maxclassrepeat=$REQUIRED_MAXCLASSREPEAT"
-    "dictcheck=$REQUIRED_DICTCHECK"
-    "usercheck=$REQUIRED_USERCHECK"
-    "enforcing=$REQUIRED_ENFORCING"
-    "retry=$REQUIRED_RETRY"
+    "difok=$REQUIRED_DIFOK"
   )
 
   total_fail=0
@@ -478,9 +388,9 @@ write_json() {
   "date": "$TS",
   "control_family": ["IA-5", "IA-2"],
   "check_target": "Password complexity configuration",
-  "discussion": "Good: Password complexity policy is enforced (minlen >= ${REQUIRED_MINLEN}, credits set, and additional checks enabled).\\nVulnerable: Password complexity policy is missing or weaker than the baseline.",
-  "check_content": "Verify ${FILE_PWQUALITY} contains minlen >= ${REQUIRED_MINLEN}, lcredit/ucredit/dcredit/ocredit <= -1, minclass >= ${REQUIRED_MINCLASS}, maxrepeat <= ${REQUIRED_MAXREPEAT}, maxclassrepeat <= ${REQUIRED_MAXCLASSREPEAT}, dictcheck/usercheck/enforcing enabled, retry <= ${REQUIRED_RETRY}.",
-  "fix_text": "Edit ${FILE_PWQUALITY} to include minlen=${REQUIRED_MINLEN} lcredit=${REQUIRED_LCREDIT} ucredit=${REQUIRED_UCREDIT} dcredit=${REQUIRED_DCREDIT} ocredit=${REQUIRED_OCREDIT} difok=10 minclass=${REQUIRED_MINCLASS} maxrepeat=${REQUIRED_MAXREPEAT} maxclassrepeat=${REQUIRED_MAXCLASSREPEAT} dictcheck=${REQUIRED_DICTCHECK} usercheck=${REQUIRED_USERCHECK} enforcing=${REQUIRED_ENFORCING} retry=${REQUIRED_RETRY}.",
+  "discussion": "Good: Password complexity policy is enforced (minlen >= ${REQUIRED_MINLEN}, lcredit/ucredit/dcredit/ocredit <= -1, difok >= ${REQUIRED_DIFOK}).\\nVulnerable: Password complexity policy is missing or weaker than the baseline.",
+  "check_content": "Verify ${FILE_PWQUALITY} contains minlen >= ${REQUIRED_MINLEN}, lcredit/ucredit/dcredit/ocredit <= -1, difok >= ${REQUIRED_DIFOK}.",
+  "fix_text": "Edit ${FILE_PWQUALITY} to include minlen=${REQUIRED_MINLEN} lcredit=${REQUIRED_LCREDIT} ucredit=${REQUIRED_UCREDIT} dcredit=${REQUIRED_DCREDIT} ocredit=${REQUIRED_OCREDIT} difok=${REQUIRED_DIFOK}.",
   "payload": {
     "severity": "high",
     "port": [],
@@ -499,13 +409,7 @@ write_json() {
       "pwquality_ucredit": "${BF_FOUND_UCREDIT:-<none>}",
       "pwquality_dcredit": "${BF_FOUND_DCREDIT:-<none>}",
       "pwquality_ocredit": "${BF_FOUND_OCREDIT:-<none>}",
-      "pwquality_minclass": "${BF_FOUND_MINCLASS:-<none>}",
-      "pwquality_maxrepeat": "${BF_FOUND_MAXREPEAT:-<none>}",
-      "pwquality_maxclassrepeat": "${BF_FOUND_MAXCLASSREPEAT:-<none>}",
-      "pwquality_dictcheck": "${BF_FOUND_DICTCHECK:-<none>}",
-      "pwquality_usercheck": "${BF_FOUND_USERCHECK:-<none>}",
-      "pwquality_enforcing": "${BF_FOUND_ENFORCING:-<none>}",
-      "pwquality_retry": "${BF_FOUND_RETRY:-<none>}"
+      "pwquality_difok": "${BF_FOUND_DIFOK:-<none>}"
     },
     {
       "phase": "remediate",
@@ -515,13 +419,7 @@ write_json() {
       "pwquality_ucredit": "${FOUND_UCREDIT:-<none>}",
       "pwquality_dcredit": "${FOUND_DCREDIT:-<none>}",
       "pwquality_ocredit": "${FOUND_OCREDIT:-<none>}",
-      "pwquality_minclass": "${FOUND_MINCLASS:-<none>}",
-      "pwquality_maxrepeat": "${FOUND_MAXREPEAT:-<none>}",
-      "pwquality_maxclassrepeat": "${FOUND_MAXCLASSREPEAT:-<none>}",
-      "pwquality_dictcheck": "${FOUND_DICTCHECK:-<none>}",
-      "pwquality_usercheck": "${FOUND_USERCHECK:-<none>}",
-      "pwquality_enforcing": "${FOUND_ENFORCING:-<none>}",
-      "pwquality_retry": "${FOUND_RETRY:-<none>}"
+      "pwquality_difok": "${FOUND_DIFOK:-<none>}"
     }
   ]
 }
