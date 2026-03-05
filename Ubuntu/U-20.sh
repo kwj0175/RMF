@@ -9,14 +9,18 @@ BACKUP_DIR="$DIR/backup/U-20"
 
 DETECT_STATUS="PASS"
 REMEDIATE_STATUS="FAIL"
+BACKUP_MADE="no"
 
-# 점검 대상 파일 목록
 PASSWD_FILE="/etc/passwd"
-VSFTPD_CONFS="/etc/vsftpd/vsftpd.conf /etc/vsftpd.conf"
-PROFTPD_CONFS="/etc/proftpd/proftpd.conf /etc/proftpd.conf /usr/local/proftpd/etc/proftpd.conf"
+VSFTPD_CONFS=("/etc/vsftpd/vsftpd.conf" "/etc/vsftpd.conf")
+PROFTPD_CONFS=("/etc/proftpd/proftpd.conf" "/etc/proftpd.conf" "/usr/local/proftpd/etc/proftpd.conf")
 
-DETECTED_ITEMS=""
-DETECTED_FILES=""
+BF_OS_ACCOUNT="no"
+BF_PROFTPD_ANON="no"
+BF_VSFTPD_ANON="no"
+AF_OS_ACCOUNT="no"
+AF_PROFTPD_ANON="no"
+AF_VSFTPD_ANON="no"
 
 init_path() {
     mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")" "$BACKUP_DIR"
@@ -39,7 +43,7 @@ log_patched() { echo -e "\033[32m\033[1m[PATCHED] $*\033[0m"; log_file "[PATCHED
 backup() {
     local src="$1"
     local ts base name
-    
+
     if [ ! -f "$src" ]; then
         return
     fi
@@ -51,6 +55,38 @@ backup() {
 
     cp -p -- "$src" "$backup_path"
     log_backup "$src -> $backup_path"
+    BACKUP_MADE="yes"
+}
+
+check_anon_ftp() {
+    local _os_var="$1"
+    local _proftpd_var="$2"
+    local _vsftpd_var="$3"
+
+    # Case 1: OS 계정 (ftp, anonymous) 존재 여부
+    if grep -qE '^(ftp|anonymous):' "$PASSWD_FILE" 2>/dev/null; then
+        printf -v "$_os_var" "yes"
+    else
+        printf -v "$_os_var" "no"
+    fi
+
+    # Case 2: ProFTPD anonymous 설정
+    printf -v "$_proftpd_var" "no"
+    for conf in "${PROFTPD_CONFS[@]}"; do
+        if [ -f "$conf" ] && grep -qiE '^[[:space:]]*(User[[:space:]]+ftp|UserAlias[[:space:]]+anonymous)' "$conf"; then
+            printf -v "$_proftpd_var" "yes"
+            break
+        fi
+    done
+
+    # Case 3: vsftpd anonymous_enable=YES
+    printf -v "$_vsftpd_var" "no"
+    for conf in "${VSFTPD_CONFS[@]}"; do
+        if [ -f "$conf" ] && grep -qiE '^[[:space:]]*anonymous_enable[[:space:]]*=[[:space:]]*yes' "$conf"; then
+            printf -v "$_vsftpd_var" "yes"
+            break
+        fi
+    done
 }
 
 detect() {
@@ -58,45 +94,30 @@ detect() {
     log "\t\t[U-20] Anonymous FTP Deactivation"
     log "============================================================="
     log_info "Time: $TS"
-    log_info "Target files: /etc/passwd, vsftpd.conf, proftpd.conf"
+    log_info "Target: /etc/passwd, vsftpd.conf, proftpd.conf"
 
-    # [Case 1] OS 계정 (ftp, anonymous) 존재 여부 점검
-    if grep -qE "^(ftp|anonymous):" "$PASSWD_FILE"; then
+    check_anon_ftp BF_OS_ACCOUNT BF_PROFTPD_ANON BF_VSFTPD_ANON
+
+    if [ "$BF_OS_ACCOUNT" = "yes" ]; then
         DETECT_STATUS="FAIL"
-        DETECTED_ITEMS="$DETECTED_ITEMS [Case1_OS_Account]"
-        DETECTED_FILES="$DETECTED_FILES $PASSWD_FILE"
+        log_detected "[Case 1] ftp/anonymous OS account exists in $PASSWD_FILE"
+    fi
+    if [ "$BF_PROFTPD_ANON" = "yes" ]; then
+        DETECT_STATUS="FAIL"
+        log_detected "[Case 2] ProFTPD anonymous access enabled (User ftp / UserAlias anonymous)"
+    fi
+    if [ "$BF_VSFTPD_ANON" = "yes" ]; then
+        DETECT_STATUS="FAIL"
+        log_detected "[Case 3] vsftpd anonymous_enable=YES found"
     fi
 
-    # [Case 2] ProFTPD 점검 (User ftp, UserAlias anonymous ftp 존재 여부)
-    for conf in $PROFTPD_CONFS; do
-        if [ -f "$conf" ]; then
-            if grep -qiE "^[[:space:]]*(User[[:space:]]+ftp|UserAlias[[:space:]]+anonymous)" "$conf"; then
-                DETECT_STATUS="FAIL"
-                DETECTED_ITEMS="$DETECTED_ITEMS [Case2_ProFTPD]"
-                DETECTED_FILES="$DETECTED_FILES $conf"
-            fi
-        fi
-    done
-
-    # [Case 3] vsFTPD 점검 (anonymous_enable=YES 존재 여부)
-    for conf in $VSFTPD_CONFS; do
-        if [ -f "$conf" ]; then
-            if grep -qiE '^[[:space:]]*anonymous_enable[[:space:]]*=[[:space:]]*yes' "$conf"; then
-                DETECT_STATUS="FAIL"
-                DETECTED_ITEMS="$DETECTED_ITEMS [Case3_vsFTPD]"
-                DETECTED_FILES="$DETECTED_FILES $conf"
-            fi
-        fi
-    done
-
     log "\n======================= Detect Result ======================="
-    if [[ "$DETECT_STATUS" == "FAIL" ]]; then
-        log_detected "Detect status: $DETECT_STATUS"
-        log_detected "Vulnerable items: $DETECTED_ITEMS"
-        log_detected "Vulnerable files: $DETECTED_FILES"
+    if [ "$DETECT_STATUS" = "FAIL" ]; then
+        log_detected "Detect status: FAIL"
+        log_detected "Anonymous FTP vulnerability detected."
     else
-        log_ok "Detect status: $DETECT_STATUS"
-        log_ok "No Anonymous FTP vulnerabilities detected across all cases."
+        log_ok "Detect status: PASS"
+        log_ok "No anonymous FTP vulnerabilities detected."
     fi
     log "=============================================================\n"
 }
@@ -116,13 +137,13 @@ remediate() {
         case "$answer" in
             [Yy]|"") DO_REMEDIATE="yes" ;;
             [Nn])    DO_REMEDIATE="no"  ;;
-            *)       DO_REMEDIATE="yes" ;;
+            *)       DO_REMEDIATE="no"  ;;
         esac
     fi
 
     log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
 
-    if [ "$DO_REMEDIATE" == "no" ]; then
+    if [ "$DO_REMEDIATE" = "no" ]; then
         log_info "Remediation skipped by user request."
         REMEDIATE_STATUS="SKIPPED"
         return
@@ -130,92 +151,98 @@ remediate() {
 
     log "\n===================== Remediate Result ======================"
 
-    # [Case 1 조치] OS 계정 삭제
-    if echo "$DETECTED_ITEMS" | grep -q "Case1"; then
+    # [Case 1] OS 계정 삭제
+    if [ "$BF_OS_ACCOUNT" = "yes" ]; then
         backup "$PASSWD_FILE"
         for acc in ftp anonymous; do
             if grep -qE "^${acc}:" "$PASSWD_FILE"; then
                 userdel "$acc" 2>/dev/null
                 log_patched "Deleted OS account: $acc"
-                log_info "Note: Files owned by '$acc' may remain orphaned. Run 'find / -nouser' to locate them."
+                log_info "Note: Files owned by '$acc' may remain. Run 'find / -nouser' to locate them."
             fi
         done
     fi
 
-    # [Case 2 조치] ProFTPD 설정 주석 처리 및 데몬 재시작
-    if echo "$DETECTED_ITEMS" | grep -q "Case2"; then
-        for conf in $PROFTPD_CONFS; do
-            if echo "$DETECTED_FILES" | grep -q "$conf"; then
+    # [Case 2] ProFTPD 설정 주석 처리
+    if [ "$BF_PROFTPD_ANON" = "yes" ]; then
+        for conf in "${PROFTPD_CONFS[@]}"; do
+            if [ -f "$conf" ] && grep -qiE '^[[:space:]]*(User[[:space:]]+ftp|UserAlias[[:space:]]+anonymous)' "$conf"; then
                 backup "$conf"
-                # User ftp, Group ftp, UserAlias anonymous 라인 맨 앞에 # 추가
-                sed -i -E 's/^[[:space:]]*(User|Group)[[:space:]]+ftp/#&/gi' "$conf"
-                sed -i -E 's/^[[:space:]]*UserAlias[[:space:]]+anonymous/#&/gi' "$conf"
-                log_patched "Commented out User/UserAlias in $conf"
+                sed -i -E 's/^([[:space:]]*(User|Group)[[:space:]]+ftp)/# \1/gi' "$conf"
+                sed -i -E 's/^([[:space:]]*UserAlias[[:space:]]+anonymous)/# \1/gi' "$conf"
+                log_patched "Commented out User/UserAlias anonymous in $conf"
             fi
         done
-        
-        if command -v systemctl >/dev/null 2>&1; then
-            systemctl restart proftpd 2>/dev/null && log_info "Restarted proftpd"
-        else
-            service proftpd restart 2>/dev/null && log_info "Restarted proftpd"
+        if systemctl is-active --quiet proftpd 2>/dev/null; then
+            systemctl restart proftpd
+            log_info "Restarted proftpd"
         fi
     fi
 
-    # [Case 3 조치] vsFTPD 설정 변경 및 데몬 재시작
-    if echo "$DETECTED_ITEMS" | grep -q "Case3"; then
-        for conf in $VSFTPD_CONFS; do
-            if echo "$DETECTED_FILES" | grep -q "$conf"; then
+    # [Case 3] vsftpd anonymous_enable=NO 로 변경
+    if [ "$BF_VSFTPD_ANON" = "yes" ]; then
+        for conf in "${VSFTPD_CONFS[@]}"; do
+            if [ -f "$conf" ] && grep -qiE '^[[:space:]]*anonymous_enable[[:space:]]*=[[:space:]]*yes' "$conf"; then
                 backup "$conf"
-                # anonymous_enable=YES를 NO로 치환
-                sed -i -E 's/^[[:space:]]*anonymous_enable[[:space:]]*=[[:space:]]*[Yy][Ee][Ss]/anonymous_enable=NO/gi' "$conf"
+                sed -i -E 's/^([[:space:]]*)anonymous_enable[[:space:]]*=[[:space:]]*[Yy][Ee][Ss]/\1anonymous_enable=NO/gi' "$conf"
                 log_patched "Set anonymous_enable=NO in $conf"
             fi
         done
-
-        if command -v systemctl >/dev/null 2>&1; then
-            systemctl restart vsftpd 2>/dev/null && log_info "Restarted vsftpd"
-        else
-            service vsftpd restart 2>/dev/null && log_info "Restarted vsftpd"
+        if systemctl is-active --quiet vsftpd 2>/dev/null; then
+            systemctl restart vsftpd
+            log_info "Restarted vsftpd"
         fi
     fi
 
-    REMEDIATE_STATUS="PASS"
-    log_ok "Remediate status: $REMEDIATE_STATUS"
-    log_ok "Anonymous FTP has been comprehensively disabled."
+    # 조치 후 재검증
+    check_anon_ftp AF_OS_ACCOUNT AF_PROFTPD_ANON AF_VSFTPD_ANON
+
+    if [ "$AF_OS_ACCOUNT" = "no" ] && [ "$AF_PROFTPD_ANON" = "no" ] && [ "$AF_VSFTPD_ANON" = "no" ]; then
+        REMEDIATE_STATUS="PASS"
+        log_ok "Remediate status: PASS"
+        log_ok "Anonymous FTP has been successfully disabled."
+    else
+        REMEDIATE_STATUS="FAIL"
+        log_detected "Remediate status: FAIL"
+        [ "$AF_OS_ACCOUNT"    = "yes" ] && log_detected "ftp/anonymous OS account still exists"
+        [ "$AF_PROFTPD_ANON" = "yes" ] && log_detected "ProFTPD anonymous access still enabled"
+        [ "$AF_VSFTPD_ANON"  = "yes" ] && log_detected "vsftpd anonymous_enable still YES"
+    fi
     log "=============================================================\n"
 }
 
 write_json() {
-    # JSON 문자열에 쌍따옴표 등 이스케이프 처리가 필요할 수 있으므로 필터링
-    SAFE_DETECTED_FILES=$(echo "$DETECTED_FILES" | sed 's/"/\\"/g' | xargs)
-    
     cat > "$JSON_FILE" <<EOF
 {
     "date": "$TS",
-    "control_family": ["AC-6", "SC-7"],
-    "check_target": "Anonymous FTP",
-    "discussion": "Check and restrict anonymous FTP access across OS accounts, proftpd, and vsftpd.",
-    "check_content": "Check /etc/passwd and FTP daemon configurations.",
-    "fix_text": "Delete ftp accounts and disable anonymous access in daemon configurations.",
+    "control_family": ["CM-7"],
+    "check_target": "Anonymous FTP access (OS account, vsftpd, proftpd)",
+    "discussion": "Good: No ftp/anonymous OS account exists, and FTP daemon configurations disable anonymous access.\\nVulnerable: ftp/anonymous OS account exists, or vsftpd anonymous_enable=YES, or ProFTPD User ftp/UserAlias anonymous is configured.",
+    "check_content": "grep -E '^(ftp|anonymous):' /etc/passwd\\ngrep -i 'anonymous_enable' /etc/vsftpd.conf\\ngrep -iE 'User ftp|UserAlias anonymous' /etc/proftpd.conf",
+    "fix_text": "Case 1) userdel ftp && userdel anonymous\\nCase 2) Comment out 'User ftp' / 'UserAlias anonymous' in proftpd.conf, restart proftpd\\nCase 3) Set anonymous_enable=NO in vsftpd.conf, restart vsftpd",
     "payload": {
         "severity": "high",
         "port": [21],
-        "service": ["ftp"],
+        "service": ["ftp", "vsftpd", "proftpd"],
         "protocol": ["TCP"],
-        "threat": ["Unauthorized Access", "Local Exploit"],
-        "TTP": ["Initial Access"],
-        "files_checked": ["/etc/passwd", "vsftpd.conf", "proftpd.conf"]
+        "threat": ["Unauthorized Access", "Anonymous File Access"],
+        "TTP": ["T1190", "T1078"],
+        "files_checked": ["/etc/passwd", "/etc/vsftpd.conf", "/etc/proftpd.conf"]
     },
     "results": [
         {
-        "phase": "detect",
-        "status": "$DETECT_STATUS",
-        "BF_detected_cases": "$DETECTED_ITEMS",
-        "BF_detected_files": "$SAFE_DETECTED_FILES"
+            "phase": "detect",
+            "status": "$DETECT_STATUS",
+            "os_account_exists": "$BF_OS_ACCOUNT",
+            "proftpd_anon_enabled": "$BF_PROFTPD_ANON",
+            "vsftpd_anon_enabled": "$BF_VSFTPD_ANON"
         },
         {
-        "phase": "remediate",
-        "status": "$REMEDIATE_STATUS"
+            "phase": "remediate",
+            "status": "$REMEDIATE_STATUS",
+            "os_account_exists": "$AF_OS_ACCOUNT",
+            "proftpd_anon_enabled": "$AF_PROFTPD_ANON",
+            "vsftpd_anon_enabled": "$AF_VSFTPD_ANON"
         }
     ]
 }
@@ -227,12 +254,12 @@ main() {
     detect
     remediate
     write_json
-    
-    echo ""
-    log_info "Execution Completed."
-    log_info "Log Path    : $LOG_FILE"
-    log_info "JSON Path   : $JSON_FILE"
-    log_info "Backup Path : $BACKUP_DIR/"
+
+    log_info "$LOG_FILE"
+    log_info "$JSON_FILE"
+    if [ "$BACKUP_MADE" = "yes" ]; then
+        log_info "$BACKUP_DIR"
+    fi
 }
 
 main
