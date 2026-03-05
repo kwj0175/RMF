@@ -9,13 +9,62 @@ BACKUP_DIR="$DIR/backup/U-17"
 
 DETECT_STATUS="PASS"
 REMEDIATE_STATUS="FAIL"
+RSERVICE_ACTIVE="no"
 
 EQUIV_FILE="/etc/hosts.equiv"
 
-# 취약한 파일과 예상 소유자 정보를 배열로 관리 (경로 공백 문제 방지)
 VULN_FILES=()
-DETECTED_LOGS=""
-BF_VULN_DETAILS=""
+BF_VULN_FILES=()
+AF_STATUS="N/A"
+
+check_rservice_active() {
+    local found="no"
+
+    # 1. systemd 서비스 점검
+    local systemd_services=(
+        "rsh.socket" "rsh.service"
+        "rlogin.socket" "rlogin.service"
+        "rexec.socket" "rexec.service"
+        "rsh-server.service" "rlogin-server.service"
+    )
+    for svc in "${systemd_services[@]}"; do
+        if systemctl is-active --quiet "$svc" 2>/dev/null; then
+            found="yes"
+            log_info "Active systemd service found: $svc"
+        fi
+    done
+
+    # 2. inetd 점검 (/etc/inetd.conf)
+    if [ -f /etc/inetd.conf ]; then
+        local inetd_hit
+        inetd_hit=$(grep -E '^[[:space:]]*(shell|login|exec)[[:space:]]' /etc/inetd.conf 2>/dev/null | grep -v '^[[:space:]]*#' || true)
+        if [ -n "$inetd_hit" ]; then
+            found="yes"
+            log_info "Active inetd entry found:"
+            while IFS= read -r line; do
+                log_info "  $line"
+            done <<< "$inetd_hit"
+        fi
+    fi
+
+    # 3. xinetd 점검 (/etc/xinetd.d/)
+    if [ -d /etc/xinetd.d ]; then
+        for f in /etc/xinetd.d/*; do
+            [ -f "$f" ] || continue
+            local bname
+            bname="$(basename "$f")"
+            case "$bname" in rsh|rlogin|rexec|shell|login|exec) ;;
+                *) continue ;;
+            esac
+            if grep -Eq '^[[:space:]]*disable[[:space:]]*=[[:space:]]*no' "$f" 2>/dev/null; then
+                found="yes"
+                log_info "Active xinetd service found: $f"
+            fi
+        done
+    fi
+
+    RSERVICE_ACTIVE="$found"
+}
 
 init_path() {
     mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")" "$BACKUP_DIR"
@@ -85,12 +134,11 @@ check_file() {
         reason="$reason [Contains '+']"
     fi
 
-    if [ "$is_vuln" == "true" ]; then
+    if [ "$is_vuln" = "true" ]; then
         DETECT_STATUS="FAIL"
         log_detected "$file ->$reason"
-        DETECTED_LOGS="$DETECTED_LOGS$file,"
         VULN_FILES+=("$file:$expected_owner")
-        BF_VULN_DETAILS="${BF_VULN_DETAILS}${file}${reason} "
+        BF_VULN_FILES+=("${file}${reason}")
     fi
 }
 
@@ -100,6 +148,21 @@ detect() {
     log "============================================================="
     log_info "Time: $TS"
     log_info "Target files: /etc/hosts.equiv, \$HOME/.rhosts for all users"
+
+    # 0. r-service(rsh/rlogin/rexec) 활성화 여부 점검
+    log_info "Checking r-service (rsh/rlogin/rexec) activation..."
+    check_rservice_active
+
+    if [ "$RSERVICE_ACTIVE" = "no" ]; then
+        DETECT_STATUS="PASS"
+        log "\n======================= Detect Result ======================="
+        log_ok "Detect status: PASS"
+        log_ok "r-services (rsh/rlogin/rexec) are not active. No further check required."
+        log "=============================================================\n"
+        return
+    fi
+
+    log_info "r-services are active. Proceeding to check trust files..."
 
     # 1. 시스템 전역 설정 파일 점검
     check_file "$EQUIV_FILE" "root"
@@ -112,12 +175,12 @@ detect() {
     done < /etc/passwd
 
     log "\n======================= Detect Result ======================="
-    if [[ "$DETECT_STATUS" == "FAIL" ]]; then
-        log_detected "Detect status: $DETECT_STATUS"
+    if [ "$DETECT_STATUS" = "FAIL" ]; then
+        log_detected "Detect status: FAIL"
         log_detected "Vulnerable files found. Review the rules."
     else
-        log_ok "Detect status: $DETECT_STATUS"
-        log_ok "No vulnerable r-command trust files found."
+        log_ok "Detect status: PASS"
+        log_ok "r-services active but no vulnerable trust files found."
     fi
     log "=============================================================\n"
 }
@@ -143,7 +206,7 @@ remediate() {
 
     log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
 
-    if [ "$DO_REMEDIATE" == "no" ]; then
+    if [ "$DO_REMEDIATE" = "no" ]; then
         log_info "Remediation skipped by user request."
         REMEDIATE_STATUS="SKIPPED"
         return
@@ -185,7 +248,6 @@ remediate() {
     # 조치 후 재검증
     DETECT_STATUS="PASS"
     VULN_FILES=()
-    DETECTED_LOGS=""
     check_file "$EQUIV_FILE" "root"
     while IFS=: read -r user _ _ _ _ homedir _; do
         if [ -n "$homedir" ] && [ -d "$homedir" ]; then
@@ -195,46 +257,55 @@ remediate() {
 
     if [ "$DETECT_STATUS" = "PASS" ]; then
         REMEDIATE_STATUS="PASS"
+        AF_STATUS="PASS"
         log_ok "Remediate status: PASS"
         log_ok "All vulnerable r-command configuration files have been secured."
     else
         REMEDIATE_STATUS="FAIL"
-        log_error "Remediate status: FAIL"
-        log_error "Some files could not be fully remediated."
+        AF_STATUS="FAIL"
+        log_detected "Remediate status: FAIL"
+        log_detected "Some files could not be fully remediated."
     fi
     log "=============================================================\n"
 }
 
 write_json() {
-    SAFE_LOGS=$(echo "$DETECTED_LOGS" | sed 's/,$//')
-    SAFE_VULN_DETAILS=$(echo "$BF_VULN_DETAILS" | sed 's/"/\\"/g' | sed 's/[[:space:]]*$//')
+    # BF_VULN_FILES 배열을 JSON 배열로 변환
+    local bf_list="[" first=1
+    for item in "${BF_VULN_FILES[@]}"; do
+        local escaped="${item//\"/\\\"}"
+        [ "$first" -eq 1 ] && first=0 || bf_list="${bf_list},"
+        bf_list="${bf_list}\"${escaped}\""
+    done
+    bf_list="${bf_list}]"
 
     cat > "$JSON_FILE" <<EOF
 {
     "date": "$TS",
     "control_family": ["AC-6"],
-    "check_target": "rhosts and hosts.equiv files",
-    "discussion": "Unrestricted r-commands permit remote access without passwords.",
-    "check_content": "Check existence, ownership, permissions, and '+' sign in .rhosts/hosts.equiv",
-    "fix_text": "Change owner, set permissions to 600, and remove '+' signs",
+    "check_target": "rhosts and hosts.equiv file owner, permission, and content",
+    "discussion": "Good: r-services not in use, or .rhosts/hosts.equiv files are owned by root/account, permission is 600 or less, and no '+' entry exists.\\nVulnerable: Bad owner, permission exceeds 600, or '+' sign exists allowing unrestricted remote access.",
+    "check_content": "Check /etc/hosts.equiv and each user's ~/.rhosts for owner, permission (<=600), and '+' entries",
+    "fix_text": "Step 1) Change owner to root or account owner\\nStep 2) chmod 600 <file>\\nStep 3) Remove or comment out lines containing '+'",
     "payload": {
         "severity": "high",
         "port": [512, 513, 514],
         "service": ["rsh", "rlogin", "rexec"],
         "protocol": ["TCP"],
         "threat": ["Unauthorized Access", "Remote Code Execution"],
-        "TTP": ["Lateral Movement"],
-        "files_checked": ["$SAFE_LOGS"]
+        "TTP": ["T1021.004", "T1078"],
+        "files_checked": ["/etc/hosts.equiv", "\$HOME/.rhosts"]
     },
     "results": [
         {
-        "phase": "detect",
-        "status": "$DETECT_STATUS",
-        "BF_vuln_files": "$SAFE_VULN_DETAILS"
+            "phase": "detect",
+            "status": "$DETECT_STATUS",
+            "rservice_active": "$RSERVICE_ACTIVE",
+            "vuln_files": $bf_list
         },
         {
-        "phase": "remediate",
-        "status": "$REMEDIATE_STATUS"
+            "phase": "remediate",
+            "status": "$REMEDIATE_STATUS"
         }
     ]
 }
@@ -246,12 +317,12 @@ main() {
     detect
     remediate
     write_json
-    
-    echo ""
-    log_info "Execution Completed."
-    log_info "Log Path    : $LOG_FILE"
-    log_info "JSON Path   : $JSON_FILE"
-    log_info "Backup Path : $BACKUP_DIR/"
+
+    log_info "$LOG_FILE"
+    log_info "$JSON_FILE"
+    if [ -n "$(ls -A "$BACKUP_DIR" 2>/dev/null)" ]; then
+        log_info "$BACKUP_DIR"
+    fi
 }
 
 main
