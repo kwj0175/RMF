@@ -14,6 +14,7 @@ export function StatusBadge({ status, className }: Props) {
         s === "PASS" && "bg-green-900/60 text-green-400",
         s === "FAIL" && "bg-red-900/60 text-red-400",
         s === "SKIPPED" && "bg-gray-800 text-gray-400",
+        s === "N/A" && "bg-gray-800 text-gray-400",
         className
       )}
     >

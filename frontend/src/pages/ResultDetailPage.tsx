@@ -209,7 +209,21 @@ function PhaseCard({
                 <td className="w-1/3 break-all py-1.5 pr-4 font-mono text-xs text-[hsl(var(--muted-foreground))]">
                   {k}
                 </td>
-                <td className="w-2/3 break-all py-1.5 font-mono text-xs">{String(v)}</td>
+                <td className="w-2/3 py-1.5 font-mono text-xs">
+                  {Array.isArray(v) ? (
+                    v.length === 0 ? (
+                      <span className="text-[hsl(var(--muted-foreground))]">NONE</span>
+                    ) : (
+                      <ul className="space-y-0.5">
+                        {(v as unknown[]).map((item, i) => (
+                          <li key={i} className="break-all">{String(item)}</li>
+                        ))}
+                      </ul>
+                    )
+                  ) : (
+                    <span className="break-all">{String(v)}</span>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
