@@ -9,8 +9,9 @@ DIR="$(cd "$(dirname "$0")" && pwd)"    # 점검 스크립트가 위치한 경�
 
 LOG_FILE="$DIR/logs/U-12.log"
 JSON_FILE="$DIR/results/U-12.json"
-BACKUP_DIR="$DIR/backup/U-12" 
-BACKUP_FILE=""      
+BACKUP_DIR="$DIR/backup/U-12"
+BACKUP_FILE=""
+_AUTO_ARG="${1:-}"
 
 ## 점검 할 파일명
 FILE_SERVICES="/etc/services"
@@ -87,7 +88,7 @@ fn_detect() {
     BF_PERM="${BF_PERM: -3}"
 
     local is_owner_ok="no"
-    [[ "$(stat -c '%u' "$FILE_SERVICES")" =~ ^(0|2|3)$ ]] && is_owner_ok="yes"
+    [[ "$BF_OWNER" =~ ^(root|bin|sys)$ ]] && is_owner_ok="yes"
 
     local u=${BF_PERM:0:1}; local g=${BF_PERM:1:1}; local o=${BF_PERM:2:1}
     local is_perm_ok="no"
@@ -137,13 +138,10 @@ fn_remediate() {
     AF_PERM=$(stat -c '%a' "$FILE_SERVICES")
     AF_PERM="${AF_PERM: -3}"
 
-    local af_uid=$(stat -c '%u' "$FILE_SERVICES")
     local u=${AF_PERM:0:1}; local g=${AF_PERM:1:1}; local o=${AF_PERM:2:1}
 
-    if [[ "$af_uid" =~ ^(0|2|3)$ ]] && [ "$u" -le 6 ] && [ "$g" -le 4 ] && [ "$o" -le 4 ]; then
+    if [[ "$AF_OWNER" =~ ^(root|bin|sys)$ ]] && [ "$u" -le 6 ] && [ "$g" -le 4 ] && [ "$o" -le 4 ]; then
         REMEDIATE_STATUS="PASS"
-        # 조치 성공 시 중복 변수 초기화
-        log_info "All security patches have been verified."
     else
         REMEDIATE_STATUS="FAIL"
         log_error "Remediation verification failed."
@@ -186,7 +184,6 @@ EOF
 # -------------------------------------------------------------------------
 main() {
     init_path
-    [ "$EUID" -ne 0 ] && { log_error "Root privileges are required."; exit 1; }
 
     log "========================================================================"
     log "\t\t[U-12] Linux Security Assessment"
@@ -195,13 +192,9 @@ main() {
     log_info "assessment file: $FILE_SERVICES"
 
     fn_detect
-    if [ "$DETECT_STATUS" == "FAIL" ]; then
-        log_info "The /etc/services file has insecure permissions or owner."
-        log_info "Current owner: $BF_OWNER, permissions: $BF_PERM"
-    fi
 
     log "========================== Detect Result =========================="
-    if [ "$DETECT_STATUS" == "PASS" ]; then
+    if [ "$DETECT_STATUS" = "PASS" ]; then
         log_ok "Detect Status: $DETECT_STATUS"
         log_ok "Owner: $BF_OWNER"
         log_ok "Permissions: $BF_PERM"
@@ -212,33 +205,32 @@ main() {
     fi
 
     if [ "$DETECT_STATUS" = "FAIL" ]; then
-        log "========================================================================"
         fn_remediate
-        log "========================= Remediate Result ========================="
-        if [ "$REMEDIATE_STATUS" == "PASS" ]; then
-            log_ok "Remediate Status: $REMEDIATE_STATUS"
-            log_ok "Owner: $BF_OWNER"
-            log_ok "Permissions: $BF_PERM"
-        else
-            log_error "Remediate Status: $REMEDIATE_STATUS"
-            log_error "Owner: $AF_OWNER"
-            log_error "Permissions: $AF_PERM"
+        if [ "$REMEDIATE_STATUS" != "SKIPPED" ]; then
+            log "========================= Remediate Result ========================="
+            if [ "$REMEDIATE_STATUS" = "PASS" ]; then
+                log_ok "Remediate Status: PASS"
+                log_ok "Owner: $AF_OWNER"
+                log_ok "Permissions: $AF_PERM"
+            else
+                log_detected "Remediate Status: FAIL"
+                log_detected "Owner: $AF_OWNER"
+                log_detected "Permissions: $AF_PERM"
+            fi
         fi
     else
         REMEDIATE_STATUS="PASS"
         AF_OWNER="$BF_OWNER"
         AF_PERM="$BF_PERM"
     fi
-    
+
+    write_json
+
     log_info "$LOG_FILE"
     log_info "$JSON_FILE"
-    
     if [ -n "$BACKUP_FILE" ] && [ -f "$BACKUP_FILE" ]; then
         log_info "$BACKUP_FILE"
-    else
-        log_info "No backup created"
     fi
-    write_json
 }
 
 main
