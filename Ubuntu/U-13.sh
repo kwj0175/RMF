@@ -3,12 +3,13 @@
 # -------------------------------------------------------------------------
 # 사용 변수/경로 지정 
 # -------------------------------------------------------------------------
-TS="$(date '+%Y-%m-%dT%H:%M:%S%z')"         
-DIR="$(cd "$(dirname "$0")" && pwd)"        
+TS="$(date '+%Y-%m-%dT%H:%M:%S%z')"
+DIR="$(cd "$(dirname "$0")" && pwd)"
 LOG_FILE="$DIR/logs/U-13.log"
 JSON_FILE="$DIR/results/U-13.json"
-BACKUP_DIR="$DIR/backup/U-13"   
-BACKUP_FILE="" 
+BACKUP_DIR="$DIR/backup/U-13"
+BACKUP_FILE=""
+_AUTO_ARG="${1:-}"
 
 DETECT_STATUS="FAIL"
 REMEDIATE_STATUS="FAIL"
@@ -16,12 +17,6 @@ BF_DETAILS="NONE"
 AF_DETAILS="NONE"
 BF_FOUND_COUNT=0
 AF_FOUND_COUNT=0
-
-BF_OWNER="root"; BF_PERM="SUID/SGID"
-AF_OWNER="N/A"; AF_PERM="N/A"
-
-UID_DUPLICATED="NO"
-DUPLICATE_UIDS="NONE"
 
 # -------------------------------------------------------------------------
 # 초기 경로 및 로그 함수
@@ -55,44 +50,43 @@ backup() {
 # 점검 로직 
 # -------------------------------------------------------------------------
 detect() {
-    echo "========================================================================"
-    echo "                  [U-13] Linux Security Assessment"
-    echo "========================================================================"
+    log "========================================================================"
+    log "                  [U-13] Linux Security Assessment"
+    log "========================================================================"
     log_info "$TS"
     log_info "assessment file: System SUID/SGID Files"
-    
+
     local whitelist="/usr/bin/sudo|/usr/bin/passwd|/usr/bin/chsh|/usr/bin/chfn|/usr/bin/newgrp|/usr/bin/su|/usr/bin/mount|/usr/bin/umount|/usr/bin/gpasswd|/usr/bin/expiry|/usr/bin/crontab|/usr/bin/ssh-agent|/usr/bin/chage|/usr/bin/pkexec|/usr/sbin/unix_chkpwd|/usr/sbin/pppd|/usr/bin/fusermount3|/usr/sbin/pam_extrausers_chkpwd"
 
-    local files=$(find /usr/bin /usr/sbin /bin /sbin -user root \( -perm -4000 -o -perm -2000 \) 2>/dev/null | grep -vE "$whitelist")
-    
+    local files
+    files=$(find /usr/bin /usr/sbin /bin /sbin -user root \( -perm -4000 -o -perm -2000 \) 2>/dev/null | grep -vE "$whitelist")
+
     local vuln_count=0
     local details=""
 
     if [ -n "$files" ]; then
-        for f in $files; do
+        while IFS= read -r f; do
             details="${details}${f}(Perm:$(stat -c '%a' "$f")) "
             ((vuln_count++))
-        done
+        done <<< "$files"
     fi
 
     if [ "$vuln_count" -eq 0 ]; then
-        DETECT_STATUS="PASS"; UID_DUPLICATED="NO"; DUPLICATE_UIDS="NONE"
+        DETECT_STATUS="PASS"
+        BF_DETAILS="NONE"
     else
-        DETECT_STATUS="FAIL"; UID_DUPLICATED="YES"; DUPLICATE_UIDS="$details"
-        log_info "Suspicious SUID/SGID files detected."
+        DETECT_STATUS="FAIL"
+        BF_DETAILS="$details"
     fi
-    BF_DETAILS="$DUPLICATE_UIDS"
     BF_FOUND_COUNT=$vuln_count
 
     log "========================== Detect Result =========================="
-    if [ "$DETECT_STATUS" == "PASS" ]; then
-        log_ok "Detect Status: $DETECT_STATUS"
-        log_ok "UID Duplicated: $UID_DUPLICATED"
-        log_ok "Duplicate UIDs: $BF_DETAILS"
+    if [ "$DETECT_STATUS" = "PASS" ]; then
+        log_ok "Detect Status: PASS"
+        log_ok "suspicious_suid_sgid_files: NONE"
     else
-        log_detected "Detect Status: $DETECT_STATUS"
-        log_detected "UID Duplicated: $UID_DUPLICATED"
-        log_detected "Duplicate UIDs: $BF_DETAILS"
+        log_detected "Detect Status: FAIL"
+        log_detected "suspicious_suid_sgid_files: $BF_DETAILS"
     fi
 }
 
@@ -100,48 +94,70 @@ detect() {
 # 수정 로직 
 # -------------------------------------------------------------------------
 remediate() {
-    log "========================================================================"
     if [ "$DETECT_STATUS" = "PASS" ]; then
-        REMEDIATE_STATUS="PASS"; AF_DETAILS="NONE"
+        REMEDIATE_STATUS="PASS"
+        AF_DETAILS="NONE"
+        AF_FOUND_COUNT=0
+        return
+    fi
+
+    local answer
+    if   [ "$_AUTO_ARG" = "-y" ] || [ "$_AUTO_ARG" = "--yes" ]; then answer="y"
+    elif [ "$_AUTO_ARG" = "-n" ] || [ "$_AUTO_ARG" = "--no"  ]; then answer="n"
     else
-        if   [ "$_AUTO_ARG" = "-y" ] || [ "$_AUTO_ARG" = "--yes" ]; then answer="y"
-        elif [ "$_AUTO_ARG" = "-n" ] || [ "$_AUTO_ARG" = "--no"  ]; then answer="n"
-        else
-            read -rp "Do you want to remove SUID/SGID bits? (Y/n): " answer
-        fi
-        case "$answer" in [Yy]|"") 
-            echo -e "$BF_DETAILS" | tr ' ' '\n' | while read -r item; do
-                [ -n "$item" ] && { target=$(echo "$item" | cut -d'(' -f1); backup "$target"; chmod -s "$target" && log_patched "$target"; }
+        read -rp "Do you want to remove SUID/SGID bits? (Y/n): " answer
+    fi
+    log_file "[INFO] Do you want to remove SUID/SGID bits? (Y/n): $answer"
+
+    case "$answer" in
+        [Yy]|"")
+            echo "$BF_DETAILS" | tr ' ' '\n' | while IFS= read -r item; do
+                [ -n "$item" ] || continue
+                local target
+                target=$(printf '%s' "$item" | cut -d'(' -f1)
+                backup "$target"
+                chmod -s "$target" && log_patched "$target"
             done
-            detect > /dev/null # 재검증 (출력은 숨김)
-            AF_DETAILS="$DUPLICATE_UIDS"
-            [ "$DETECT_STATUS" == "PASS" ] && { REMEDIATE_STATUS="PASS"; log_info "All patches verified."; } || REMEDIATE_STATUS="FAIL"
+
+            # 재검증 (BF_ 변수 보호 후 재스캔)
+            local saved_bf_details="$BF_DETAILS"
+            local saved_bf_count="$BF_FOUND_COUNT"
+            local whitelist="/usr/bin/sudo|/usr/bin/passwd|/usr/bin/chsh|/usr/bin/chfn|/usr/bin/newgrp|/usr/bin/su|/usr/bin/mount|/usr/bin/umount|/usr/bin/gpasswd|/usr/bin/expiry|/usr/bin/crontab|/usr/bin/ssh-agent|/usr/bin/chage|/usr/bin/pkexec|/usr/sbin/unix_chkpwd|/usr/sbin/pppd|/usr/bin/fusermount3|/usr/sbin/pam_extrausers_chkpwd"
+            local af_files af_details="" af_count=0
+            af_files=$(find /usr/bin /usr/sbin /bin /sbin -user root \( -perm -4000 -o -perm -2000 \) 2>/dev/null | grep -vE "$whitelist")
+            if [ -n "$af_files" ]; then
+                while IFS= read -r f; do
+                    af_details="${af_details}${f}(Perm:$(stat -c '%a' "$f")) "
+                    ((af_count++))
+                done <<< "$af_files"
+            fi
+            BF_DETAILS="$saved_bf_details"
+            BF_FOUND_COUNT="$saved_bf_count"
+            AF_DETAILS="${af_details:-NONE}"
+            AF_FOUND_COUNT=$af_count
+
+            if [ "$af_count" -eq 0 ]; then
+                REMEDIATE_STATUS="PASS"
+            else
+                REMEDIATE_STATUS="FAIL"
+            fi
+
+            log "========================= Remediate Result ========================="
+            if [ "$REMEDIATE_STATUS" = "PASS" ]; then
+                log_ok "Remediate Status: PASS"
+                log_ok "suspicious_suid_sgid_files: NONE"
+            else
+                log_detected "Remediate Status: FAIL"
+                log_detected "suspicious_suid_sgid_files: $AF_DETAILS"
+            fi
             ;;
-        *) REMEDIATE_STATUS="SKIPPED"; AF_DETAILS="$BF_DETAILS"; log_info "Remediation skipped by user request."; ;;
-        esac
-    fi
-
-    if [ "$DETECT_STATUS" = "FAIL" ]; then
-        log "========================= Remediate Result ========================="
-        if [ "$REMEDIATE_STATUS" == "PASS" ]; then
-            log_ok "Remediate Status: $REMEDIATE_STATUS"
-            log_ok "UID Duplicated: NO"
-            log_ok "Duplicate UIDs: NONE"
-        else
-            log_error "Remediate Status: $REMEDIATE_STATUS"
-            log_error "UID Duplicated: YES"
-            log_error "Duplicate UIDs: $AF_DETAILS"
-        fi
-    fi
-
-log_info "$LOG_FILE"
-log_info "$JSON_FILE"
-
-if [ "$(ls -A $BACKUP_DIR 2>/dev/null)" ]; then
-    log_info "Backup location: $BACKUP_DIR"
-else
-    log_info "No backup created"
-fi
+        *)
+            REMEDIATE_STATUS="SKIPPED"
+            AF_DETAILS="$BF_DETAILS"
+            AF_FOUND_COUNT=$BF_FOUND_COUNT
+            log_info "Remediation skipped by user request."
+            ;;
+    esac
 }
 
 # -------------------------------------------------------------------------
@@ -186,16 +202,16 @@ EOF
 # 메인 로직
 # -------------------------------------------------------------------------
 main() {
-    [ "$EUID" -ne 0 ] && { echo "[ERROR] Root privileges required."; exit 1; }
     init_path
     detect
-    if [ "$DETECT_STATUS" = "FAIL" ]; then
-        remediate
-    else
-        REMEDIATE_STATUS="PASS"
-        AF_DETAILS="NONE"
-    fi
+    remediate
     write_json
+
+    log_info "$LOG_FILE"
+    log_info "$JSON_FILE"
+    if [ -n "$BACKUP_FILE" ] && [ -f "$BACKUP_FILE" ]; then
+        log_info "$BACKUP_FILE"
+    fi
 }
 
 main
