@@ -15,6 +15,8 @@ HOSTS_ALLOW="/etc/hosts.allow"
 
 BF_HOSTS_DENY_EXISTS="no"
 BF_ALL_ALL_CONFIGURED="no"
+AF_HOSTS_DENY_EXISTS="no"
+AF_ALL_ALL_CONFIGURED="no"
 
 init_path() {
     mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")" "$BACKUP_DIR"
@@ -37,7 +39,7 @@ log_patched() { echo -e "\033[32m\033[1m[PATCHED] $*\033[0m"; log_file "[PATCHED
 backup() {
     local src="$1"
     local ts base name
-    
+
     if [ ! -f "$src" ]; then
         return
     fi
@@ -51,7 +53,6 @@ backup() {
     log_backup "$src -> $backup_path"
 }
 
-# 현재 접속 중인 관리자의 SSH IP 추출 (Lock-out 방지용)
 get_current_ssh_ip() {
     if [ -n "$SSH_CLIENT" ]; then
         echo "$SSH_CLIENT" | awk '{print $1}'
@@ -62,6 +63,25 @@ get_current_ssh_ip() {
     fi
 }
 
+check_hosts_deny() {
+    local _exists_var="$1"
+    local _configured_var="$2"
+
+    if [ ! -f "$HOSTS_DENY" ]; then
+        printf -v "$_exists_var" "no"
+        printf -v "$_configured_var" "no"
+        return
+    fi
+
+    printf -v "$_exists_var" "yes"
+
+    if grep -qiE '^[[:space:]]*ALL[[:space:]]*:[[:space:]]*ALL' "$HOSTS_DENY"; then
+        printf -v "$_configured_var" "yes"
+    else
+        printf -v "$_configured_var" "no"
+    fi
+}
+
 detect() {
     log "============================================================="
     log "\t\t[U-18] Access IP and Port Restriction"
@@ -69,30 +89,23 @@ detect() {
     log_info "Time: $TS"
     log_info "Target files: $HOSTS_DENY"
 
-    # /etc/hosts.deny 파일 존재 여부 및 ALL:ALL 설정 확인
-    if [ ! -f "$HOSTS_DENY" ]; then
-        BF_HOSTS_DENY_EXISTS="no"
+    check_hosts_deny BF_HOSTS_DENY_EXISTS BF_ALL_ALL_CONFIGURED
+
+    if [ "$BF_HOSTS_DENY_EXISTS" = "no" ]; then
         DETECT_STATUS="FAIL"
         log_detected "$HOSTS_DENY does not exist."
-    else
-        BF_HOSTS_DENY_EXISTS="yes"
-        # 주석이 아니면서 ALL:ALL 형태를 가진 라인이 있는지 정규식 검사
-        if ! grep -qiE '^[[:space:]]*ALL[[:space:]]*:[[:space:]]*ALL' "$HOSTS_DENY"; then
-            BF_ALL_ALL_CONFIGURED="no"
-            DETECT_STATUS="FAIL"
-            log_detected "ALL:ALL rule is missing or commented out in $HOSTS_DENY."
-        else
-            BF_ALL_ALL_CONFIGURED="yes"
-        fi
+    elif [ "$BF_ALL_ALL_CONFIGURED" = "no" ]; then
+        DETECT_STATUS="FAIL"
+        log_detected "ALL:ALL rule is missing or commented out in $HOSTS_DENY."
     fi
 
     log "\n======================= Detect Result ======================="
-    if [[ "$DETECT_STATUS" == "FAIL" ]]; then
-        log_detected "Detect status: $DETECT_STATUS"
-        log_detected "TCP Wrapper restriction is NOT properly configured."
+    if [ "$DETECT_STATUS" = "FAIL" ]; then
+        log_detected "Detect status: FAIL"
+        log_detected "TCP Wrapper default deny rule is NOT configured."
     else
-        log_ok "Detect status: $DETECT_STATUS"
-        log_ok "TCP Wrapper (ALL:ALL in hosts.deny) is properly configured."
+        log_ok "Detect status: PASS"
+        log_ok "TCP Wrapper (ALL:ALL in $HOSTS_DENY) is properly configured."
     fi
     log "=============================================================\n"
 }
@@ -118,44 +131,50 @@ remediate() {
 
     log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
 
-    if [ "$DO_REMEDIATE" == "no" ]; then
+    if [ "$DO_REMEDIATE" = "no" ]; then
         log_info "Remediation skipped by user request."
         REMEDIATE_STATUS="SKIPPED"
         return
     fi
 
     log "\n===================== Remediate Result ======================"
-    
-    # 1. 관리자 Lock-out 방지를 위해 현재 접속 IP를 hosts.allow에 등록
-    CURRENT_IP=$(get_current_ssh_ip)
-    if [ -n "$CURRENT_IP" ]; then
-        if [ ! -f "$HOSTS_ALLOW" ]; then
-            touch "$HOSTS_ALLOW"
-        fi
-        backup "$HOSTS_ALLOW"
-        
-        # 이미 등록되어 있지 않다면 추가
-        if ! grep -q "$CURRENT_IP" "$HOSTS_ALLOW"; then
-            echo "sshd : $CURRENT_IP" >> "$HOSTS_ALLOW"
-            log_patched "Added current SSH IP ($CURRENT_IP) to $HOSTS_ALLOW to prevent lock-out."
-        fi
-    else
-        log_error "Warning: Could not detect current SSH IP. If you proceed, you might be locked out!"
-    fi
 
-    # 2. hosts.deny 에 ALL:ALL 추가
+    # [자동 적용] hosts.deny에 ALL:ALL 추가
     if [ ! -f "$HOSTS_DENY" ]; then
         touch "$HOSTS_DENY"
     fi
     backup "$HOSTS_DENY"
-    
     echo "ALL : ALL" >> "$HOSTS_DENY"
-    log_patched "Appended 'ALL : ALL' to $HOSTS_DENY"
+    log_patched "[Applied] Appended 'ALL : ALL' to $HOSTS_DENY"
 
-    # TCP Wrapper는 데몬 재시작 없이 즉시 반영됨
-    REMEDIATE_STATUS="PASS"
-    log_ok "Remediate status: $REMEDIATE_STATUS"
-    log_ok "TCP Wrapper default deny rule has been applied."
+    # 조치 후 재검증
+    check_hosts_deny AF_HOSTS_DENY_EXISTS AF_ALL_ALL_CONFIGURED
+
+    if [ "$AF_HOSTS_DENY_EXISTS" = "yes" ] && [ "$AF_ALL_ALL_CONFIGURED" = "yes" ]; then
+        REMEDIATE_STATUS="PASS"
+        log_ok "Remediate status: PASS"
+    else
+        REMEDIATE_STATUS="FAIL"
+        log_detected "Remediate status: FAIL"
+        log_detected "$HOSTS_DENY or ALL:ALL rule still not properly configured."
+    fi
+
+    # [수동 필요] hosts.allow 허용 IP 안내
+    local CURRENT_IP
+    CURRENT_IP=$(get_current_ssh_ip)
+    log ""
+    log_info "----------------------------------------------------------------"
+    log_info "[Action Required] Configure $HOSTS_ALLOW manually:"
+    log_info "  'ALL : ALL' has been applied to $HOSTS_DENY (deny by default)."
+    log_info "  You must now add allowed hosts to $HOSTS_ALLOW to prevent lock-out."
+    log_info "  Example entries:"
+    if [ -n "$CURRENT_IP" ]; then
+        log_info "    sshd : $CURRENT_IP   <- current SSH session IP (add this first!)"
+    fi
+    log_info "    sshd : 192.168.1.0/255.255.255.0   <- allow subnet"
+    log_info "    ALL  : 10.0.0.1                    <- allow specific host for all services"
+    log_info "  Apply with: vi $HOSTS_ALLOW"
+    log_info "----------------------------------------------------------------"
     log "=============================================================\n"
 }
 
@@ -163,30 +182,32 @@ write_json() {
     cat > "$JSON_FILE" <<EOF
 {
     "date": "$TS",
-    "control_family": ["AC-6", "SI-7"],
-    "check_target": "Access IP and Port Restriction",
-    "discussion": "Configure TCP wrappers to restrict unauthorized network access.",
-    "check_content": "Check if ALL:ALL is configured in /etc/hosts.deny",
-    "fix_text": "Add ALL:ALL to /etc/hosts.deny and configure allowed IPs in /etc/hosts.allow",
+    "control_family": ["AC-17", "SC-7"],
+    "check_target": "TCP Wrapper default deny rule (/etc/hosts.deny ALL:ALL)",
+    "discussion": "Good: /etc/hosts.deny exists and contains 'ALL:ALL', with allowed hosts explicitly listed in /etc/hosts.allow.\\nVulnerable: /etc/hosts.deny does not exist or lacks the ALL:ALL rule, allowing unrestricted access from any host.",
+    "check_content": "grep -iE 'ALL[[:space:]]*:[[:space:]]*ALL' /etc/hosts.deny",
+    "fix_text": "[Auto-applied] Appended 'ALL : ALL' to /etc/hosts.deny\\n[Manual required] Add allowed hosts to /etc/hosts.allow before applying deny rule:\\n  sshd : <admin_ip>\\n  ALL  : <trusted_subnet>",
     "payload": {
         "severity": "high",
         "port": [],
         "service": ["tcp_wrappers"],
         "protocol": ["TCP"],
-        "threat": ["Unauthorized Access", "Brute-force"],
-        "TTP": ["Initial Access"],
-        "files_checked": ["$HOSTS_DENY"]
+        "threat": ["Unauthorized Access", "Brute-force Attack"],
+        "TTP": ["T1190", "T1078"],
+        "files_checked": ["$HOSTS_DENY", "$HOSTS_ALLOW"]
     },
     "results": [
         {
-        "phase": "detect",
-        "status": "$DETECT_STATUS",
-        "BF_hosts_deny_exists": "$BF_HOSTS_DENY_EXISTS",
-        "BF_all_all_configured": "$BF_ALL_ALL_CONFIGURED"
+            "phase": "detect",
+            "status": "$DETECT_STATUS",
+            "hosts_deny_exists": "$BF_HOSTS_DENY_EXISTS",
+            "all_all_configured": "$BF_ALL_ALL_CONFIGURED"
         },
         {
-        "phase": "remediate",
-        "status": "$REMEDIATE_STATUS"
+            "phase": "remediate",
+            "status": "$REMEDIATE_STATUS",
+            "hosts_deny_exists": "$AF_HOSTS_DENY_EXISTS",
+            "all_all_configured": "$AF_ALL_ALL_CONFIGURED"
         }
     ]
 }
@@ -198,12 +219,12 @@ main() {
     detect
     remediate
     write_json
-    
-    echo ""
-    log_info "Execution Completed."
-    log_info "Log Path    : $LOG_FILE"
-    log_info "JSON Path   : $JSON_FILE"
-    log_info "Backup Path : $BACKUP_DIR/"
+
+    log_info "$LOG_FILE"
+    log_info "$JSON_FILE"
+    if [ -n "$(ls -A "$BACKUP_DIR" 2>/dev/null)" ]; then
+        log_info "$BACKUP_DIR"
+    fi
 }
 
 main
