@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:39:50-0800",
+  "date": "2026-03-03T23:34:03-0800",
   "control_family": ["SI-2", "SI-5"],
   "check_target": "Restrict expn, vrfy commands (U-70)",
   "discussion": "Good: SMTP service is not used (N/A) or PrivacyOptions includes noexpn/novrfy/goaway.\nVulnerable: SMTP service is used and PrivacyOptions does NOT include noexpn/novrfy/goaway.",

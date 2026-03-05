@@ -1,5 +1,5 @@
 {
-    "date": "2026-03-03T04:37:04-0800",
+    "date": "2026-03-03T23:29:51-0800",
     "control_family": ["AC-6", "SC-7"],
     "check_target": "Anonymous FTP",
     "discussion": "Check and restrict anonymous FTP access across OS accounts, proftpd, and vsftpd.",
@@ -17,7 +17,9 @@
     "results": [
         {
         "phase": "detect",
-        "status": "PASS"
+        "status": "PASS",
+        "BF_detected_cases": "",
+        "BF_detected_files": ""
         },
         {
         "phase": "remediate",

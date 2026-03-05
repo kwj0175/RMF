@@ -1,5 +1,5 @@
 {
-    "date": "2026-03-03T04:36:59-0800",
+    "date": "2026-03-03T23:29:44-0800",
     "control_family": ["AC-2"],
     "check_target": "Set the owner and permissions of the /etc/(x)inetd.conf file",
     "discussion": "Good : If the owner of the /etc/inetd.conf file is root and permission is 600. \nVulnerability: If the owner of the /etc/inetd.conf file is not root or permission is not 600",

@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:38:35-0800",
+  "date": "2026-03-03T23:32:07-0800",
   "control_family": ["SC-7"],
   "check_target": "Verify that the minimum password length is set to at least 8 characters.",
   "discussion": "Good: The minimum password length is set to at least 8 characters.\nVulnerable: The minimum password length is set to less than 8 characters.",

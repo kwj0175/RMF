@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:39:49-0800",
+  "date": "2026-03-03T23:34:02-0800",
   "control_family": ["SI-4"],
   "check_target": "Logon warning message (U-68)",
   "discussion": "Good: logon warning message is configured for server and applicable services, and issue.net does not expose OS/version info.\nVulnerable: warning message is missing or issue.net exposes OS/version info.",

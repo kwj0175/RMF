@@ -1,16 +1,16 @@
-[2026-03-03 04:37:03] =============================================================
-[2026-03-03 04:37:04] \t\t[U-18] Access IP and Port Restriction
-[2026-03-03 04:37:04] =============================================================
-[2026-03-03 04:37:04] [INFO] Time: 2026-03-03T04:37:03-0800
-[2026-03-03 04:37:04] [INFO] Target files: /etc/hosts.deny
-[2026-03-03 04:37:04] [DETECTED] ALL:ALL rule is missing or commented out in /etc/hosts.deny.
-[2026-03-03 04:37:04] \n======================= Detect Result =======================
-[2026-03-03 04:37:04] [DETECTED] Detect status: FAIL
-[2026-03-03 04:37:04] [DETECTED] TCP Wrapper restriction is NOT properly configured.
-[2026-03-03 04:37:04] =============================================================\n
-[2026-03-03 04:37:04] [INFO] Proceed with remediation? (Y/n): no
-[2026-03-03 04:37:04] [INFO] Remediation skipped by user request.
-[2026-03-03 04:37:04] [INFO] Execution Completed.
-[2026-03-03 04:37:04] [INFO] Log Path    : /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-18.log
-[2026-03-03 04:37:04] [INFO] JSON Path   : /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-18.json
-[2026-03-03 04:37:04] [INFO] Backup Path : /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/backup/U-18/
+[2026-03-03 23:29:50] =============================================================
+[2026-03-03 23:29:50] \t\t[U-18] Access IP and Port Restriction
+[2026-03-03 23:29:50] =============================================================
+[2026-03-03 23:29:50] [INFO] Time: 2026-03-03T23:29:50-0800
+[2026-03-03 23:29:50] [INFO] Target files: /etc/hosts.deny
+[2026-03-03 23:29:50] [DETECTED] ALL:ALL rule is missing or commented out in /etc/hosts.deny.
+[2026-03-03 23:29:50] \n======================= Detect Result =======================
+[2026-03-03 23:29:50] [DETECTED] Detect status: FAIL
+[2026-03-03 23:29:50] [DETECTED] TCP Wrapper restriction is NOT properly configured.
+[2026-03-03 23:29:50] =============================================================\n
+[2026-03-03 23:29:50] [INFO] Proceed with remediation? (Y/n): no
+[2026-03-03 23:29:50] [INFO] Remediation skipped by user request.
+[2026-03-03 23:29:50] [INFO] Execution Completed.
+[2026-03-03 23:29:50] [INFO] Log Path    : /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-18.log
+[2026-03-03 23:29:50] [INFO] JSON Path   : /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-18.json
+[2026-03-03 23:29:50] [INFO] Backup Path : /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/backup/U-18/

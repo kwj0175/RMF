@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:39:31-0800",
+  "date": "2026-03-03T23:33:34-0800",
   "control_family": ["AC-6"],
   "check_target": "FTP service check",
   "discussion": "Good: FTP service is disabled.\nVulnerable: FTP service is active.",

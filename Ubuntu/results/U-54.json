@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:38:37-0800",
+  "date": "2026-03-03T23:32:10-0800",
   "control_family": ["CM-7"],
   "check_target": "Session Timeout Setting",
   "discussion": "Compliant (good): Session timeout is set to 600 seconds (10 minutes) or less. Vulnerable: Session timeout is not set to 600 seconds (10 minutes) or less.",
@@ -18,12 +18,15 @@
     {
       "phase": "detect",
       "status": "FAIL",
-      "Session timeout setting": "no"
+      "BF_file_exists": "no",
+      "BF_tmout_value": "not_set",
+      "BF_export_configured": "no",
+      "BF_max_allowed": 600
     },
     {
       "phase": "remediate",
       "status": "SKIPPED",
-      "Session timeout setting": "no"
+      "AF_tmout_configured": "no"
     }
   ]
 }

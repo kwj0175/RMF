@@ -1,5 +1,5 @@
 {
-    "date": "2026-03-03T04:38:35-0800",
+    "date": "2026-03-03T23:32:06-0800",
     "control_family": ["SC-7"],
     "check_target": "Check if a specific group is configured to allow the use of the 'su' command.",
     "discussion": "Good: Usage of the 'su' command is restricted to a specific group. (※ Note: Restriction is not required if only the root account is used without general user accounts.)\nVulnerable: All users are allowed to use the 'su' command.",
@@ -18,14 +18,16 @@
         {
             "phase": "detect",
             "status": "FAIL",
-            "su_owned_group": "root",
-            "su_access_permissions": "4755"
+            "BF_general_users_count": 1,
+            "BF_su_owned_group": "root",
+            "BF_su_access_permissions": "4755",
+            "BF_required_permissions": "4750"
         },
         {
             "phase": "remediate",
             "status": "SKIPPED",
-            "su_owned_group": "root",
-            "su_access_permissions": "4755"
+            "AF_su_owned_group": "root",
+            "AF_su_access_permissions": "4755"
         }
     ]
 }

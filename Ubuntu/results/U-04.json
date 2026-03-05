@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:36:44-0800",
+  "date": "2026-03-03T23:29:22-0800",
   "control_family": ["IA-5"],
   "check_target": "Shadow password scheme (pwconv)",
   "discussion": "Good: /etc/passwd uses shadow scheme (2nd field is x for all accounts) and /etc/shadow exists.\nVulnerable: /etc/passwd contains password hashes (non-x) or /etc/shadow is missing, which may expose password hashes and enable offline cracking.",

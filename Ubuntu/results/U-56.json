@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:38:37-0800",
+  "date": "2026-03-03T23:32:11-0800",
   "control_family": ["AC-3"],
   "check_target": "UMASK setting management",
   "discussion": "Compliant (Good): The UMASK value is set to 022 or higher. Vulnerable: The UMASK value is not set to 022 or higher.",
@@ -18,12 +18,13 @@
     {
       "phase": "detect",
       "status": "FAIL",
-      "UMASK setting": "not set"
+      "BF_umask_value": "not_set",
+      "BF_umask_status": "not set"
     },
     {
       "phase": "remediate",
       "status": "SKIPPED",
-      "UMASK setting": "not set"
+      "AF_umask_status": "not set"
     }
   ]
 }

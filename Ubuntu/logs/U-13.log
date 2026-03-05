@@ -1,14 +1,14 @@
-[2026-03-03 04:37:00] [INFO] 2026-03-03T04:37:00-0800
-[2026-03-03 04:37:00] [INFO] assessment file: System SUID/SGID Files
-[2026-03-03 04:37:00] ========================== Detect Result ==========================
-[2026-03-03 04:37:00] [OK] Detect Status: PASS
-[2026-03-03 04:37:00] [OK] UID Duplicated: NO
-[2026-03-03 04:37:00] [OK] Duplicate UIDs: NONE
-[2026-03-03 04:37:00] ========================================================================
-[2026-03-03 04:37:00] ========================= Remediate Result =========================
-[2026-03-03 04:37:00] [OK] Remediate Status: PASS
-[2026-03-03 04:37:00] [OK] UID Duplicated: NO
-[2026-03-03 04:37:00] [OK] Duplicate UIDs: NONE
-[2026-03-03 04:37:00] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-13.log
-[2026-03-03 04:37:00] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-13.json
-[2026-03-03 04:37:00] [INFO] No backup created
+[2026-03-03 23:29:45] [INFO] 2026-03-03T23:29:45-0800
+[2026-03-03 23:29:45] [INFO] assessment file: System SUID/SGID Files
+[2026-03-03 23:29:45] ========================== Detect Result ==========================
+[2026-03-03 23:29:45] [OK] Detect Status: PASS
+[2026-03-03 23:29:45] [OK] UID Duplicated: NO
+[2026-03-03 23:29:45] [OK] Duplicate UIDs: NONE
+[2026-03-03 23:29:45] ========================================================================
+[2026-03-03 23:29:45] ========================= Remediate Result =========================
+[2026-03-03 23:29:45] [OK] Remediate Status: PASS
+[2026-03-03 23:29:45] [OK] UID Duplicated: NO
+[2026-03-03 23:29:45] [OK] Duplicate UIDs: NONE
+[2026-03-03 23:29:45] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-13.log
+[2026-03-03 23:29:45] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-13.json
+[2026-03-03 23:29:45] [INFO] No backup created

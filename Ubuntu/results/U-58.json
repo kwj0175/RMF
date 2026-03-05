@@ -1,5 +1,5 @@
 {
-    "date": "2026-03-03T04:38:37-0800",
+    "date": "2026-03-03T23:32:12-0800",
     "control_family": ["AC-17", "IA-2"],
     "check_target": "Manage the existence of the directory designated as the home directory",
     "discussion": "Compliant: No accounts were found with an unassigned home directory. Vulnerable: One or more accounts were found with an unassigned home directory.",
@@ -18,12 +18,12 @@
         {
             "phase": "detect",
             "status": "PASS",
-            "Users without a home directory": ""
+            "BF_users_missing_homedir": ""
         },
         {
             "phase": "remediate",
             "status": "PASS",
-            "Users without a home directory": ""
+            "AF_users_missing_homedir": ""
         }
     ]
 }

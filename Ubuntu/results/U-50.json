@@ -1,5 +1,5 @@
 {
-    "date": "2026-03-03T04:38:35-0800",
+    "date": "2026-03-03T23:32:08-0800",
     "control_family": ["AC-4", "SC-7"],
     "check_target": "Minimize accounts in administrator groups",
     "discussion": "Good : If unnecessary accounts are not registered in the administrator group. \nVulnerability: Unnecessary accounts are registered in the administrator group",

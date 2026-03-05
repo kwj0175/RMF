@@ -1,5 +1,5 @@
 {
-    "date": "2026-03-03T04:39:50-0800",
+    "date": "2026-03-03T23:34:03-0800",
     "control_family": ["SI-11"],
     "check_target": "Hiding Apache Web Service Information",
     "discussion": "Good: If ServerTokens Prod and ServerSignature are set to Off Vulnerable: If ServerTokens Prod and ServerSignature are not set to Off",

@@ -1,12 +1,12 @@
-[2026-03-03 04:37:03] [INFO] 2026-03-03T04:37:03-0800
-[2026-03-03 04:37:03] [INFO] assessment target: Invalid files in /dev
-[2026-03-03 04:37:03] ========================== Detect Result ==========================
-[2026-03-03 04:37:03] [OK] Detect Status: PASS
-[2026-03-03 04:37:03] [OK] Insecure Files: NONE
-[2026-03-03 04:37:03] ========================================================================
-[2026-03-03 04:37:03] ========================= Remediate Result =========================
-[2026-03-03 04:37:03] [OK] Remediate Status: PASS
-[2026-03-03 04:37:03] [OK] Remaining Vulnerable Files: NONE
-[2026-03-03 04:37:03] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-16.log
-[2026-03-03 04:37:03] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-16.json
-[2026-03-03 04:37:03] [INFO] No backup created
+[2026-03-03 23:29:49] [INFO] 2026-03-03T23:29:49-0800
+[2026-03-03 23:29:49] [INFO] assessment target: Invalid files in /dev
+[2026-03-03 23:29:49] ========================== Detect Result ==========================
+[2026-03-03 23:29:49] [OK] Detect Status: PASS
+[2026-03-03 23:29:49] [OK] Insecure Files: NONE
+[2026-03-03 23:29:50] ========================================================================
+[2026-03-03 23:29:50] ========================= Remediate Result =========================
+[2026-03-03 23:29:50] [OK] Remediate Status: PASS
+[2026-03-03 23:29:50] [OK] Remaining Vulnerable Files: NONE
+[2026-03-03 23:29:50] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-16.log
+[2026-03-03 23:29:50] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-16.json
+[2026-03-03 23:29:50] [INFO] No backup created

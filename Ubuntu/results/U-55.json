@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:38:37-0800",
+  "date": "2026-03-03T23:32:11-0800",
   "control_family": ["AC-3"],
   "check_target": "Set the owner and permissions of the hosts.lpd file",
   "discussion": "Compliant (Good): The hosts.lpd file is deleted, or—if it must be used—the file is owned by root and has permissions set to 600. Vulnerable: The hosts.lpd file is not deleted, or the file is not owned by root, or its permissions are not set to 600.",

@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:38:22-0800",
+  "date": "2026-03-03T23:31:42-0800",
   "control_family": ["AC-18"],
   "check_target": "Forbid Web Service Links",
   "discussion": "Good: FollowSymLinks is disabled globally and in VirtualHosts.\nVulnerable: FollowSymLinks is enabled in Options.",

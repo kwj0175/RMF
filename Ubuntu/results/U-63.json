@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:39:42-0800",
+  "date": "2026-03-03T23:33:50-0800",
   "control_family": ["AC-6"],
   "check_target": "ftpusers file owner and permission",
   "discussion": "Good: ftpusers access control file is owned by root and permission is 640 or less.\nVulnerable: ftpusers file owner is not root or permission is greater than 640.",

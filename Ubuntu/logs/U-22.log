@@ -1,7 +1,7 @@
 ==============================================================================
             [U-22] cron/crond File Ownership and Permissions Check
 ==============================================================================
-[37m[INFO] Target: ubuntu (192.168.239.172) | Time: 2026-03-03T04:37:24-0800[0m
+[37m[INFO] Target: ubuntu (192.168.239.172) | Time: 2026-03-03T23:30:20-0800[0m
 ============================== Detect Result ===============================
 [31m[1m[DETECTED] Detect Status: FAIL[0m
 [31m[1m[DETECTED]  - Vulnerable File: /etc/crontab (Current: root:644)[0m

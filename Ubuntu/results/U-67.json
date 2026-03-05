@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:39:49-0800",
+  "date": "2026-03-03T23:34:01-0800",
   "control_family": ["AC-6"],
   "check_target": "SNMP Community String complexity (U-67)",
   "discussion": "Good: SNMP community string is not 'public'/'private' (or SNMP config not present: N/A).\nVulnerable: community string uses 'public' or 'private'.",

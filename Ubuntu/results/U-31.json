@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:38:20-0800",
+  "date": "2026-03-03T23:31:39-0800",
   "control_family": ["AC-6"],
   "check_target": "Sendmail Spam Relay Restriction",
   "discussion": "Good: Sendmail relays are restricted to localhost or specific IPs.\nVulnerable: Sendmail allows open relaying (* RELAY).",

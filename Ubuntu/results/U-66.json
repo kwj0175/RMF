@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:39:42-0800",
+  "date": "2026-03-03T23:33:51-0800",
   "control_family": ["AC-8"],
   "check_target": "SNMP service running/listening status",
   "discussion": "Good: SNMP is not running and UDP 161/162 are NOT listening.\nVulnerable: SNMP is running OR UDP 161/162 are listening.",

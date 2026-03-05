@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:38:34-0800",
+  "date": "2026-03-03T23:32:06-0800",
   "control_family": ["IA-2"],
   "check_target": "Prohibit UID 0 for Non-Root Account",
   "discussion": "Good: No account exists with the same UID as the root account.\nVulnerable: An account exists with the same UID as the root account.",

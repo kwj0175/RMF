@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:38:21-0800",
+  "date": "2026-03-03T23:31:40-0800",
   "control_family": ["CM-6"],
   "check_target": "DNS Zone Transfer Restriction",
   "discussion": "Good: Zone transfer is restricted to authorized servers.\nVulnerable: Zone transfer is allowed to 'any' or option is missing (Default Allow).",

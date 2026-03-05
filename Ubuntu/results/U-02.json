@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:36:44-0800",
+  "date": "2026-03-03T23:29:21-0800",
   "control_family": ["IA-5", "IA-2"],
   "check_target": "Password complexity configuration",
   "discussion": "Good: Password complexity policy is enforced (minlen >= 8, credits set, and additional checks enabled).\nVulnerable: Password complexity policy is missing or weaker than the baseline.",

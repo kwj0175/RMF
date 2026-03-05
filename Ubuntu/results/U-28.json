@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:38:19-0800",
+  "date": "2026-03-03T23:31:37-0800",
   "control_family": ["CM-7"],
   "check_target": "NIS, NIS+ Service Check",
   "discussion": "Vulnerable: Insecure NIS services (ypserv, ypbind, ypxfrd, etc.) are running.\nGood: NIS services are disabled or secure NIS+ is used.",

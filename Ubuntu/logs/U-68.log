@@ -1,24 +1,24 @@
-[2026-03-03 04:39:49] ============================================================
-[2026-03-03 04:39:49]              [U-68] Logon Warning Message Check
-[2026-03-03 04:39:49] ============================================================
-[2026-03-03 04:39:49] [INFO] 2026-03-03T04:39:49-0800
-[2026-03-03 04:39:49] [INFO] assessment file: /etc/motd, /etc/issue.net, FTP/SMTP/DNS config
-[2026-03-03 04:39:49] ====================== Detect Result ======================
-[2026-03-03 04:39:49] [DETECTED] Detect Status: FAIL
-[2026-03-03 04:39:49] [DETECTED] motd exists: NO (/etc/motd)
-[2026-03-03 04:39:49] [DETECTED] motd warning set: NO
-[2026-03-03 04:39:49] [OK] issue.net exists: YES (/etc/issue.net)
-[2026-03-03 04:39:49] [OK] issue.net warning set: YES
-[2026-03-03 04:39:49] [OK] issue.net OS/version info leak: NO
-[2026-03-03 04:39:50] [OK] FTP(vsftpd): N/A
-[2026-03-03 04:39:50] [OK] SMTP(sendmail): N/A
-[2026-03-03 04:39:50] [OK] DNS(named/bind): N/A
-[2026-03-03 04:39:50] ===========================================================
-[2026-03-03 04:39:50] [INFO] Proceed with remediation? (Y/n): no
-[2026-03-03 04:39:50] [INFO] Remediation skipped (-n flag).
-[2026-03-03 04:39:50] ==================== Remediate Result =====================
-[2026-03-03 04:39:50] [INFO] Remediate Status: SKIPPED
-[2026-03-03 04:39:50] ===========================================================
-[2026-03-03 04:39:50] [INFO] Log file: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-68.log
-[2026-03-03 04:39:50] [INFO] Result JSON: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-68.json
-[2026-03-03 04:39:50] [INFO] Backup files: none
+[2026-03-03 23:34:02] ============================================================
+[2026-03-03 23:34:02]              [U-68] Logon Warning Message Check
+[2026-03-03 23:34:02] ============================================================
+[2026-03-03 23:34:02] [INFO] 2026-03-03T23:34:02-0800
+[2026-03-03 23:34:02] [INFO] assessment file: /etc/motd, /etc/issue.net, FTP/SMTP/DNS config
+[2026-03-03 23:34:02] ====================== Detect Result ======================
+[2026-03-03 23:34:02] [DETECTED] Detect Status: FAIL
+[2026-03-03 23:34:02] [DETECTED] motd exists: NO (/etc/motd)
+[2026-03-03 23:34:02] [DETECTED] motd warning set: NO
+[2026-03-03 23:34:02] [OK] issue.net exists: YES (/etc/issue.net)
+[2026-03-03 23:34:02] [OK] issue.net warning set: YES
+[2026-03-03 23:34:02] [OK] issue.net OS/version info leak: NO
+[2026-03-03 23:34:02] [OK] FTP(vsftpd): N/A
+[2026-03-03 23:34:02] [OK] SMTP(sendmail): N/A
+[2026-03-03 23:34:02] [OK] DNS(named/bind): N/A
+[2026-03-03 23:34:02] ===========================================================
+[2026-03-03 23:34:02] [INFO] Proceed with remediation? (Y/n): no
+[2026-03-03 23:34:02] [INFO] Remediation skipped (-n flag).
+[2026-03-03 23:34:02] ==================== Remediate Result =====================
+[2026-03-03 23:34:02] [INFO] Remediate Status: SKIPPED
+[2026-03-03 23:34:02] ===========================================================
+[2026-03-03 23:34:03] [INFO] Log file: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-68.log
+[2026-03-03 23:34:03] [INFO] Result JSON: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-68.json
+[2026-03-03 23:34:03] [INFO] Backup files: none

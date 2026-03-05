@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:38:20-0800",
+  "date": "2026-03-03T23:31:40-0800",
   "control_family": ["CM-6"],
   "check_target": "DNS BIND Security Version Check",
   "discussion": "Good: A secure version of BIND is in use.\nVulnerable: An outdated, vulnerable version of BIND is in use.",

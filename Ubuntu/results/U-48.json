@@ -1,0 +1,29 @@
+{
+    "date": "2026-03-03T23:32:08-0800",
+    "control_family": ["AC-6"],
+    "check_target": "Setting the minimum password usage period",
+    "discussion": "Good: The minimum password usage period is set for at least 1 day. \nVulnerability: The password minimum usage period is not set",
+    "check_content": "cat /etc/login.defs \nPASS_MIN_DAYS 1",
+    "fix_text": "Step 1) Open the "/etc/login.defs" file using the vi editor \nStep 2) Modification or new insertion as below \n(Before revision) PASS_MIN_DAYS \n(After modification) PASS_MIN_DAYS 1 (Unit: day)",
+    "payload": {
+        "severity": "low",
+        "port": [],
+        "service": [],
+        "protocol": [],
+        "threat": [],
+        "TTP": [],
+        "files_checked": ["/etc/login.defs"]
+    },
+    "results": [
+    { 
+      "phase": "detect",
+      "status": "FAIL",
+      "current_pass_min_days": "0"
+    },
+    {
+      "phase": "remediate",
+      "status": "SKIPPED",
+      "patched_pass_min_days": "1"
+    }
+  ]
+}

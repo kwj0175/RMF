@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:37:24-0800",
+  "date": "2026-03-03T23:30:20-0800",
   "control_family": ["AC-6", "SC-28"],
   "check_target": "cron related files permissions",
   "discussion": "Good: cron files are owned by root and permissions are <= 640.\nVulnerable: cron files have weak permissions or non-root owner.",
@@ -10,7 +10,7 @@
     "files_checked": ["/etc/crontab", "/etc/cron.*", "/var/spool/cron"]
   },
   "results": [
-    { "phase": "detect", "status": "FAIL" },
+    { "phase": "detect", "status": "FAIL", "BF_vuln_files": [{"path":"/etc/crontab","current_owner_perm":"root:644"},{"path":"/etc/cron.hourly","current_owner_perm":"root:755"},{"path":"/etc/cron.daily","current_owner_perm":"root:755"},{"path":"/etc/cron.weekly","current_owner_perm":"root:755"},{"path":"/etc/cron.monthly","current_owner_perm":"root:755"},{"path":"/etc/cron.d","current_owner_perm":"root:755"},{"path":"/var/spool/cron","current_owner_perm":"root:755"}] },
     { "phase": "remediate", "status": "SKIPPED" }
   ]
 }

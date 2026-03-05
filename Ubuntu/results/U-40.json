@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:38:22-0800",
+  "date": "2026-03-03T23:31:42-0800",
   "control_family": ["AC-3", "SC-7"],
   "check_target": "File Upload/Download Capacity Limit",
   "discussion": "Good: LimitRequestBody is configured (e.g., 5MB).\nVulnerable: LimitRequestBody is missing or set to 0 (Unlimited).",

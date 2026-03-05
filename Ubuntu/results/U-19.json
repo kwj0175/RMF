@@ -1,5 +1,5 @@
 {
-    "date": "2026-03-03T04:37:04-0800",
+    "date": "2026-03-03T23:29:50-0800",
     "control_family": ["AC-6", "SC-28"],
     "check_target": "Finger Service",
     "discussion": "Finger protocol provides system user information to the network.",
@@ -17,7 +17,10 @@
     "results": [
         {
         "phase": "detect",
-        "status": "PASS"
+        "status": "PASS",
+        "BF_inetd_finger_active": "no",
+        "BF_xinetd_finger_active": "no",
+        "BF_detected_files": ""
         },
         {
         "phase": "remediate",

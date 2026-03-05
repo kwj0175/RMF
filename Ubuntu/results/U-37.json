@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:38:21-0800",
+  "date": "2026-03-03T23:31:41-0800",
   "control_family": ["SC-7", "AC-18"],
   "check_target": "Web Service Upper Directory Access Restriction",
   "payload": {
@@ -11,14 +11,14 @@
     {
       "phase": "detect",
       "status": "PASS",
-      "Apache active": "no",
-      "AllowOverride setting": "Apache service not active"
+      "BF_apache_active": "no",
+      "BF_allow_override": "Apache service not active"
     },
     {
       "phase": "remediate",
       "status": "PASS",
-      "Apache active": "no",
-      "AllowOverride setting": "Apache service not active"
+      "AF_apache_active": "no",
+      "AF_allow_override": "Apache service not active"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:38:21-0800",
+  "date": "2026-03-03T23:31:40-0800",
   "control_family": ["AC-18", "SC-7"],
   "check_target": "Web Service Directory Listing Removal",
   "discussion": "Good: Directory listing is disabled globally and in VirtualHosts.\nVulnerable: 'Indexes' option found in configuration files.",

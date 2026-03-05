@@ -1,13 +1,13 @@
-[2026-03-03 04:37:03] =============================================================
-[2026-03-03 04:37:03] \t\t[U-17] Restrict use of .rhosts and hosts.equiv
-[2026-03-03 04:37:03] =============================================================
-[2026-03-03 04:37:03] [INFO] Time: 2026-03-03T04:37:03-0800
-[2026-03-03 04:37:03] [INFO] Target files: /etc/hosts.equiv, $HOME/.rhosts for all users
-[2026-03-03 04:37:03] \n======================= Detect Result =======================
-[2026-03-03 04:37:03] [OK] Detect status: PASS
-[2026-03-03 04:37:03] [OK] No vulnerable r-command trust files found.
-[2026-03-03 04:37:03] =============================================================\n
-[2026-03-03 04:37:03] [INFO] Execution Completed.
-[2026-03-03 04:37:03] [INFO] Log Path    : /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-17.log
-[2026-03-03 04:37:03] [INFO] JSON Path   : /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-17.json
-[2026-03-03 04:37:03] [INFO] Backup Path : /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/backup/U-17/
+[2026-03-03 23:29:50] =============================================================
+[2026-03-03 23:29:50] \t\t[U-17] Restrict use of .rhosts and hosts.equiv
+[2026-03-03 23:29:50] =============================================================
+[2026-03-03 23:29:50] [INFO] Time: 2026-03-03T23:29:50-0800
+[2026-03-03 23:29:50] [INFO] Target files: /etc/hosts.equiv, $HOME/.rhosts for all users
+[2026-03-03 23:29:50] \n======================= Detect Result =======================
+[2026-03-03 23:29:50] [OK] Detect status: PASS
+[2026-03-03 23:29:50] [OK] No vulnerable r-command trust files found.
+[2026-03-03 23:29:50] =============================================================\n
+[2026-03-03 23:29:50] [INFO] Execution Completed.
+[2026-03-03 23:29:50] [INFO] Log Path    : /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-17.log
+[2026-03-03 23:29:50] [INFO] JSON Path   : /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-17.json
+[2026-03-03 23:29:50] [INFO] Backup Path : /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/backup/U-17/

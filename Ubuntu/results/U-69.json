@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:39:50-0800",
+  "date": "2026-03-03T23:34:03-0800",
   "control_family": ["SI-4", "SC-7"],
   "check_target": "NFS config file permission (U-69)",
   "discussion": "Good: NFS access control config file owner is root and permission is 644 or less (or config file not present: N/A).\nVulnerable: owner is not root or permission is greater than 644.",

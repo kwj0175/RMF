@@ -1,21 +1,21 @@
-[2026-03-03 04:36:59] ========================================================================
-[2026-03-03 04:36:59] [U-11] Linux Security Assessment 
-[2026-03-03 04:36:59] ========================================================================
-[2026-03-03 04:36:59] [INFO] 2026-03-03T04:36:59-0800
-[2026-03-03 04:36:59] [INFO] assessment file: /etc/rsyslog.conf
-[2026-03-03 04:36:59] [INFO] The syslog configuration file has insecure permissions or owner.
-[2026-03-03 04:36:59] [INFO] Current state is shared by: Owner(root), Perm(644)
-[2026-03-03 04:36:59] ================================== Detect Result ==================================
-[2026-03-03 04:36:59] [DETECTED] Detect Status: FAIL
-[2026-03-03 04:36:59] [DETECTED] UID Duplicated: YES
-[2026-03-03 04:36:59] [DETECTED] Duplicate UIDs: Owner(root), Perm(644)
-[2026-03-03 04:36:59] ========================================================================
-[2026-03-03 04:36:59] [INFO] Proceed with remediation? (Y/n): no
-[2026-03-03 04:36:59] [INFO] Remediation skipped by user request.
-[2026-03-03 04:36:59] ================================== Remediate Result ==================================
-[2026-03-03 04:36:59] [ERROR] Remediate Status: SKIPPED
-[2026-03-03 04:36:59] [ERROR] UID Duplicated: YES
-[2026-03-03 04:37:00] [ERROR] Duplicate UIDs: Owner(root), Perm(644)
-[2026-03-03 04:37:00] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-11.log
-[2026-03-03 04:37:00] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-11.json
-[2026-03-03 04:37:00] [INFO] No backup created
+[2026-03-03 23:29:44] ========================================================================
+[2026-03-03 23:29:44] [U-11] Linux Security Assessment 
+[2026-03-03 23:29:44] ========================================================================
+[2026-03-03 23:29:44] [INFO] 2026-03-03T23:29:44-0800
+[2026-03-03 23:29:44] [INFO] assessment file: /etc/rsyslog.conf
+[2026-03-03 23:29:44] [INFO] The syslog configuration file has insecure permissions or owner.
+[2026-03-03 23:29:44] [INFO] Current state is shared by: Owner(root), Perm(644)
+[2026-03-03 23:29:44] ================================== Detect Result ==================================
+[2026-03-03 23:29:44] [DETECTED] Detect Status: FAIL
+[2026-03-03 23:29:44] [DETECTED] UID Duplicated: YES
+[2026-03-03 23:29:44] [DETECTED] Duplicate UIDs: Owner(root), Perm(644)
+[2026-03-03 23:29:44] ========================================================================
+[2026-03-03 23:29:44] [INFO] Proceed with remediation? (Y/n): no
+[2026-03-03 23:29:44] [INFO] Remediation skipped by user request.
+[2026-03-03 23:29:44] ================================== Remediate Result ==================================
+[2026-03-03 23:29:44] [ERROR] Remediate Status: SKIPPED
+[2026-03-03 23:29:44] [ERROR] UID Duplicated: YES
+[2026-03-03 23:29:44] [ERROR] Duplicate UIDs: Owner(root), Perm(644)
+[2026-03-03 23:29:44] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-11.log
+[2026-03-03 23:29:44] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-11.json
+[2026-03-03 23:29:44] [INFO] No backup created

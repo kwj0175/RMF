@@ -1,0 +1,30 @@
+{
+    "date": "2026-03-03T23:32:08-0800",
+    "control_family": ["SI-2"],
+    "check_target": "Remove unnecessary accounts",
+    "discussion": "Good: Unnecessary accounts do not exist. \nVulnerability: Unnecessary accounts exist.",
+    "check_content": "Review currently registered accounts and remove unnecessary ones.",
+    “fix_text”: “Step 1) Check for unused and suspicious accounts \n\”passwd\” file structure: see Appendix) \n#cat /etc/passwd \nStep 2) Check unused Default accounts \n(Examples of the existence of lp, uucp, and nuucp accounts) \n#cat /etc/passwd | egrep \”lp|uucp|nuucp\””,
+    “payload”: {
+        "severity": "low",
+        "port": [],
+        "service": [],
+        "protocol": [],
+        "threat": ["Unauthorized Access", "Brute Force Attack", "Privilege Escalation"],
+        "TTP": ["T1078"],
+        "files_checked": ["/etc/passwd"]
+    },
+    "results": [
+    {
+      "phase": "detect",
+      "status": "FAIL",
+      "default_accounts_found": "lp,uucp,cups-pk-helper",
+      "long_term_unused_accounts": "root,daemon,bin,sys,sync,games,man,lp,mail,news,uucp,proxy,www-data,backup,list,irc,gnats,nobody,systemd-network,systemd-resolve,systemd-timesync,messagebus,syslog,_apt,tss,uuidd,tcpdump,avahi-autoipd,usbmux,rtkit,dnsmasq,cups-pk-helper,speech-dispatcher,avahi,kernoops,saned,nm-openvpn,hplip,whoopsie,colord,fwupd-refresh,geoclue,pulse,gnome-initial-setup,gdm,sssd,nselab,systemd-coredump"
+    },
+    {
+      "phase": "remediate",
+      "status": "SKIPPED",
+      "note": "Manual deletion recommended after business impact analysis"
+    }
+  ]
+}

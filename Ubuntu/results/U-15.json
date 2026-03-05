@@ -1,5 +1,5 @@
 {
-    "date": "2026-03-03T04:37:00-0800",
+    "date": "2026-03-03T23:29:46-0800",
     "control_family": ["AC-12", "AC-11"],
     "check_target": "World-writable file restriction",
     "discussion": "Good: No files are world-writable. Vulnerable: Files exist with world-writable permissions, allowing unauthorized modification.",
@@ -15,7 +15,7 @@
         "files_checked": ["All local files excluding virtual filesystems"]
     },
     "results": [
-        { "phase": "detect", "status": "PASS" },
-        { "phase": "remediate", "status": "PASS" }
+        { "phase": "detect", "status": "PASS", "BF_found_count": 0, "BF_world_writable_files": "" },
+        { "phase": "remediate", "status": "PASS", "AF_remaining_files": "NONE" }
     ]
 }

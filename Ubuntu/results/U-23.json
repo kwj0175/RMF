@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:37:24-0800",
+  "date": "2026-03-03T23:30:20-0800",
   "control_family": ["CM-7"],
   "check_target": "DoS Vulnerable Service Deactivation",
   "discussion": "Vulnerable: Simple TCP/UDP services are running.\nGood: echo, discard, daytime, chargen services are disabled.",

@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:38:18-0800",
+  "date": "2026-03-03T23:31:36-0800",
   "control_family": ["CM-7"],
   "check_target": "Disable Automount Service",
   "discussion": "Vulnerable: Automount service (autofs) is running.\nGood: Automount service is disabled.",

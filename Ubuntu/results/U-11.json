@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:36:59-0800",
+  "date": "2026-03-03T23:29:44-0800",
   "control_family": ["AC-2", "AC-6"],
   "check_target": "syslog configuration file owner and permission",
   "discussion": "Good: The syslog config file owner is root (or bin, sys) and permissions are 640 or less.\nVulnerable: The owner is not root (or bin, sys), or permissions exceed 640.",

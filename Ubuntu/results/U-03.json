@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:36:44-0800",
+  "date": "2026-03-03T23:29:21-0800",
   "control_family": ["IA-5", "AC-7"],
   "check_target": "Set account lockout threshold",
   "discussion": "Good: Account lockout threshold is configured to 10 or fewer failed authentication attempts.\nVulnerable: Account lockout threshold is not configured, or is configured to a value greater than 10.",

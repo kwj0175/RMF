@@ -1,5 +1,5 @@
 {
-    "date": "2026-03-03T04:38:37-0800",
+    "date": "2026-03-03T23:32:11-0800",
     "control_family": ["SC-7", "AC-3"],
     "check_target": "Home directory owner and permission setting",
     "discussion": "Compliant (Good): The home directory is owned by the corresponding account, and write permissions for other users are removed. Vulnerable: The home directory is not owned by the corresponding account, and write permissions for other users are granted.",
@@ -18,12 +18,12 @@
         {
             "phase": "detect",
             "status": "PASS",
-            "Detected home directory": ""
+            "BF_vuln_home_dirs": ""
         },
         {
             "phase": "remediate",
             "status": "PASS",
-            "Detected home directory": ""
+            "AF_remaining_vuln_dirs": ""
         }
     ]
 }

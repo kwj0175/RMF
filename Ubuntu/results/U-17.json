@@ -1,5 +1,5 @@
 {
-    "date": "2026-03-03T04:37:03-0800",
+    "date": "2026-03-03T23:29:50-0800",
     "control_family": ["AC-6"],
     "check_target": "rhosts and hosts.equiv files",
     "discussion": "Unrestricted r-commands permit remote access without passwords.",
@@ -17,7 +17,8 @@
     "results": [
         {
         "phase": "detect",
-        "status": "PASS"
+        "status": "PASS",
+        "BF_vuln_files": ""
         },
         {
         "phase": "remediate",

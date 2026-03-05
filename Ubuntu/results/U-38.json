@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:38:22-0800",
+  "date": "2026-03-03T23:31:42-0800",
   "control_family": ["AC-6", "CM-6"],
   "check_target": "Remove Unnecessary Web Files",
   "discussion": "Good: Unnecessary files (manual, samples) are removed.\nVulnerable: Default files are present, exposing version info or vulnerabilities.",

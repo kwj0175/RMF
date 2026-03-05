@@ -1,5 +1,5 @@
 {
-    "date": "2026-03-03T04:37:03-0800",
+    "date": "2026-03-03T23:29:50-0800",
     "control_family": ["AC-6", "SI-7"],
     "check_target": "Access IP and Port Restriction",
     "discussion": "Configure TCP wrappers to restrict unauthorized network access.",
@@ -17,7 +17,9 @@
     "results": [
         {
         "phase": "detect",
-        "status": "FAIL"
+        "status": "FAIL",
+        "BF_hosts_deny_exists": "yes",
+        "BF_all_all_configured": "no"
         },
         {
         "phase": "remediate",

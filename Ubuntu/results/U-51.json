@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:38:36-0800",
+  "date": "2026-03-03T23:32:09-0800",
   "control_family": ["SC-7"],
   "check_target": "Prohibit GIDs without corresponding accounts",
   "discussion": "Compliant (Good): Unnecessary groups that are not required for system administration or operation have been removed.\nVulnerable: Unnecessary groups that are not required for system administration or operation exist on the system.",

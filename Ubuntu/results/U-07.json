@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:36:58-0800",
+  "date": "2026-03-03T23:29:43-0800",
   "control_family": ["IA-5"],
   "check_target": "/etc/passwd file owner and permission",
   "discussion": "Good: /etc/passwd is owned by root and permission is 644 or more restrictive.\nVulnerable: /etc/passwd owner is not root or permission is more permissive than 644, allowing unauthorized modification and privilege escalation.",

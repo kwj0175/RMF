@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:54:24-0800",
+  "date": "2026-03-03T23:32:07-0800",
   "control_family": ["SC-7", "SI-4"],
   "check_target": "Verify that the Maximum password age is set to 90 days or less in the system policy",
   "discussion": "Good: Maximum password age is set to 90 days (12 weeks) or less.\nVulnerable: Maximum password age is not set to 90 days (12 weeks) or less (>90).",

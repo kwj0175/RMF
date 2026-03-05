@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:36:45-0800",
+  "date": "2026-03-03T23:29:22-0800",
   "control_family": ["IA-2", "AC-6"],
   "check_target": "File and Directory Ownership Setting",
   "discussion": "Good: No files or directories exist without a valid owner or group.\nVulnerable: Files or directories exist with no valid owner (nouser) or group (nogroup), which may be abused for unauthorized access or persistence.",

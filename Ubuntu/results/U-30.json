@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T04:38:20-0800",
+  "date": "2026-03-03T23:31:39-0800",
   "control_family": ["SI-2"],
   "check_target": "Sendmail Version Check",
   "discussion": "Good: Sendmail is inactive or running version >= 8.15.2.\nVulnerable: Running older vulnerable version.",

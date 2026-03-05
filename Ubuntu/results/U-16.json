@@ -1,5 +1,5 @@
 {
-    "date": "2026-03-03T04:37:03-0800",
+    "date": "2026-03-03T23:29:49-0800",
     "control_family": ["AC-6", "CM-6"],
     "check_target": "Checking for non-existent device files in /dev",
     "discussion": "Good: All files in /dev are valid device files. Vulnerable: Normal files exist in /dev, potentially hiding rootkits.",
@@ -12,7 +12,7 @@
         "files_checked": ["/dev directory contents"]
     },
     "results": [
-        { "phase": "detect", "status": "PASS" },
-        { "phase": "remediate", "status": "PASS" }
+        { "phase": "detect", "status": "PASS", "BF_found_count": 0, "BF_invalid_dev_files": "" },
+        { "phase": "remediate", "status": "PASS", "AF_remaining_files": "NONE" }
     ]
 }
