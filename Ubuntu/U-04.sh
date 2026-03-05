@@ -181,6 +181,9 @@ remediate() {
     REMEDIATE_STATUS="SKIPPED"
     AF_SHADOW_IN_USE="$SHADOW_IN_USE"
     AF_PASSWD_NON_X_USERS=("${PASSWD_NON_X_USERS[@]}")
+    log "====================== Remediate Result ======================="
+    log_info "Remediate Status: SKIPPED"
+    log "==============================================================="
     return 0
   fi
 
@@ -297,7 +300,7 @@ main() {
   detect
   local initial="$DETECT_STATUS"
 
-  remediate "$@"
+  remediate
   write_json
 
   if [ "$initial" = "FAIL" ]; then
