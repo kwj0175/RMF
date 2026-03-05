@@ -86,7 +86,7 @@ collect_stat() {
 
 }
 
-is_vulnerable() {
+is_safe() {
     # 기준: owner=root AND mode <= 644 이면 양호
     # mode 숫자 비교: 600/644/640 등은 OK, 664/666/777 등은 FAIL
     [ "$1" = "root" ] && [ "${2:-999}" -le 644 ]
@@ -113,7 +113,7 @@ detect() {
 
     collect_stat "$TARGET_FILE" "BF"
 
-    if is_vulnerable "$BF_OWNER" "$BF_MODE"; then
+    if is_safe "$BF_OWNER" "$BF_MODE"; then
         DETECT_STATUS="PASS"
         log_ok "Detect Status: PASS"
     else
@@ -192,7 +192,7 @@ remediate() {
   collect_stat "$TARGET_FILE" "AF"
 
   log "====================== Remediate Result ======================"
-  if is_vulnerable "$AF_OWNER" "$AF_MODE"; then
+  if is_safe "$AF_OWNER" "$AF_MODE"; then
     REMEDIATE_STATUS="PASS"
     log_ok "Remediate Status: PASS"
     log_ok "All required settings are applied."

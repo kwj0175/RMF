@@ -297,13 +297,6 @@ remediate(){
     return 0
   fi
 
-  ## 수정 시 root 권한 권장
-  if [ "${EUID:-$(id -u)}" -ne 0 ]; then
-    log_error "Root privileges are required for remediation. Run with sudo."
-    REMEDIATE_STATUS="FAIL"
-    return 1
-  fi
-
   log_detected "The current password policy does not meet the security baseline."
 
   # 옵션이 있으면 질문 생략, 없으면 질문

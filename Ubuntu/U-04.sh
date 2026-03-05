@@ -289,11 +289,6 @@ EOF
 main() {
   init_path
 
-  if [ "${EUID:-$(id -u)}" -ne 0 ]; then
-    log_error "Root privileges are required. Run with sudo."
-    exit 1
-  fi
-
   detect
   local initial="$DETECT_STATUS"
 
