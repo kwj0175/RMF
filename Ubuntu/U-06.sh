@@ -32,12 +32,7 @@ EXCLUDE_DIRS=(
   "/sys"
   "/run"
   "/dev"
-  "/tmp"
-  "/var/tmp"
-  "/dev/shm"
   "/run/user/*/gvfs"
-  "$DIR/logs"
-  "$DIR/results"
   "$DIR/backup"
 )
 
@@ -115,7 +110,7 @@ detect_core() {
   tmp="$(mktemp)" || return 1
 
 find / -xdev \
-  \( -path /proc -o -path /sys -o -path /run -o -path /dev -o -path /tmp -o -path /var/tmp -o -path /dev/shm -o -path '/run/user/*/gvfs' -o -path "$DIR/logs" -o -path "$DIR/results" -o -path "$DIR/backup" \) -prune -o \
+  \( -path /proc -o -path /sys -o -path /run -o -path /dev -o -path '/run/user/*/gvfs' -o -path "$DIR/backup" \) -prune -o \
   \( -nouser -o -nogroup \) -print 2>/dev/null | sort > "$tmp" || true
 
   while IFS= read -r p; do
