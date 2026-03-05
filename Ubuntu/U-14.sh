@@ -3,24 +3,19 @@
 # -------------------------------------------------------------------------
 # 사용 변수/경로 지정
 # -------------------------------------------------------------------------
-TS="$(date '+%Y-%m-%dT%H:%M:%S%z')"         
-DIR="$(cd "$(dirname "$0")" && pwd)"        
+TS="$(date '+%Y-%m-%dT%H:%M:%S%z')"
+DIR="$(cd "$(dirname "$0")" && pwd)"
 LOG_FILE="$DIR/logs/U-14.log"
 JSON_FILE="$DIR/results/U-14.json"
-BACKUP_DIR="$DIR/backup/U-14"   
-BACKUP_FILE="" 
+BACKUP_DIR="$DIR/backup/U-14"
+BACKUP_FILE=""
+_AUTO_ARG="${1:-}"
 
 DETECT_STATUS="FAIL"
 REMEDIATE_STATUS="FAIL"
 BF_DETAILS="NONE"
 AF_DETAILS="NONE"
 BF_FOUND_COUNT=0
-
-BF_OWNER="N/A"; BF_PERM="N/A"
-AF_OWNER="N/A"; AF_PERM="N/A"
-
-UID_DUPLICATED="NO"
-DUPLICATE_UIDS="NONE"
 
 init_path() {
     mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")" "$BACKUP_DIR"
@@ -110,11 +105,12 @@ fn_detect() {
     done < /etc/passwd
 
     if [ "$vuln_count" -eq 0 ]; then
-        DETECT_STATUS="PASS"; UID_DUPLICATED="NO"; DUPLICATE_UIDS="NONE"
+        DETECT_STATUS="PASS"
+        BF_DETAILS="NONE"
     else
-        DETECT_STATUS="FAIL"; UID_DUPLICATED="YES"; DUPLICATE_UIDS="$details"
+        DETECT_STATUS="FAIL"
+        BF_DETAILS="$details"
     fi
-    BF_DETAILS="$DUPLICATE_UIDS"
     BF_FOUND_COUNT=$vuln_count
 }
 
@@ -123,26 +119,28 @@ fn_detect() {
 # -------------------------------------------------------------------------
 fn_remediate() {
     if [ "$DETECT_STATUS" = "PASS" ]; then
-        REMEDIATE_STATUS="PASS"; AF_DETAILS="NONE"
-        AF_OWNER="verified"; AF_PERM="verified"
+        REMEDIATE_STATUS="PASS"
+        AF_DETAILS="NONE"
         return
     fi
 
-    if   [ "$_AUTO_ARG" = "-y" ] || [ "$_AUTO_ARG" = "--yes" ]; then
-        DO_REMEDIATE="yes"
-    elif [ "$_AUTO_ARG" = "-n" ] || [ "$_AUTO_ARG" = "--no"  ]; then
-        DO_REMEDIATE="no"
+    local answer
+    if   [ "$_AUTO_ARG" = "-y" ] || [ "$_AUTO_ARG" = "--yes" ]; then answer="y"
+    elif [ "$_AUTO_ARG" = "-n" ] || [ "$_AUTO_ARG" = "--no"  ]; then answer="n"
     else
         read -rp "Proceed with remediation? (Y/n): " answer
-        case "$answer" in [Yy]|"") DO_REMEDIATE="yes" ;; *) DO_REMEDIATE="no" ;; esac
     fi
+    log_file "[INFO] Proceed with remediation? (Y/n): $answer"
 
-    if [ "$DO_REMEDIATE" = "no" ]; then
-        log_info "Remediation skipped by user request."
-        REMEDIATE_STATUS="SKIPPED"; AF_DETAILS="$BF_DETAILS"
-        AF_OWNER="$BF_OWNER"; AF_PERM="$BF_PERM"
-        return
-    fi
+    case "$answer" in
+        [Yy]|"") ;;
+        *)
+            log_info "Remediation skipped by user request."
+            REMEDIATE_STATUS="SKIPPED"
+            AF_DETAILS="$BF_DETAILS"
+            return
+            ;;
+    esac
 
     local env_files=(".profile" ".bashrc" ".bash_profile" ".bash_login" ".cshrc" ".kshrc" ".login" ".exrc" ".netrc")
     while IFS=: read -r user _ uid _ _ home _; do
@@ -165,17 +163,18 @@ fn_remediate() {
         fi
     done < /etc/passwd
 
+    # 재검증 (BF_ 변수 보호)
+    local saved_bf="$BF_DETAILS"
+    local saved_count="$BF_FOUND_COUNT"
     fn_detect
-    AF_DETAILS="$DUPLICATE_UIDS"
-    
-    # 조치 성공 시 Status를 PASS로 변경
-    if [ "$DETECT_STATUS" == "PASS" ]; then
+    AF_DETAILS="$BF_DETAILS"
+    BF_DETAILS="$saved_bf"
+    BF_FOUND_COUNT="$saved_count"
+
+    if [ "$DETECT_STATUS" = "PASS" ]; then
         REMEDIATE_STATUS="PASS"
-        AF_OWNER="verified"; AF_PERM="verified"
-        log_info "All duplicate UIDs have been changed."
     else
         REMEDIATE_STATUS="FAIL"
-        AF_OWNER="FAILED"; AF_PERM="FAILED"
     fi
 }
 
@@ -222,7 +221,6 @@ EOF
 # -------------------------------------------------------------------------
 main() {
     init_path
-    [ "$EUID" -ne 0 ] && { log_error "Root privileges are required."; exit 1; }
 
     log "========================================================================"
     log "[U-14] Linux Security Assessment"
@@ -231,48 +229,37 @@ main() {
     log_info "assessment file: User Home Environment Files"
 
     fn_detect
-    if [ "$DETECT_STATUS" == "FAIL" ]; then
-        log_info "User accounts are configured with insecure environment files."
-        log_info "Vulnerable items: $BF_DETAILS"
-    fi
+    local initial_detect="$DETECT_STATUS"
 
     log "========================== Detect Result =========================="
-    
-    if [ "$DETECT_STATUS" == "PASS" ]; then
-        log_ok "Detect Status: $DETECT_STATUS"
-        log_ok "UID Duplicated: $UID_DUPLICATED"
-        log_ok "Duplicate UIDs: $BF_DETAILS"
+    if [ "$DETECT_STATUS" = "PASS" ]; then
+        log_ok "Detect Status: PASS"
+        log_ok "vulnerable_env_files: NONE"
     else
-        log_detected "Detect Status: $DETECT_STATUS"
-        log_detected "UID Duplicated: $UID_DUPLICATED"
-        log_detected "Duplicate UIDs: $BF_DETAILS"
+        log_detected "Detect Status: FAIL"
+        log_detected "vulnerable_env_files: $BF_DETAILS"
     fi
 
-    if [ "$DETECT_STATUS" = "FAIL" ]; then
-        log "========================================================================"
-        fn_remediate
+    fn_remediate
+
+    if [ "$initial_detect" = "FAIL" ] && [ "$REMEDIATE_STATUS" != "SKIPPED" ]; then
         log "========================= Remediate Result ========================="
-        if [ "$REMEDIATE_STATUS" == "PASS" ]; then
-            log_ok "Remediate Status: $REMEDIATE_STATUS"
-            log_ok "UID Duplicated: NO"
-            log_ok "Duplicate UIDs: NONE"
+        if [ "$REMEDIATE_STATUS" = "PASS" ]; then
+            log_ok "Remediate Status: PASS"
+            log_ok "vulnerable_env_files: NONE"
         else
-            log_error "Remediate Status: $REMEDIATE_STATUS"
-            log_error "UID Duplicated: YES"
-            log_error "Duplicate UIDs: $AF_DETAILS"
+            log_detected "Remediate Status: FAIL"
+            log_detected "vulnerable_env_files: $AF_DETAILS"
         fi
-    else
-        REMEDIATE_STATUS="PASS"
-        AF_DETAILS="NONE"
-        AF_OWNER="verified"
-        AF_PERM="verified"
     fi
-    
+
+    write_json
+
     log_info "$LOG_FILE"
     log_info "$JSON_FILE"
-    [ -n "$BACKUP_FILE" ] && [ -f "$BACKUP_FILE" ] && log_info "$BACKUP_FILE" || log_info "No backup created"
-    
-    write_json
+    if [ -n "$BACKUP_FILE" ] && [ -f "$BACKUP_FILE" ]; then
+        log_info "$BACKUP_FILE"
+    fi
 }
 
 main
