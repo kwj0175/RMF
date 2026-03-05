@@ -271,9 +271,6 @@ remediate() {
   if [ "$DO_REMEDIATE" = "no" ]; then
     log_info "Remediation skipped by user request."
     REMEDIATE_STATUS="SKIPPED"
-    log "====================== Remediate Result ======================="
-    log_info "Remediate Status: SKIPPED"
-    log "==============================================================="
     return 0
   fi
 

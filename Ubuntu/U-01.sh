@@ -267,11 +267,7 @@ remediate(){
 
     if [ "$DO_REMEDIATE" = "no" ]; then
         log_info "Remediation skipped by user request."
-        REMEDIATE_STATUS="FAIL"
-        log "====================== Remediate Result ======================="
-        log_detected "Remediate Status: FAIL"
-        log_detected "System remains vulnerable (user skipped remediation)."
-        log "==============================================================="
+        REMEDIATE_STATUS="SKIPPED"
         return 0
     fi
 

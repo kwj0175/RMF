@@ -278,10 +278,6 @@ remediate() {
     AF_ROOT_PATH="$BF_ROOT_PATH"
     AF_ROOT_PATH_DOT="$BF_ROOT_PATH_DOT"
     AF_PATH_CONFIG_EVIDENCE=("${BF_PATH_CONFIG_EVIDENCE[@]}")
-    log "====================== Remediate Result ======================="
-    log_detected "Remediate Status: SKIPPED"
-    log_detected "System remains vulnerable (user skipped remediation)."
-    log "==============================================================="
     return 0
   fi
 
