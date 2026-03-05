@@ -26,6 +26,7 @@ SSH_ROOT_ALLOWED="no"
 # Telnet 세부 탐지
 TELNET_LOGIN_SETTING="unknown"
 TELNET_PTS_SETTING="unknown"
+SECURETTY_EXISTS="unknown"
 
 # SSH 세부 탐지
 SSH_PERMITROOTLOGIN_VAL="unknown"
@@ -119,8 +120,16 @@ detect(){
                 TELNET_LOGIN_SETTING="yes"
             fi
 
-            # /etc/securetty 파일에서 pts/ 항목 확인 -> 있으면 취약
-            if [ -r "$FILE_SECURETTY" ] && grep -Eq '^[[:space:]]*pts/[0-9]+' "$FILE_SECURETTY"; then
+            # /etc/securetty 파일 존재 여부 확인
+            if [ -f "$FILE_SECURETTY" ]; then
+                SECURETTY_EXISTS="yes"
+                # pts/ 항목 확인 -> 있으면 취약
+                if grep -Eq '^[[:space:]]*pts/[0-9]+' "$FILE_SECURETTY"; then
+                    TELNET_PTS_SETTING="no"
+                fi
+            else
+                # 파일 없음 = pam_securetty가 모든 터미널 허용으로 동작 -> 취약
+                SECURETTY_EXISTS="no"
                 TELNET_PTS_SETTING="no"
             fi
 
@@ -197,11 +206,13 @@ detect(){
             log_detected "Telnet Root Login Allowed: YES"
             # 근거
             [ "$TELNET_LOGIN_SETTING" != "unknown" ] && log_detected "pam_securetty.so enforced: $TELNET_LOGIN_SETTING"
+            [ "$SECURETTY_EXISTS" != "unknown" ] && log_detected "$FILE_SECURETTY exists: $SECURETTY_EXISTS"
             [ "$TELNET_PTS_SETTING" != "unknown" ] && log_detected "securetty pts/* absent: $TELNET_PTS_SETTING"
         else
             log_ok "Telnet Root Login Allowed: NO"
             # 근거
             [ "$TELNET_LOGIN_SETTING" != "unknown" ] && log_info "pam_securetty.so enforced: $TELNET_LOGIN_SETTING"
+            [ "$SECURETTY_EXISTS" != "unknown" ] && log_info "$FILE_SECURETTY exists: $SECURETTY_EXISTS"
             [ "$TELNET_PTS_SETTING" != "unknown" ] && log_info "securetty pts/* absent: $TELNET_PTS_SETTING"
         fi
     else
@@ -293,12 +304,13 @@ remediate(){
             ((total_fail++))
         fi
         
-        # securetty에서 pts/* 제거
+        # securetty에서 pts/* 제거 (파일 없으면 빈 파일 생성)
         if [ -f "$FILE_SECURETTY" ]; then
-            sed -i -E '/^[[:space:]]*pts\/[0-9]+/d' "$FILE_SECURETTY"|| ((total_fail++))
+            sed -i -E '/^[[:space:]]*pts\/[0-9]+/d' "$FILE_SECURETTY" || ((total_fail++))
             log_patched "Removed all pts/* entries in $FILE_SECURETTY"
         else
-            log_info "$FILE_SECURETTY not found. Skipped."
+            touch "$FILE_SECURETTY" || ((total_fail++))
+            log_patched "Created empty $FILE_SECURETTY (blocks root login from all terminals)"
         fi
     fi
 
@@ -377,6 +389,7 @@ write_json() {
         "status": "$DETECT_STATUS",
         "telnet_active": "$TELNET_ACTIVE",
         "telnet_root_allowed": "$BF_TELNET_ROOT_ALLOWED",
+        "securetty_exists": "$SECURETTY_EXISTS",
         "ssh_active": "$SSH_ACTIVE",
         "ssh_root_allowed": "$BF_SSH_ROOT_ALLOWED"
         },
