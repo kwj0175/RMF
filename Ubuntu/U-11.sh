@@ -232,11 +232,17 @@ main() {
 
     if [ "$DETECT_STATUS" = "FAIL" ]; then
         fn_remediate
-        if [ "$REMEDIATE_STATUS" = "FAIL" ]; then
+        if [ "$REMEDIATE_STATUS" != "SKIPPED" ]; then
             log "================================== Remediate Result =================================="
-            log_detected "Remediate Status: FAIL"
-            log_detected "owner: $AF_OWNER"
-            log_detected "permissions: $AF_PERM"
+            if [ "$REMEDIATE_STATUS" = "PASS" ]; then
+                log_ok "Remediate Status: PASS"
+                log_ok "owner: $AF_OWNER"
+                log_ok "permissions: $AF_PERM"
+            else
+                log_detected "Remediate Status: FAIL"
+                log_detected "owner: $AF_OWNER"
+                log_detected "permissions: $AF_PERM"
+            fi
         fi
     else
         REMEDIATE_STATUS="PASS"
