@@ -8,43 +8,17 @@ LOG_FILE="$DIR/logs/U-38.log"
 JSON_FILE="$DIR/results/U-38.json"
 BACKUP_DIR="$DIR/backup/U-38"
 
-# 점검 대상 루트 및 디렉토리 목록
 WEB_ROOT="/var/www/html"
-TARGET_DIRS="manual manual-2.4 samples icons docs"
+TARGET_DIRS=("manual" "manual-2.4" "samples" "icons" "docs")
 
-APACHE_ACTIVE="no"
-UNNECESSARY_FILES="none"
-DETECT_STATUS="FAIL"
+DETECT_STATUS="PASS"
 REMEDIATE_STATUS="FAIL"
+BACKUP_MADE="no"
 
-log_file() {
-    local msg="$*"
-    msg="$(printf '%s' "$msg" | sed -r 's/\x1B\[[0-9;]*[mK]//g')"
-    printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$msg" >> "$LOG_FILE"
-}
-
-log() { echo -e "$*"; log_file "$*"; }
-log_info() { echo -e "\033[37m[INFO] $*\033[0m"; log_file "[INFO] $*"; }
-log_ok() { echo -e "\033[32m\033[1m[OK] $*\033[0m"; log_file "[OK] $*"; }
-log_detected() { echo -e "\033[33m\033[1m[DETECTED] $*\033[0m"; log_file "[DETECTED] $*"; }
-log_error() { echo -e "\033[31m\033[1m[ERROR] $*\033[0m"; log_file "[ERROR] $*"; }
-log_backup() { echo -e "\033[37m[BACKUP] $*\033[0m"; log_file "[BACKUP] $*"; }
-log_patched() { echo -e "\033[32m\033[1m[PATCHED] $*\033[0m"; log_file "[PATCHED] $*"; }
-
-backup() {
-    local src="$1"
-    local ts base name
-    mkdir -p "$BACKUP_DIR"
-    ts=$(date '+%Y%m%d_%H%M%S')
-    base="$(basename "$src")"
-    name="${base}.${ts}.tar.gz"
-    BACKUP_FILE="$BACKUP_DIR/$name"
-
-    if [ -d "$src" ]; then
-        tar czf "$BACKUP_FILE" -C "$(dirname "$src")" "$base" 2>/dev/null
-        log_backup "$src -> $name"
-    fi
-}
+BF_APACHE_ACTIVE="no"
+BF_FOUND_DIRS="N/A"
+AF_APACHE_ACTIVE="no"
+AF_FOUND_DIRS="N/A"
 
 init_path() {
     mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")" "$BACKUP_DIR"
@@ -54,54 +28,106 @@ init_path() {
     fi
 }
 
-detect() {
-    log "================================================================"
-    log "           [U-38] Remove Unnecessary Web Service Files          "
-    log "================================================================"
-    log_info "$(date '+%Y-%m-%dT%H:%M:%S%z')"
-    log_info "assessment root: $WEB_ROOT"
-    log ""
-    log "========================= Detect Result ========================="
+log_file() {
+    local msg="$*"
+    msg="$(printf '%s' "$msg" | sed -r 's/\x1B\[[0-9;]*[mK]//g')"
+    printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$msg" >> "$LOG_FILE"
+}
 
-    if pgrep -x "apache2" > /dev/null; then
-        APACHE_ACTIVE="yes"
-        FOUND_LIST=""
-        for d in $TARGET_DIRS; do
-            if [ -d "$WEB_ROOT/$d" ]; then
-                FOUND_LIST="$FOUND_LIST $d"
-            fi
-        done
+log()          { echo -e "$*"; log_file "$*"; }
+log_info()     { echo -e "\033[37m[INFO] $*\033[0m";           log_file "[INFO] $*"; }
+log_ok()       { echo -e "\033[32m\033[1m[OK] $*\033[0m";      log_file "[OK] $*"; }
+log_detected() { echo -e "\033[33m\033[1m[DETECTED] $*\033[0m"; log_file "[DETECTED] $*"; }
+log_error()    { echo -e "\033[31m\033[1m[ERROR] $*\033[0m";   log_file "[ERROR] $*"; }
+log_backup()   { echo -e "\033[37m[BACKUP] $*\033[0m";         log_file "[BACKUP] $*"; }
+log_patched()  { echo -e "\033[32m\033[1m[PATCHED] $*\033[0m"; log_file "[PATCHED] $*"; }
 
-        if [ -n "$FOUND_LIST" ]; then
-            UNNECESSARY_FILES=$(echo "$FOUND_LIST" | sed 's/^ //')
-            DETECT_STATUS="FAIL"
-            MSG="Found unnecessary directories: $UNNECESSARY_FILES"
-        else
-            UNNECESSARY_FILES="None"
-            DETECT_STATUS="PASS"
-            MSG="No unnecessary files found"
+backup() {
+    local src="$1"
+    if [ ! -e "$src" ]; then
+        return
+    fi
+
+    local ts base name backup_path
+    ts=$(date '+%Y%m%d_%H%M%S')
+    base="$(basename "$src")"
+    name="${base}.${ts}.tar.gz"
+    backup_path="$BACKUP_DIR/$name"
+
+    tar czf "$backup_path" -C "$(dirname "$src")" "$base" 2>/dev/null
+    log_backup "$src -> $backup_path"
+    BACKUP_MADE="yes"
+}
+
+# Apache 활성 여부 및 불필요한 디렉토리 존재 여부 점검
+# 인자: _active_var _found_var
+# _found_var: 발견된 디렉토리명(공백 구분), "none" = 없음, "N/A" = Apache 미실행
+check_unnecessary_files() {
+    local -n _active="$1"
+    local -n _found="$2"
+
+    _active="no"
+    _found="N/A"
+
+    # Apache 활성 여부
+    if ps -ef | grep -E "\b(apache2|httpd)\b" | grep -v grep > /dev/null 2>&1 || \
+       { command -v systemctl > /dev/null 2>&1 && \
+         { systemctl is-active apache2.service 2>/dev/null | grep -Eq "^(active|activating)" || \
+           systemctl is-active httpd.service 2>/dev/null | grep -Eq "^(active|activating)"; }; }; then
+        _active="yes"
+    fi
+
+    [ "$_active" = "no" ] && return
+
+    local found_list=""
+    for d in "${TARGET_DIRS[@]}"; do
+        if [ -d "$WEB_ROOT/$d" ]; then
+            found_list="$found_list $d"
         fi
+    done
+
+    if [ -n "$found_list" ]; then
+        _found="${found_list# }"
     else
-        APACHE_ACTIVE="no"
-        UNNECESSARY_FILES="N/A"
-        DETECT_STATUS="PASS"
-        MSG="Apache service is not active"
+        _found="none"
+    fi
+}
+
+detect() {
+    log "============================================================="
+    log "\t\t[U-38] Remove Unnecessary Web Service Files"
+    log "============================================================="
+    log_info "Time: $TS"
+    log_info "Target: $WEB_ROOT"
+
+    check_unnecessary_files BF_APACHE_ACTIVE BF_FOUND_DIRS
+
+    if [ "$BF_APACHE_ACTIVE" = "yes" ] && [ "$BF_FOUND_DIRS" != "none" ]; then
+        DETECT_STATUS="FAIL"
+        for d in $BF_FOUND_DIRS; do
+            log_detected "Found unnecessary directory: $WEB_ROOT/$d"
+        done
     fi
 
-    if [ "$DETECT_STATUS" = "PASS" ]; then
-        log_ok "Detect status: PASS"
-        log_ok "$MSG"
-    else
+    log "\n======================= Detect Result ======================="
+    if [ "$DETECT_STATUS" = "FAIL" ]; then
         log_detected "Detect status: FAIL"
-        log_detected "$MSG"
+        log_detected "Unnecessary default directories exist and must be removed."
+    else
+        log_ok "Detect status: PASS"
+        if [ "$BF_APACHE_ACTIVE" = "yes" ]; then
+            log_ok "No unnecessary default directories found."
+        else
+            log_ok "Apache service is not running."
+        fi
     fi
-    log "================================================================="
+    log "=============================================================\n"
 }
 
 remediate() {
     if [ "$DETECT_STATUS" = "PASS" ]; then
         REMEDIATE_STATUS="PASS"
-        return 0
+        return
     fi
 
     if   [ "$_AUTO_ARG" = "-y" ] || [ "$_AUTO_ARG" = "--yes" ]; then
@@ -113,118 +139,92 @@ remediate() {
         case "$answer" in
             [Yy]|"") DO_REMEDIATE="yes" ;;
             [Nn])    DO_REMEDIATE="no"  ;;
-            *)       DO_REMEDIATE="yes" ;;
+            *)       DO_REMEDIATE="no"  ;;
         esac
     fi
 
-    if [ "$DO_REMEDIATE" == "no" ]; then
-        log_info "Skipped."
-        REMEDIATE_STATUS="FAIL"
-        return 0
+    log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
+
+    if [ "$DO_REMEDIATE" = "no" ]; then
+        log_info "Remediation skipped by user request."
+        REMEDIATE_STATUS="SKIPPED"
+        AF_APACHE_ACTIVE="$BF_APACHE_ACTIVE"
+        AF_FOUND_DIRS="$BF_FOUND_DIRS"
+        return
     fi
 
-    # 발견된 디렉토리 백업 및 삭제
-    for d in $UNNECESSARY_FILES; do
-        if [ -d "$WEB_ROOT/$d" ]; then
-            backup "$WEB_ROOT/$d"
-            rm -rf "$WEB_ROOT/$d"
-            log_patched "Removed directory: $WEB_ROOT/$d"
+    log "\n===================== Remediate Result ======================"
+
+    for d in $BF_FOUND_DIRS; do
+        local target="$WEB_ROOT/$d"
+        if [ -d "$target" ]; then
+            backup "$target"
+            rm -rf "$target"
+            log_patched "Removed directory: $target"
         fi
     done
 
-    log_info "All remediation actions completed successfully."
-    log ""
-    log "======================== Remediate Result ========================"
+    # 조치 후 재검증
+    check_unnecessary_files AF_APACHE_ACTIVE AF_FOUND_DIRS
 
-    # 재점검
-    REMAINING_LIST=""
-    for d in $TARGET_DIRS; do
-        if [ -d "$WEB_ROOT/$d" ]; then
-            REMAINING_LIST="$REMAINING_LIST $d"
-        fi
-    done
-
-    if [ -n "$REMAINING_LIST" ]; then
-        REMEDIATE_STATUS="FAIL"
-        FINAL_MSG="Still exists: $REMAINING_LIST"
-    else
+    if [ "$AF_FOUND_DIRS" = "none" ]; then
         REMEDIATE_STATUS="PASS"
-        FINAL_MSG="All unnecessary files removed"
-    fi
-
-    if [ "$REMEDIATE_STATUS" = "PASS" ]; then
         log_ok "Remediate status: PASS"
-        log_ok "$FINAL_MSG"
+        log_ok "All unnecessary directories have been removed."
     else
+        REMEDIATE_STATUS="FAIL"
         log_detected "Remediate status: FAIL"
-        log_detected "$FINAL_MSG"
+        log_detected "Still present: $AF_FOUND_DIRS"
     fi
-    log "=================================================================="
+    log "=============================================================\n"
 }
 
 write_json() {
-    # JSON 값 결정
-    local detect_val=""
-    local remediate_val=""
-
-    if [ "$DETECT_STATUS" == "FAIL" ]; then
-        detect_val="$UNNECESSARY_FILES"
-    else
-        detect_val="None"
-    fi
-
-    if [ "$REMEDIATE_STATUS" == "PASS" ]; then
-        remediate_val="Removed"
-    elif [ "$DETECT_STATUS" == "PASS" ]; then
-        remediate_val="None"
-    else
-        remediate_val="Not Removed"
-    fi
-
     cat > "$JSON_FILE" <<EOF
 {
-  "date": "$TS",
-  "control_family": ["AC-6", "CM-6"],
-  "check_target": "Remove Unnecessary Web Files",
-  "discussion": "Good: Unnecessary files (manual, samples) are removed.\\nVulnerable: Default files are present, exposing version info or vulnerabilities.",
-  "check_content": "# ls -d $WEB_ROOT/{manual,samples,docs} ...",
-  "fix_text": "Step 1) Check for default directories in $WEB_ROOT.\\nStep 2) Remove unnecessary directories (e.g., manual, samples).",
-  "payload": {
-    "severity": "medium",
-    "port": [80, 443],
-    "service": ["apache2"],
-    "protocol": ["TCP"],
-    "threat": ["Information Leakage"],
-    "TTP": ["T1083"],
-    "files_checked": ["$WEB_ROOT"]
-  },
-  "results": [
-    {
-      "phase": "detect",
-      "status": "$DETECT_STATUS",
-      "apache_active": "$APACHE_ACTIVE",
-      "unnecessary_files": "$detect_val"
+    "date": "$TS",
+    "control_family": ["CM-7", "SI-2"],
+    "check_target": "Unnecessary default web files/directories removal ($WEB_ROOT)",
+    "discussion": "Good: Apache is not running, or default directories (manual, samples, etc.) are removed.\\nVulnerable: Default directories expose version information and may contain exploitable examples.",
+    "check_content": "ls -d $WEB_ROOT/{manual,manual-2.4,samples,icons,docs} 2>/dev/null",
+    "fix_text": "Remove unnecessary default directories under $WEB_ROOT (manual, manual-2.4, samples, icons, docs).",
+    "payload": {
+        "severity": "medium",
+        "port": [80, 443],
+        "service": ["apache2", "httpd"],
+        "protocol": ["TCP"],
+        "threat": ["Information leakage via default web files"],
+        "TTP": ["T1083"],
+        "files_checked": ["$WEB_ROOT"]
     },
-    {
-      "phase": "remediate",
-      "status": "$REMEDIATE_STATUS",
-      "apache_active": "$APACHE_ACTIVE",
-      "unnecessary_files": "$remediate_val"
-    }
-  ]
+    "results": [
+        {
+            "phase": "detect",
+            "status": "$DETECT_STATUS",
+            "apache_active": "$BF_APACHE_ACTIVE",
+            "found_dirs": "$BF_FOUND_DIRS"
+        },
+        {
+            "phase": "remediate",
+            "status": "$REMEDIATE_STATUS",
+            "apache_active": "$AF_APACHE_ACTIVE",
+            "found_dirs": "$AF_FOUND_DIRS"
+        }
+    ]
 }
 EOF
-    log ""
     log_info "$LOG_FILE"
     log_info "$JSON_FILE"
-    if [ -n "$BACKUP_FILE" ]; then log_info "$BACKUP_FILE"; fi || log_info "$BACKUP_DIR no backup"
+    if [ "$BACKUP_MADE" = "yes" ]; then
+        log_info "$BACKUP_DIR"
+    fi
 }
 
 main() {
-  init_path
-  detect
-  remediate
-  write_json
+    init_path
+    detect
+    remediate
+    write_json
 }
 
 main
