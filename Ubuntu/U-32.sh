@@ -12,9 +12,12 @@ CONFIG_FILE="/etc/mail/sendmail.cf"
 TARGET_OPTION="restrictqrun"
 
 SENDMAIL_ACTIVE="no"
-RESTRICT_SETTING="none"
-DETECT_STATUS="FAIL"
+DETECT_STATUS="PASS"
 REMEDIATE_STATUS="FAIL"
+BACKUP_MADE="no"
+
+BF_RESTRICT_SETTING="N/A"
+AF_RESTRICT_SETTING="N/A"
 
 log_file() {
     local msg="$*"
@@ -32,18 +35,19 @@ log_patched() { echo -e "\033[32m\033[1m[PATCHED] $*\033[0m"; log_file "[PATCHED
 
 backup() {
     local src="$1"
-    local ts base name
-    mkdir -p "$BACKUP_DIR"
+    if [ ! -e "$src" ]; then
+        return
+    fi
+
+    local ts base name backup_path
     ts=$(date '+%Y%m%d_%H%M%S')
     base="$(basename "$src")"
     name="${base}.${ts}.bak"
-    BACKUP_FILE="$BACKUP_DIR/$name"
-    if [ -f "$src" ]; then
-        cp -p -- "$src" "$BACKUP_FILE"
-        log_backup "$src -> $name"
-    else
-        log_backup "$src no backup"
-    fi
+    backup_path="$BACKUP_DIR/$name"
+
+    cp -p -- "$src" "$backup_path"
+    log_backup "$src -> $backup_path"
+    BACKUP_MADE="yes"
 }
 
 init_path() {
@@ -60,26 +64,28 @@ detect() {
     log ""
     log "========================= Detect Result ========================="
 
-    if pgrep -x "sendmail" > /dev/null; then
+    if ps -ef | grep "sendmail" | grep -v grep > /dev/null 2>&1 || \
+       { command -v systemctl > /dev/null 2>&1 && \
+         systemctl is-active sendmail.service 2>/dev/null | grep -Eq "^(active|activating)"; }; then
         SENDMAIL_ACTIVE="yes"
         if [ -f "$CONFIG_FILE" ]; then
             if grep -v '^\s*#' "$CONFIG_FILE" | grep -i "PrivacyOptions" | grep -q "$TARGET_OPTION"; then
-                RESTRICT_SETTING="restrictqrun is set"
+                BF_RESTRICT_SETTING="restrictqrun is set"
                 DETECT_STATUS="PASS"
-                MSG="$RESTRICT_SETTING"
+                MSG="$BF_RESTRICT_SETTING"
             else
-                RESTRICT_SETTING="restrictqrun is NOT set (Vulnerable)"
+                BF_RESTRICT_SETTING="restrictqrun is NOT set"
                 DETECT_STATUS="FAIL"
-                MSG="$RESTRICT_SETTING"
+                MSG="$BF_RESTRICT_SETTING"
             fi
         else
-            RESTRICT_SETTING="Configuration file missing"
+            BF_RESTRICT_SETTING="Configuration file missing"
             DETECT_STATUS="FAIL"
-            MSG="$RESTRICT_SETTING"
+            MSG="$BF_RESTRICT_SETTING"
         fi
     else
         SENDMAIL_ACTIVE="no"
-        RESTRICT_SETTING="N/A"
+        BF_RESTRICT_SETTING="N/A"
         DETECT_STATUS="PASS"
         MSG="Sendmail service is not active"
     fi
@@ -106,12 +112,19 @@ remediate() {
         DO_REMEDIATE="no"
     else
         read -rp "Proceed with remediation? (Y/n): " answer
-        case "$answer" in [Yy]|"") DO_REMEDIATE="yes" ;; [Nn]) DO_REMEDIATE="no" ;; *) DO_REMEDIATE="yes" ;; esac
+        case "$answer" in
+            [Yy]|"") DO_REMEDIATE="yes" ;;
+            [Nn])    DO_REMEDIATE="no"  ;;
+            *)       DO_REMEDIATE="no"  ;;
+        esac
     fi
-    
-    if [ "$DO_REMEDIATE" == "no" ]; then
-        log_info "Skipped."
+
+    log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
+
+    if [ "$DO_REMEDIATE" = "no" ]; then
+        log_info "Remediation skipped by user request."
         REMEDIATE_STATUS="SKIPPED"
+        AF_RESTRICT_SETTING="$BF_RESTRICT_SETTING"
         return 0
     fi
 
@@ -129,18 +142,18 @@ remediate() {
         log_error "Config file not found. Cannot remediate."
     fi
 
-    systemctl restart sendmail 2>/dev/null
-    
-    log_info "All remediation actions completed successfully."
+    log_info "NOTE: Restart sendmail to apply changes: systemctl restart sendmail"
     log ""
     log "======================== Remediate Result ========================"
 
     if grep -v '^\s*#' "$CONFIG_FILE" | grep -i "PrivacyOptions" | grep -q "$TARGET_OPTION"; then
         REMEDIATE_STATUS="PASS"
-        FINAL_MSG="restrictqrun option applied"
+        AF_RESTRICT_SETTING="restrictqrun is set"
+        FINAL_MSG="$AF_RESTRICT_SETTING"
     else
         REMEDIATE_STATUS="FAIL"
-        FINAL_MSG="Failed to apply restrictqrun"
+        AF_RESTRICT_SETTING="Failed to apply restrictqrun"
+        FINAL_MSG="$AF_RESTRICT_SETTING"
     fi
 
     if [ "$REMEDIATE_STATUS" = "PASS" ]; then
@@ -154,58 +167,44 @@ remediate() {
 }
 
 write_json() {
-    local detect_val=""
-    local remediate_val=""
-
-    if [ "$SENDMAIL_ACTIVE" == "no" ]; then
-        detect_val="N/A"
-        remediate_val="N/A"
-    else
-        detect_val="$RESTRICT_SETTING"
-        if [ "$REMEDIATE_STATUS" == "PASS" ]; then
-            remediate_val="Set"
-        else
-            remediate_val="Not Set"
-        fi
-    fi
-
     cat > "$JSON_FILE" <<EOF
 {
-  "date": "$TS",
-  "control_family": ["AC-6"],
-  "check_target": "Restrict Sendmail execution by ordinary users",
-  "discussion": "Good: The 'restrictqrun' option is set.\\nVulnerable: Ordinary users can execute the mail queue.",
-  "check_content": "# grep -i \"PrivacyOptions\" $CONFIG_FILE",
-  "fix_text": "Step 1) Open $CONFIG_FILE.\\nStep 2) Add 'restrictqrun' to PrivacyOptions.\\nStep 3) Restart Sendmail service.",
-  "payload": {
-    "severity": "medium",
-    "port": [25],
-    "service": ["sendmail"],
-    "protocol": ["TCP"],
-    "threat": ["Mail Queue Manipulation"],
-    "TTP": ["T1586"],
-    "files_checked": ["$CONFIG_FILE"]
-  },
-  "results": [
-    {
-      "phase": "detect",
-      "status": "$DETECT_STATUS",
-      "sendmail_active": "$SENDMAIL_ACTIVE",
-      "restrictqrun_setting": "$detect_val"
+    "date": "$TS",
+    "control_family": ["AC-6"],
+    "check_target": "Restrict sendmail execution by ordinary users (restrictqrun)",
+    "discussion": "Good: Sendmail is not running, or PrivacyOptions includes restrictqrun.\\nVulnerable: Ordinary users can run the mail queue (sendmail -q), potentially manipulating mail delivery.",
+    "check_content": "grep -i 'PrivacyOptions' /etc/mail/sendmail.cf | grep restrictqrun",
+    "fix_text": "Add 'restrictqrun' to PrivacyOptions in /etc/mail/sendmail.cf, then restart sendmail.",
+    "payload": {
+        "severity": "medium",
+        "port": [25],
+        "service": ["sendmail"],
+        "protocol": ["TCP"],
+        "threat": ["Mail queue manipulation by unprivileged users"],
+        "TTP": ["T1586"],
+        "files_checked": ["$CONFIG_FILE"]
     },
-    {
-      "phase": "remediate",
-      "status": "$REMEDIATE_STATUS",
-      "sendmail_active": "$SENDMAIL_ACTIVE",
-      "restrictqrun_setting": "$remediate_val"
-    }
-  ]
+    "results": [
+        {
+            "phase": "detect",
+            "status": "$DETECT_STATUS",
+            "sendmail_active": "$SENDMAIL_ACTIVE",
+            "restrictqrun_setting": "$BF_RESTRICT_SETTING"
+        },
+        {
+            "phase": "remediate",
+            "status": "$REMEDIATE_STATUS",
+            "sendmail_active": "$SENDMAIL_ACTIVE",
+            "restrictqrun_setting": "$AF_RESTRICT_SETTING"
+        }
+    ]
 }
 EOF
-    log ""
     log_info "$LOG_FILE"
     log_info "$JSON_FILE"
-    if [ -n "$BACKUP_FILE" ]; then log_info "$BACKUP_FILE"; fi || log_info "$BACKUP_DIR no backup"
+    if [ "$BACKUP_MADE" = "yes" ]; then
+        log_info "$BACKUP_DIR"
+    fi
 }
 
 main() {

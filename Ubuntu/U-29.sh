@@ -221,18 +221,7 @@ remediate() {
         esac
     done
 
-    # 서비스 재시작
-    if command -v systemctl > /dev/null 2>&1; then
-        systemctl daemon-reload 2>/dev/null || true
-        if [ "$inetd_modified" = "yes" ]; then
-            systemctl restart openbsd-inetd 2>/dev/null \
-                || systemctl restart inetd 2>/dev/null \
-                || true
-        fi
-        if [ -d /etc/xinetd.d ]; then
-            systemctl restart xinetd 2>/dev/null || true
-        fi
-    fi
+    log_info "NOTE: Restart inetd/xinetd to apply changes: systemctl restart openbsd-inetd (or xinetd)"
 
     # 조치 후 재검증
     local af_items=() af_types=()
