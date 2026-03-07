@@ -12,9 +12,12 @@ ACCESS_FILE="/etc/mail/access"
 SENDMAIL_CF="/etc/mail/sendmail.cf"
 
 SENDMAIL_ACTIVE="no"
-RELAY_SETTING="none"
-DETECT_STATUS="FAIL"
+DETECT_STATUS="PASS"
 REMEDIATE_STATUS="FAIL"
+BACKUP_MADE="no"
+
+BF_RELAY_SETTING="N/A"
+AF_RELAY_SETTING="N/A"
 
 log_file() {
     local msg="$*"
@@ -32,18 +35,19 @@ log_patched() { echo -e "\033[32m\033[1m[PATCHED] $*\033[0m"; log_file "[PATCHED
 
 backup() {
     local src="$1"
-    local ts base name
-    mkdir -p "$BACKUP_DIR"
+    if [ ! -e "$src" ]; then
+        return
+    fi
+
+    local ts base name backup_path
     ts=$(date '+%Y%m%d_%H%M%S')
     base="$(basename "$src")"
     name="${base}.${ts}.bak"
-    BACKUP_FILE="$BACKUP_DIR/$name"
-    if [ -f "$src" ]; then
-        cp -p -- "$src" "$BACKUP_FILE"
-        log_backup "$src -> $name"
-    else
-        log_backup "$src no backup"
-    fi
+    backup_path="$BACKUP_DIR/$name"
+
+    cp -p -- "$src" "$backup_path"
+    log_backup "$src -> $backup_path"
+    BACKUP_MADE="yes"
 }
 
 init_path() {
@@ -61,7 +65,9 @@ detect() {
     log "========================= Detect Result ========================="
 
 
-    if pgrep -x "sendmail" > /dev/null; then
+    if ps -ef | grep "sendmail" | grep -v grep > /dev/null 2>&1 || \
+       { command -v systemctl > /dev/null 2>&1 && \
+         systemctl is-active sendmail.service 2>/dev/null | grep -Eq "^(active|activating)"; }; then
         SENDMAIL_ACTIVE="yes"
         
         if [ ! -f "$SENDMAIL_CF" ]; then
@@ -73,23 +79,19 @@ detect() {
             DETECT_STATUS="FAIL"
             MSG="$RELAY_SETTING"
         else
-            if grep -q "Relaying denied" "$SENDMAIL_CF"; then
-                RELAY_SETTING="Relay denied via sendmail.cf (R\$* rule)"
-                DETECT_STATUS="PASS"
-                MSG="$RELAY_SETTING"
-            elif grep -E "^[^#]*\*[[:space:]]+RELAY" "$ACCESS_FILE" > /dev/null; then
-                RELAY_SETTING="Open Relay detected (* RELAY in access)"
+            if grep -E "^[^#]*\*[[:space:]]+RELAY" "$ACCESS_FILE" > /dev/null; then
+                BF_RELAY_SETTING="Open Relay detected (* RELAY in access)"
                 DETECT_STATUS="FAIL"
-                MSG="$RELAY_SETTING"
+                MSG="$BF_RELAY_SETTING"
             else
-                RELAY_SETTING="Relay restricted"
+                BF_RELAY_SETTING="Relay restricted"
                 DETECT_STATUS="PASS"
-                MSG="$RELAY_SETTING"
+                MSG="$BF_RELAY_SETTING"
             fi
         fi
     else
         SENDMAIL_ACTIVE="no"
-        RELAY_SETTING="N/A"
+        BF_RELAY_SETTING="N/A"
         DETECT_STATUS="PASS"
         MSG="Sendmail service is not active"
     fi
@@ -116,12 +118,19 @@ remediate() {
         DO_REMEDIATE="no"
     else
         read -rp "Proceed with remediation? (Y/n): " answer
-        case "$answer" in [Yy]|"") DO_REMEDIATE="yes" ;; [Nn]) DO_REMEDIATE="no" ;; *) DO_REMEDIATE="yes" ;; esac
+        case "$answer" in
+            [Yy]|"") DO_REMEDIATE="yes" ;;
+            [Nn])    DO_REMEDIATE="no"  ;;
+            *)       DO_REMEDIATE="no"  ;;
+        esac
     fi
-    
-    if [ "$DO_REMEDIATE" == "no" ]; then
-        log_info "Skipped."
+
+    log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
+
+    if [ "$DO_REMEDIATE" = "no" ]; then
+        log_info "Remediation skipped by user request."
         REMEDIATE_STATUS="SKIPPED"
+        AF_RELAY_SETTING="$BF_RELAY_SETTING"
         return 0
     fi
 
@@ -153,10 +162,12 @@ remediate() {
 
     if [ -f "$ACCESS_FILE" ] && grep -E "^[^#]*\*[[:space:]]+RELAY" "$ACCESS_FILE" > /dev/null; then
         REMEDIATE_STATUS="FAIL"
-        FINAL_MSG="Open relay setting still exists"
+        AF_RELAY_SETTING="Open relay setting still exists"
+        FINAL_MSG="$AF_RELAY_SETTING"
     else
         REMEDIATE_STATUS="PASS"
-        FINAL_MSG="Relay restrictions applied"
+        AF_RELAY_SETTING="Relay restricted"
+        FINAL_MSG="$AF_RELAY_SETTING"
     fi
 
     if [ "$REMEDIATE_STATUS" = "PASS" ]; then
@@ -170,58 +181,44 @@ remediate() {
 }
 
 write_json() {
-    local detect_val=""
-    local remediate_val=""
-
-    if [ "$SENDMAIL_ACTIVE" == "no" ]; then
-        detect_val="N/A"
-        remediate_val="N/A"
-    else
-        detect_val="$RELAY_SETTING"
-        if [ "$REMEDIATE_STATUS" == "PASS" ]; then
-            remediate_val="Restricted"
-        else
-            remediate_val="Open Relay"
-        fi
-    fi
-
     cat > "$JSON_FILE" <<EOF
 {
-  "date": "$TS",
-  "control_family": ["AC-6"],
-  "check_target": "Sendmail Spam Relay Restriction",
-  "discussion": "Good: Sendmail relays are restricted to localhost or specific IPs.\\nVulnerable: Sendmail allows open relaying (* RELAY).",
-  "check_content": "Check $ACCESS_FILE for wildcards (* RELAY) and verify $SENDMAIL_CF existence.",
-  "fix_text": "Step 1) Edit $ACCESS_FILE.\\nStep 2) Comment out lines with wildcards (* RELAY).\\nStep 3) Run 'makemap hash $ACCESS_FILE < $ACCESS_FILE'.",
-  "payload": {
-    "severity": "high",
-    "port": [25],
-    "service": ["sendmail"],
-    "protocol": ["TCP"],
-    "threat": ["Spam Propagation", "Blacklisting"],
-    "TTP": ["T1583.003", "T1071"],
-    "files_checked": ["$ACCESS_FILE", "$SENDMAIL_CF"]
-  },
-  "results": [
-    {
-      "phase": "detect",
-      "status": "$DETECT_STATUS",
-      "sendmail_active": "$SENDMAIL_ACTIVE",
-      "relay_setting": "$detect_val"
+    "date": "$TS",
+    "control_family": ["AC-6"],
+    "check_target": "Sendmail spam relay restriction",
+    "discussion": "Good: Sendmail is not running, or relay is restricted to localhost/specific IPs.\\nVulnerable: Sendmail allows open relaying (* RELAY in /etc/mail/access).",
+    "check_content": "grep -E '^[^#]*\\*[[:space:]]+RELAY' /etc/mail/access\\ngrep 'Relaying denied' /etc/mail/sendmail.cf",
+    "fix_text": "Comment out wildcard RELAY lines in /etc/mail/access, then run: makemap hash /etc/mail/access < /etc/mail/access",
+    "payload": {
+        "severity": "high",
+        "port": [25],
+        "service": ["sendmail"],
+        "protocol": ["TCP"],
+        "threat": ["Spam propagation via open relay", "IP blacklisting"],
+        "TTP": ["T1583.003", "T1071"],
+        "files_checked": ["$ACCESS_FILE", "$SENDMAIL_CF"]
     },
-    {
-      "phase": "remediate",
-      "status": "$REMEDIATE_STATUS",
-      "sendmail_active": "$SENDMAIL_ACTIVE",
-      "relay_setting": "$remediate_val"
-    }
-  ]
+    "results": [
+        {
+            "phase": "detect",
+            "status": "$DETECT_STATUS",
+            "sendmail_active": "$SENDMAIL_ACTIVE",
+            "relay_setting": "$BF_RELAY_SETTING"
+        },
+        {
+            "phase": "remediate",
+            "status": "$REMEDIATE_STATUS",
+            "sendmail_active": "$SENDMAIL_ACTIVE",
+            "relay_setting": "$AF_RELAY_SETTING"
+        }
+    ]
 }
 EOF
-    log ""
     log_info "$LOG_FILE"
     log_info "$JSON_FILE"
-    if [ -n "$BACKUP_FILE" ]; then log_info "$BACKUP_FILE"; fi || log_info "$BACKUP_DIR no backup"
+    if [ "$BACKUP_MADE" = "yes" ]; then
+        log_info "$BACKUP_DIR"
+    fi
 }
 
 main() {
