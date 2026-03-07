@@ -1,7 +1,7 @@
 #!/bin/bash
+# U-50: 관리자 그룹에 최소한의 계정 포함
 
-# 1. 환경 설정 및 변수 초기화
-TS="$(date '+%Y-%m-%dT%H:%M:%S%z')"         
+TS="$(date '+%Y-%m-%dT%H:%M:%S%z')"
 DIR="$(cd "$(dirname "$0")" && pwd)"
 _AUTO_ARG="${1:-}"
 LOG_FILE="$DIR/logs/U-50.log"
@@ -9,15 +9,25 @@ JSON_FILE="$DIR/results/U-50.json"
 BACKUP_DIR="$DIR/backup/U-50"
 
 DETECT_STATUS="PASS"
-REMEDIATE_STATUS="PASS"
-ROOT_GROUP_EXISTS="no"
-ROOT_GROUP_USERS=""
-EXTRA_USERS=""
-ROOT_GROUP_EXISTS_AFTER="$ROOT_GROUP_EXISTS"
-ROOT_GROUP_USERS_AFTER="$ROOT_GROUP_USERS"
-LATEST_BACKUP=""
+REMEDIATE_STATUS="FAIL"
+BACKUP_MADE="no"
 
-init_path() { mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")" "$BACKUP_DIR"; }
+BF_ROOT_GROUP_EXISTS="no"
+BF_ROOT_GROUP_MEMBERS=""
+BF_EXTRA_MEMBERS=""
+AF_ROOT_GROUP_EXISTS="no"
+AF_ROOT_GROUP_MEMBERS=""
+AF_EXTRA_MEMBERS=""
+
+# ==============================================================================
+
+init_path() {
+    mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")" "$BACKUP_DIR"
+    if [ "$(id -u)" -ne 0 ]; then
+        log_error "Root privileges are required."
+        exit 1
+    fi
+}
 
 log_file() {
     local msg="$*"
@@ -25,157 +35,201 @@ log_file() {
     printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$msg" >> "$LOG_FILE"
 }
 
-log() { echo -e "$*"; log_file "$*"; }
-log_info() { echo -e "\033[37m[INFO] $*\033[0m"; log_file "[INFO] $*"; }
-log_ok() { echo -e "\033[32m\033[1m[OK] $*\033[0m"; log_file "[OK] $*"; }
+log()          { echo -e "$*"; log_file "$*"; }
+log_info()     { echo -e "\033[37m[INFO] $*\033[0m";           log_file "[INFO] $*"; }
+log_ok()       { echo -e "\033[32m\033[1m[OK] $*\033[0m";      log_file "[OK] $*"; }
 log_detected() { echo -e "\033[33m\033[1m[DETECTED] $*\033[0m"; log_file "[DETECTED] $*"; }
-log_backup() { echo -e "\033[37m[BACKUP] $*\033[0m"; log_file "[BACKUP] $*"; }
-log_patched() { echo -e "\033[32m\033[1m[PATCHED] $*\033[0m"; log_file "[PATCHED] $*"; }
+log_error()    { echo -e "\033[31m\033[1m[ERROR] $*\033[0m";   log_file "[ERROR] $*"; }
+log_backup()   { echo -e "\033[37m[BACKUP] $*\033[0m";         log_file "[BACKUP] $*"; }
+log_patched()  { echo -e "\033[32m\033[1m[PATCHED] $*\033[0m"; log_file "[PATCHED] $*"; }
 
 backup() {
     local src="$1"
-    local ts=$(date '+%Y%m%d_%H%M%S')
-    local base="$(basename "$src")"
-    local name="${base}.${ts}.bak"
-    if [ -f "$src" ]; then
-        LATEST_BACKUP="$BACKUP_DIR/$name"
-        cp -p -- "$src" "$LATEST_BACKUP"
-        log_backup "$src -> $name"
+    if [ ! -e "$src" ]; then
+        return
+    fi
+
+    local ts base name backup_path
+    ts=$(date '+%Y%m%d_%H%M%S')
+    base="$(basename "$src")"
+    name="${base}.${ts}.bak"
+    backup_path="$BACKUP_DIR/$name"
+
+    cp -p -- "$src" "$backup_path"
+    log_backup "$src -> $backup_path"
+    BACKUP_MADE="yes"
+}
+
+# ==============================================================================
+# /etc/group에서 root 그룹 상태 점검
+# 인자: _exists_var _members_var _extra_var
+# ==============================================================================
+
+check_root_group() {
+    local -n _exists="$1"
+    local -n _members="$2"
+    local -n _extra="$3"
+
+    if grep -q "^root:" /etc/group 2>/dev/null; then
+        _exists="yes"
+        _members=$(grep "^root:" /etc/group | cut -d: -f4)
+        _extra=$(echo "$_members" | tr ',' '\n' | grep -v '^root$' | grep -v '^$' \
+                 | tr '\n' ',' | sed 's/,$//')
+    else
+        _exists="no"
+        _members=""
+        _extra=""
     fi
 }
 
-# 4. 점검 함수 (U-10 스타일의 존재 확인 로직 추가)
+# ==============================================================================
+
 detect() {
     log "============================================================="
-    log "\t\t[U-50] Minimum accounts in Admin Group"
+    log "\t\t[U-50] Minimum Accounts in Admin Group"
     log "============================================================="
-    log_info "$TS"
-    log_info "assessment file: /etc/group"
-    
-    # root 그룹 존재 여부 확인
-    if grep -q "^root:" /etc/group; then
-        ROOT_GROUP_EXISTS="yes"
-        # root 그룹의 멤버 리스트 추출 (root:x:0:root,test 에서 4번째 필드)
-        ROOT_GROUP_USERS=$(grep "^root:" /etc/group | cut -d: -f4)
-        
-        # 취약 판단: root 외 다른 계정이 포함된 경우만 FAIL (빈 멤버는 Ubuntu 표준)
-        EXTRA_USERS=$(echo "$ROOT_GROUP_USERS" | tr ',' '\n' | grep -v '^root$' | grep -v '^$' | tr '\n' ',' | sed 's/,$//')
-        if [ -n "$EXTRA_USERS" ]; then
-            DETECT_STATUS="FAIL"
-        fi
-    else
-        ROOT_GROUP_EXISTS="no"
-        DETECT_STATUS="FAIL" # 관리자 그룹이 없는 것도 비정상 상황
-    fi
+    log_info "Time: $TS"
+    log_info "File: /etc/group"
 
-    log "====================== Detect Result ========================="
-    if [ "$DETECT_STATUS" == "FAIL" ]; then
-        log_detected "Detect Status: FAIL"
-        log_detected "root_group_exists: $ROOT_GROUP_EXISTS"
-        log_detected "root_group_members: ${ROOT_GROUP_USERS:-none}"
-        log_detected "extra_members: $EXTRA_USERS"
+    check_root_group BF_ROOT_GROUP_EXISTS BF_ROOT_GROUP_MEMBERS BF_EXTRA_MEMBERS
+
+    log_info "root group exists : $BF_ROOT_GROUP_EXISTS"
+    log_info "root group members: ${BF_ROOT_GROUP_MEMBERS:-none}"
+
+    log "\n======================= Detect Result ======================="
+    if [ "$BF_ROOT_GROUP_EXISTS" = "no" ]; then
+        DETECT_STATUS="FAIL"
+        log_detected "Detect status: FAIL"
+        log_detected "root group not found in /etc/group."
+    elif [ -n "$BF_EXTRA_MEMBERS" ]; then
+        DETECT_STATUS="FAIL"
+        log_detected "Detect status: FAIL"
+        log_detected "Non-root accounts in root group: $BF_EXTRA_MEMBERS"
     else
-        log_ok "Detect Status: PASS"
-        log_ok "root_group_exists: $ROOT_GROUP_EXISTS"
-        log_ok "root_group_members: $ROOT_GROUP_USERS"
+        DETECT_STATUS="PASS"
+        log_ok "Detect status: PASS"
+        log_ok "root group contains no unnecessary accounts."
     fi
     log "=============================================================\n"
 }
 
-# 5. 조치 함수 (Step 2: 불필요 계정 삭제)
 remediate() {
-    if [[ "$DETECT_STATUS" != "FAIL" ]]; then
-        log_info "Not vulnerable. Remediation skipped."
+    if [ "$DETECT_STATUS" = "PASS" ]; then
+        REMEDIATE_STATUS="PASS"
+        AF_ROOT_GROUP_EXISTS="$BF_ROOT_GROUP_EXISTS"
+        AF_ROOT_GROUP_MEMBERS="$BF_ROOT_GROUP_MEMBERS"
+        AF_EXTRA_MEMBERS=""
         return
     fi
 
-    if   [ "$_AUTO_ARG" = "-y" ] || [ "$_AUTO_ARG" = "--yes" ]; then answer="y"
-    elif [ "$_AUTO_ARG" = "-n" ] || [ "$_AUTO_ARG" = "--no"  ]; then answer="n"
+    # root 그룹 자체가 없는 경우 자동 조치 불가
+    if [ "$BF_ROOT_GROUP_EXISTS" = "no" ]; then
+        log_info "root group does not exist — manual investigation required."
+        REMEDIATE_STATUS="SKIPPED"
+        AF_ROOT_GROUP_EXISTS="$BF_ROOT_GROUP_EXISTS"
+        AF_ROOT_GROUP_MEMBERS="$BF_ROOT_GROUP_MEMBERS"
+        AF_EXTRA_MEMBERS="$BF_EXTRA_MEMBERS"
+        return
+    fi
+
+    if   [ "$_AUTO_ARG" = "-y" ] || [ "$_AUTO_ARG" = "--yes" ]; then
+        DO_REMEDIATE="yes"
+    elif [ "$_AUTO_ARG" = "-n" ] || [ "$_AUTO_ARG" = "--no"  ]; then
+        DO_REMEDIATE="no"
     else
-        printf "Proceed with remediation? (Y/n): "
-        read answer < /dev/tty
+        read -rp "Proceed with remediation? (Y/n): " answer
+        case "$answer" in
+            [Yy]|"") DO_REMEDIATE="yes" ;;
+            [Nn])    DO_REMEDIATE="no"  ;;
+            *)       DO_REMEDIATE="no"  ;;
+        esac
     fi
-    
-    if [ "$answer" != "Y" ] && [ "$answer" != "y" ] && [ -n "$answer" ]; then
-        log_info "Remediation skipped"
-        REMEDIATE_STATUS="FAIL"
-        ROOT_GROUP_EXISTS_AFTER="$ROOT_GROUP_EXISTS"
-        ROOT_GROUP_USERS_AFTER="$ROOT_GROUP_USERS"
+
+    log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
+
+    if [ "$DO_REMEDIATE" = "no" ]; then
+        log_info "Remediation skipped by user request."
+        REMEDIATE_STATUS="SKIPPED"
+        AF_ROOT_GROUP_EXISTS="$BF_ROOT_GROUP_EXISTS"
+        AF_ROOT_GROUP_MEMBERS="$BF_ROOT_GROUP_MEMBERS"
+        AF_EXTRA_MEMBERS="$BF_EXTRA_MEMBERS"
         return
     fi
-    # __legacy__
-    # case "$answer" in [Yy]|"") ;; *) log_info "Remediation skipped."; REMEDIATE_STATUS="FAIL"; return ;; esac
 
-    log_info "Starting remediation..."
+    log "\n===================== Remediate Result ======================"
+
     backup "/etc/group"
 
-    # root 외 계정만 제거 (root 명시 여부 및 빈 멤버 상태 보존)
-    NEW_MEMBERS=$(echo "$ROOT_GROUP_USERS" | tr ',' '\n' | grep '^root$' | tr '\n' ',' | sed 's/,$//')
-    sed -i "s|^root:x:0:.*|root:x:0:${NEW_MEMBERS}|" /etc/group
-    log_patched "Removed extra members ($EXTRA_USERS) from root group"
+    # root 그룹에서 root 이외 계정 제거
+    local new_members
+    new_members=$(echo "$BF_ROOT_GROUP_MEMBERS" | tr ',' '\n' | grep '^root$' \
+                  | tr '\n' ',' | sed 's/,$//')
+    sed -i "s|^root:x:0:.*|root:x:0:${new_members}|" /etc/group
+    log_patched "Removed extra members ($BF_EXTRA_MEMBERS) from root group."
 
-    # 조치 후 상태값 갱신
-    ## 호환성을 위해 detect 단계에서와 동일한 로직 사용
-    ## 필요에 따라 반영이 제대로 안 됐을 경우 remediate status=fail 처리 필요
-    if grep -q "^root:" /etc/group; then
-        ROOT_GROUP_EXISTS_AFTER="yes"
+    # 조치 후 재검증
+    check_root_group AF_ROOT_GROUP_EXISTS AF_ROOT_GROUP_MEMBERS AF_EXTRA_MEMBERS
+
+    if [ -z "$AF_EXTRA_MEMBERS" ]; then
+        REMEDIATE_STATUS="PASS"
+        log_ok "Remediate status: PASS"
+        log_ok "root group members: ${AF_ROOT_GROUP_MEMBERS:-none}"
     else
-        ROOT_GROUP_EXISTS_AFTER="no"
+        REMEDIATE_STATUS="FAIL"
+        log_detected "Remediate status: FAIL"
+        log_detected "Still remaining: $AF_EXTRA_MEMBERS"
     fi
-    ROOT_GROUP_USERS_AFTER=$(grep "^root:" /etc/group | cut -d: -f4)
-
-    log "\n====================== Remediate Result ======================"
-    log_ok "Remediate Status: PASS"
-    log_ok "root_group_members: $ROOT_GROUP_USERS_AFTER"
     log "=============================================================\n"
 }
 
-# 6. JSON 작성 (U-10 스타일의 exists 필드 포함)
 write_json() {
     cat > "$JSON_FILE" <<EOF
 {
     "date": "$TS",
-    "control_family": ["AC-4", "SC-7"],
-    "check_target": "Minimize accounts in administrator groups",
-    "discussion": "Good : If unnecessary accounts are not registered in the administrator group. \nVulnerability: Unnecessary accounts are registered in the administrator group",
-    "check_content": "Review currently registered accounts and remove unnecessary ones.",
-    "fix_text": "Step 1) Open '/etc/group' file using vi editor \nStep 2) Delete unnecessary accounts registered in the root group \n(e.g. deleting unnecessary test accounts registered in root group \n(Before revision) root:x:0:root, test \n(After modification) root:x:0:root",
+    "control_family": ["AC-6"],
+    "check_target": "Minimize accounts in administrator group (root group in /etc/group)",
+    "discussion": "Good: No unnecessary accounts are registered in the root group.\\nVulnerable: Non-root accounts exist in the root group.",
+    "check_content": "grep '^root:' /etc/group",
+    "fix_text": "Edit /etc/group — remove non-root accounts from the root group:\\n  (Before) root:x:0:root,test\\n  (After)  root:x:0:root",
     "payload": {
         "severity": "low",
         "port": [],
         "service": [],
         "protocol": [],
-        "threat": ["Privilege escalation or unauthorized system configuration risk"],
+        "threat": ["Privilege escalation via root group membership"],
         "TTP": ["T1098"],
         "files_checked": ["/etc/group"]
     },
     "results": [
         {
-      "phase": "detect",
-      "status": "$DETECT_STATUS",
-      "root_group_exists": "$ROOT_GROUP_EXISTS",
-      "root_group_members": "$ROOT_GROUP_USERS"
-    },
-    {
-      "phase": "remediate",
-      "status": "$REMEDIATE_STATUS",
-      "root_group_exists": "$ROOT_GROUP_EXISTS_AFTER",
-      "root_group_members": "$ROOT_GROUP_USERS_AFTER"
-    }
-  ]
+            "phase": "detect",
+            "status": "$DETECT_STATUS",
+            "root_group_exists": "$BF_ROOT_GROUP_EXISTS",
+            "root_group_members": "$BF_ROOT_GROUP_MEMBERS",
+            "extra_members": "$BF_EXTRA_MEMBERS"
+        },
+        {
+            "phase": "remediate",
+            "status": "$REMEDIATE_STATUS",
+            "root_group_exists": "$AF_ROOT_GROUP_EXISTS",
+            "root_group_members": "$AF_ROOT_GROUP_MEMBERS",
+            "extra_members": "$AF_EXTRA_MEMBERS"
+        }
+    ]
 }
 EOF
+    log_info "$LOG_FILE"
+    log_info "$JSON_FILE"
+    if [ "$BACKUP_MADE" = "yes" ]; then
+        log_info "$BACKUP_DIR"
+    fi
 }
 
 main() {
-    if [ "$EUID" -ne 0 ]; then echo "Error: Please run as root (sudo)."; exit 1; fi
     init_path
     detect
     remediate
     write_json
-    log_info "$LOG_FILE"
-    log_info "$JSON_FILE"
-    if [ -n "$LATEST_BACKUP" ]; then log_info "$LATEST_BACKUP"; fi
 }
 
 main
