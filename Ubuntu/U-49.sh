@@ -1,17 +1,26 @@
 #!/bin/bash
+# U-49: 불필요 계정 제거 — 탐지 전용 (계정 삭제는 관리자 확인 필요)
 
-# 1. 환경 설정 및 변수 초기화
-TS="$(date '+%Y-%m-%dT%H:%M:%S%z')"         
+TS="$(date '+%Y-%m-%dT%H:%M:%S%z')"
 DIR="$(cd "$(dirname "$0")" && pwd)"
 LOG_FILE="$DIR/logs/U-49.log"
 JSON_FILE="$DIR/results/U-49.json"
 
 DETECT_STATUS="PASS"
-REMEDIATE_STATUS="SKIPPED" # 삭제 기능 제외
-UNUSED_ACCOUNTS=""
-DEFAULT_ACCOUNTS_FOUND=""
+REMEDIATE_STATUS="N/A"
 
-init_path() { mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")" ; }
+BF_DEFAULT_ACCOUNTS="[]"
+BF_UNUSED_ACCOUNTS="[]"
+
+# ==============================================================================
+
+init_path() {
+    mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")"
+    if [ "$(id -u)" -ne 0 ]; then
+        log_error "Root privileges are required."
+        exit 1
+    fi
+}
 
 log_file() {
     local msg="$*"
@@ -19,87 +28,140 @@ log_file() {
     printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$msg" >> "$LOG_FILE"
 }
 
-log() { echo -e "$*"; log_file "$*"; }
-log_info() { echo -e "\033[37m[INFO] $*\033[0m"; log_file "[INFO] $*"; }
-log_ok() { echo -e "\033[32m\033[1m[OK] $*\033[0m"; log_file "[OK] $*"; }
+log()          { echo -e "$*"; log_file "$*"; }
+log_info()     { echo -e "\033[37m[INFO] $*\033[0m";           log_file "[INFO] $*"; }
+log_ok()       { echo -e "\033[32m\033[1m[OK] $*\033[0m";      log_file "[OK] $*"; }
 log_detected() { echo -e "\033[33m\033[1m[DETECTED] $*\033[0m"; log_file "[DETECTED] $*"; }
+log_error()    { echo -e "\033[31m\033[1m[ERROR] $*\033[0m";   log_file "[ERROR] $*"; }
 
-# 4. 점검 함수 (U-49 탐지 로직)
+# 문자열 배열을 JSON 배열로 변환
+to_json_array() {
+    local items=("$@")
+    if [ ${#items[@]} -eq 0 ]; then echo "[]"; return; fi
+    local json="["
+    local first=true
+    for item in "${items[@]}"; do
+        if [ "$first" = true ]; then
+            json="${json}\"${item}\""
+            first=false
+        else
+            json="${json}, \"${item}\""
+        fi
+    done
+    echo "${json}]"
+}
+
+# ==============================================================================
+
 detect() {
     log "============================================================="
-    log "\t\t[U-49] Unused Account Detection"
+    log "\t\t[U-49] Unnecessary Account Detection"
     log "============================================================="
-    log_info "$TS"
-    log_info "assessment file: /etc/passwd, /var/log/lastlog"
+    log_info "Time: $TS"
+    log_info "Files: /etc/passwd, /var/log/lastlog"
 
-    # Step 1: 기본 불필요 계정 탐지 (lp, uucp, nuucp 등)
-    DEFAULT_ACCOUNTS_FOUND=$(egrep "lp|uucp|nuucp" /etc/passwd | cut -d: -f1 | tr '\n' ',' | sed 's/,$//')
-    
-    if [ -n "$DEFAULT_ACCOUNTS_FOUND" ]; then
+    # Step 1: 기본 불필요 계정 탐지 (lp, uucp, nuucp)
+    local default_accounts=()
+    while IFS= read -r acct; do
+        [ -n "$acct" ] && default_accounts+=("$acct")
+    done < <(grep -E "^(lp|uucp|nuucp):" /etc/passwd | cut -d: -f1)
+
+    BF_DEFAULT_ACCOUNTS=$(to_json_array "${default_accounts[@]}")
+
+    if [ ${#default_accounts[@]} -gt 0 ]; then
         DETECT_STATUS="FAIL"
-    fi
-
-    # Step 2: 장기 미사용 계정 탐지 (예: 90일 이상 미접속)
-    # lastlog 명령어를 사용하여 접속 기록이 없는 계정 추출
-    UNUSED_ACCOUNTS=$(lastlog -b 90 | grep -v "Username" | awk '{print $1}' | tr '\n' ',' | sed 's/,$//')
-
-    log "====================== Detect Result ========================="
-    if [ "$DETECT_STATUS" == "FAIL" ]; then
-        log_detected "Detect Status: FAIL"
-        log_detected "default_accounts_found: $DEFAULT_ACCOUNTS_FOUND"
+        for acct in "${default_accounts[@]}"; do
+            log_detected "Default unnecessary account found: $acct"
+        done
     else
-        log_ok "Detect Status: PASS"
-        log_ok "default_accounts_found: none"
+        log_ok "No default unnecessary accounts found (lp, uucp, nuucp)."
     fi
-    log_info "potentially_unused_accounts(90days): ${UNUSED_ACCOUNTS:-none}"
+
+    # Step 2: 장기 미사용 계정 탐지 (60일 이상 미접속) — 일반 사용자(UID 1000~65533)만 대상
+    # 현재 로그인 중인 계정은 제외 (lastlog가 갱신 안 되는 환경 오탐 방지)
+    local logged_in_users
+    logged_in_users=$(who | awk '{print $1}' | sort -u)
+
+    local unused_accounts=()
+    if command -v lastlog >/dev/null 2>&1; then
+        while IFS= read -r line; do
+            local acct uid
+            acct=$(echo "$line" | awk '{print $1}')
+            [ -z "$acct" ] && continue
+            uid=$(id -u "$acct" 2>/dev/null) || continue
+            [ "$uid" -lt 1000 ] && continue
+            [ "$uid" -ge 65534 ] && continue
+            echo "$logged_in_users" | grep -qx "$acct" && continue
+            unused_accounts+=("$acct")
+        done < <(lastlog -b 60 2>/dev/null | tail -n +2)
+    fi
+
+    BF_UNUSED_ACCOUNTS=$(to_json_array "${unused_accounts[@]}")
+
+    if [ ${#unused_accounts[@]} -gt 0 ]; then
+        DETECT_STATUS="FAIL"
+        for acct in "${unused_accounts[@]}"; do
+            log_detected "No login for 60+ days: $acct"
+        done
+    else
+        log_ok "No accounts with 60+ day login inactivity detected."
+    fi
+
+    log "\n======================= Detect Result ======================="
+    if [ "$DETECT_STATUS" = "FAIL" ]; then
+        log_detected "Detect status: FAIL"
+        [ ${#default_accounts[@]} -gt 0 ] && log_detected "Unnecessary default accounts: ${default_accounts[*]}"
+        [ ${#unused_accounts[@]} -gt 0 ]  && log_detected "Accounts inactive for 60+ days: ${unused_accounts[*]}"
+        log_info "Manual action required: review and remove/lock unnecessary accounts."
+        log_info "  userdel <account>  or  usermod -L <account>"
+    else
+        log_ok "Detect status: PASS"
+        log_ok "No unnecessary or inactive accounts found."
+    fi
     log "=============================================================\n"
 }
 
-# 6. JSON 작성 (U-10 스타일의 상세 결과 포함)
 write_json() {
     cat > "$JSON_FILE" <<EOF
 {
     "date": "$TS",
-    "control_family": ["SI-2"],
-    "check_target": "Remove unnecessary accounts",
-    "discussion": "Good: Unnecessary accounts do not exist. \nVulnerability: Unnecessary accounts exist.",
-    "check_content": "Review currently registered accounts and remove unnecessary ones.",
-    “fix_text”: “Step 1) Check for unused and suspicious accounts \n\”passwd\” file structure: see Appendix) \n#cat /etc/passwd \nStep 2) Check unused Default accounts \n(Examples of the existence of lp, uucp, and nuucp accounts) \n#cat /etc/passwd | egrep \”lp|uucp|nuucp\””,
-    “payload”: {
+    "control_family": ["AC-2"],
+    "check_target": "Unnecessary default accounts (lp, uucp, nuucp) and long-term unused accounts",
+    "discussion": "Good: No unnecessary default accounts exist and no accounts inactive for 60+ days.\\nVulnerable: Default unnecessary accounts (lp, uucp, nuucp) exist, or regular user accounts have not logged in for 60+ days.",
+    "check_content": "grep -E '^(lp|uucp|nuucp):' /etc/passwd\\nlastlog -b 60",
+    "fix_text": "Step 1) Identify unnecessary accounts:\\n  grep -E '^(lp|uucp|nuucp):' /etc/passwd\\nStep 2) Remove or lock the account:\\n  userdel <account>   # remove\\n  usermod -L <account>  # lock\\nStep 3) Review accounts inactive for 60+ days and disable if no longer needed:\\n  lastlog -b 60",
+    "payload": {
         "severity": "low",
         "port": [],
         "service": [],
         "protocol": [],
-        "threat": ["Unauthorized Access", "Brute Force Attack", "Privilege Escalation"],
+        "threat": ["Unauthorized access via dormant or default accounts"],
         "TTP": ["T1078"],
-        "files_checked": ["/etc/passwd"]
+        "files_checked": ["/etc/passwd", "/var/log/lastlog"]
     },
     "results": [
-    {
-      "phase": "detect",
-      "status": "$DETECT_STATUS",
-      "default_accounts_found": "$DEFAULT_ACCOUNTS_FOUND",
-      "long_term_unused_accounts": "$UNUSED_ACCOUNTS"
-    },
-    {
-      "phase": "remediate",
-      "status": "$REMEDIATE_STATUS",
-      "note": "Manual deletion recommended after business impact analysis"
-    }
-  ]
+        {
+            "phase": "detect",
+            "status": "$DETECT_STATUS",
+            "default_accounts_found": $BF_DEFAULT_ACCOUNTS,
+            "long_term_unused_accounts": $BF_UNUSED_ACCOUNTS
+        },
+        {
+            "phase": "remediate",
+            "status": "$REMEDIATE_STATUS",
+            "note": "Manual deletion required after business impact analysis."
+        }
+    ]
 }
 EOF
-    # 자물쇠 문제 방지를 위한 권한 설정
-    chmod 644 "$JSON_FILE"
+    log_info "$LOG_FILE"
+    log_info "$JSON_FILE"
 }
 
 main() {
-    if [ "$EUID" -ne 0 ]; then echo "Error: Please run as root (sudo)."; exit 1; fi
     init_path
     detect
     write_json
-    log_info "$LOG_FILE"
-    log_info "$JSON_FILE"
 }
 
 main
