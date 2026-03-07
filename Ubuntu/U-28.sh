@@ -1,162 +1,246 @@
-#!/usr/bin/env bash
-set -u
+#!/bin/bash
 
-# 1. Initial Settings
-TS="$(date +%Y-%m-%dT%H:%M:%S%z)"
-SYS_HOSTNAME="$(hostname)"
-SYS_IP="$(hostname -I 2>/dev/null | awk '{print $1}' || echo 'Unknown')"
-
+TS="$(date '+%Y-%m-%dT%H:%M:%S%z')"
 DIR="$(cd "$(dirname "$0")" && pwd)"
 _AUTO_ARG="${1:-}"
-BACKUP_DIR="$DIR/backup/U-28"
-
-mkdir -p "$DIR/logs" "$DIR/results" "$BACKUP_DIR"
 LOG_FILE="$DIR/logs/U-28.log"
 JSON_FILE="$DIR/results/U-28.json"
+BACKUP_DIR="$DIR/backup/U-28"
 
-RESET="\033[0m"; WHITE="\033[37m"; RED="\033[31m"; GREEN="\033[32m"; YELLOW="\033[33m"; CYAN="\033[36m"
-BOLD="\033[1m"
-
-log_raw() { echo -e "$*" | tee -a "$LOG_FILE"; }
-log_info() { log_raw "${WHITE}[INFO] $*${RESET}"; }
-log_detected_fail() { log_raw "${YELLOW}${BOLD}[DETECTED] $*${RESET}"; }
-log_ok_label() { log_raw "${GREEN}${BOLD}[OK] $*${RESET}"; }
-log_patched() { log_raw "${GREEN}${BOLD}[PATCHED] $*${RESET}"; }
-log_backup() { log_raw "${WHITE}[BACKUP] $*${RESET}"; }
-log_ask() { echo -ne "${CYAN}${BOLD}$*${RESET}"; }
-
-# State Variables
-NIS_ACTIVE="no"
 DETECT_STATUS="PASS"
-REMEDIATE_STATUS="PASS"
+REMEDIATE_STATUS="FAIL"
+BACKUP_MADE="no"
 
-# Target NIS Services
-TARGET_NIS_SERVICES=(
-    "ypserv" "ypbind" "ypxfrd" "rpc.yppasswdd" "rpc.ypupdated" "nis" "nisdomainname"
-)
-
-print_header() {
-    log_raw "=============================================================================="
-    log_raw "                       [U-28] NIS, NIS+ Service Check"
-    log_raw "=============================================================================="
-    log_info "Target: $SYS_HOSTNAME ($SYS_IP)"
-    log_info "Time: $TS"
-}
-
-ask_remediate() {
-    if   [ "$_AUTO_ARG" = "-y" ] || [ "$_AUTO_ARG" = "--yes" ]; then return 0
-    elif [ "$_AUTO_ARG" = "-n" ] || [ "$_AUTO_ARG" = "--no"  ]; then return 1
-    fi
-    log_raw "=============================================================================="
-    log_ask "Proceed with remediation (Disable NIS services)? (Y/n): "
-    read -r ans || true
-    echo "$ans" >> "$LOG_FILE"
-    log_raw "=============================================================================="
-    [[ "${ans:-N}" =~ ^[yY]$ ]]
-}
-
-bk() { [[ -e "$1" ]] && cp -a "$1" "$BACKUP_DIR" && log_backup "$1 -> ${BACKUP_DIR}/$(basename "$1").${TS}.bak"; }
-have_cmd(){ command -v "$1" >/dev/null 2>&1; }
+BF_NIS_ACTIVE="no"
+AF_NIS_ACTIVE="no"
 
 VULN_ITEMS=()
 VULN_TYPES=()
 
-detect() {
-    NIS_ACTIVE="no"; DETECT_STATUS="PASS"
-    VULN_ITEMS=(); VULN_TYPES=()
+# KISA 가이드 기준 NIS 서비스 목록
+TARGET_NIS_SERVICES=(
+    "ypserv" "ypbind" "ypxfrd" "rpc.yppasswdd" "rpc.ypupdated" "nis"
+)
+
+init_path() {
+    mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")" "$BACKUP_DIR"
+}
+
+log_file() {
+    local msg="$*"
+    msg="$(printf '%s' "$msg" | sed -r 's/\x1B\[[0-9;]*[mK]//g')"
+    printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$msg" >> "$LOG_FILE"
+}
+
+log()          { echo -e "$*"; log_file "$*"; }
+log_info()     { echo -e "\033[37m[INFO] $*\033[0m";           log_file "[INFO] $*"; }
+log_ok()       { echo -e "\033[32m\033[1m[OK] $*\033[0m";      log_file "[OK] $*"; }
+log_detected() { echo -e "\033[33m\033[1m[DETECTED] $*\033[0m"; log_file "[DETECTED] $*"; }
+log_error()    { echo -e "\033[31m\033[1m[ERROR] $*\033[0m";   log_file "[ERROR] $*"; }
+log_backup()   { echo -e "\033[37m[BACKUP] $*\033[0m";         log_file "[BACKUP] $*"; }
+log_patched()  { echo -e "\033[32m\033[1m[PATCHED] $*\033[0m"; log_file "[PATCHED] $*"; }
+
+backup() {
+    local src="$1"
+    if [ ! -e "$src" ]; then
+        return
+    fi
+
+    local ts base name backup_path
+    ts=$(date '+%Y%m%d_%H%M%S')
+    base="$(basename "$src")"
+    name="${base}.${ts}.bak"
+    backup_path="$BACKUP_DIR/$name"
+
+    cp -p -- "$src" "$backup_path"
+    log_backup "$src -> $backup_path"
+    BACKUP_MADE="yes"
+}
+
+# NIS 서비스 활성화 여부 점검
+# 인자: _items_var _types_var _active_var
+check_nis_services() {
+    local -n _items="$1"
+    local -n _types="$2"
+    local -n _active="$3"
+
+    _items=()
+    _types=()
+    _active="no"
 
     for svc in "${TARGET_NIS_SERVICES[@]}"; do
-        # 1. Process Check (ps -ef)
-        if ps -ef | grep -E "$svc" | grep -v grep >/dev/null 2>&1; then
-            VULN_ITEMS+=("process:$svc"); VULN_TYPES+=("PROCESS")
-            NIS_ACTIVE="yes"; DETECT_STATUS="FAIL"
+        local pattern
+        pattern="$(printf '%s' "$svc" | sed 's/\./\\./g')"
+
+        # 프로세스 점검
+        if ps -ef | grep -E "\b${pattern}\b" | grep -v grep > /dev/null 2>&1; then
+            _items+=("process:$svc")
+            _types+=("PROCESS")
+            _active="yes"
         fi
 
-        # 2. Systemd Check
-        if have_cmd systemctl; then
-            if systemctl list-unit-files "$svc.service" 2>/dev/null | grep -q "$svc.service"; then
-                if systemctl is-active "$svc.service" 2>/dev/null | grep -Eq "^(active|activating)"; then
-                    VULN_ITEMS+=("$svc.service"); VULN_TYPES+=("SYSTEMD")
-                    NIS_ACTIVE="yes"; DETECT_STATUS="FAIL"
+        # systemd 점검
+        if command -v systemctl > /dev/null 2>&1; then
+            if systemctl list-unit-files "${svc}.service" 2>/dev/null \
+                | grep -q "${svc}.service"; then
+                if systemctl is-active "${svc}.service" 2>/dev/null \
+                    | grep -Eq "^(active|activating)"; then
+                    _items+=("${svc}.service")
+                    _types+=("SYSTEMD")
+                    _active="yes"
                 fi
             fi
         fi
     done
 }
 
-print_header; detect
-INIT_NIS_ACTIVE="$NIS_ACTIVE"; INIT_STATUS="$DETECT_STATUS"
+detect() {
+    log "============================================================="
+    log "\t\t[U-28] NIS / NIS+ Service Check"
+    log "============================================================="
+    log_info "Time: $TS"
 
-log_raw "============================== Detect Result ==============================="
+    local bf_items=() bf_types=()
+    check_nis_services bf_items bf_types BF_NIS_ACTIVE
+    VULN_ITEMS=("${bf_items[@]}")
+    VULN_TYPES=("${bf_types[@]}")
 
-if [[ "$INIT_STATUS" == "FAIL" ]]; then
-    log_detected_fail "Detect Status: FAIL"
-    for item in "${VULN_ITEMS[@]}"; do log_detected_fail " - Active NIS Service: $item"; done
-    echo ""
-    if ask_remediate; then
-        echo ""
-        
-        for i in "${!VULN_ITEMS[@]}"; do
-            TYPE="${VULN_TYPES[$i]}"; ITEM="${VULN_ITEMS[$i]}"
-            
-            # [BACKUP] Save process/service info before killing
-            echo "Killing $ITEM" > "$BACKUP_DIR/$ITEM.log"
-            
-            if [[ "$TYPE" == "PROCESS" ]]; then
-                svc=$(echo "$ITEM" | cut -d: -f2)
-                ps -ef | grep "$svc" >> "$BACKUP_DIR/process_list.bak"
+    if [ "$BF_NIS_ACTIVE" = "yes" ]; then
+        DETECT_STATUS="FAIL"
+        for item in "${VULN_ITEMS[@]}"; do
+            log_detected "Active NIS service: $item"
+        done
+    fi
+
+    log "\n======================= Detect Result ======================="
+    if [ "$DETECT_STATUS" = "FAIL" ]; then
+        log_detected "Detect status: FAIL"
+        log_detected "NIS services are active and must be disabled."
+    else
+        log_ok "Detect status: PASS"
+        log_ok "No NIS services are active."
+    fi
+    log "=============================================================\n"
+}
+
+remediate() {
+    if [ "$DETECT_STATUS" != "FAIL" ]; then
+        REMEDIATE_STATUS="PASS"
+        return
+    fi
+
+    if   [ "$_AUTO_ARG" = "-y" ] || [ "$_AUTO_ARG" = "--yes" ]; then
+        DO_REMEDIATE="yes"
+    elif [ "$_AUTO_ARG" = "-n" ] || [ "$_AUTO_ARG" = "--no"  ]; then
+        DO_REMEDIATE="no"
+    else
+        read -rp "Proceed with remediation? (Y/n): " answer
+        case "$answer" in
+            [Yy]|"") DO_REMEDIATE="yes" ;;
+            [Nn])    DO_REMEDIATE="no"  ;;
+            *)       DO_REMEDIATE="no"  ;;
+        esac
+    fi
+
+    log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
+
+    if [ "$DO_REMEDIATE" = "no" ]; then
+        log_info "Remediation skipped by user request."
+        REMEDIATE_STATUS="SKIPPED"
+        AF_NIS_ACTIVE="$BF_NIS_ACTIVE"
+        return
+    fi
+
+    log "\n===================== Remediate Result ======================"
+
+    for i in "${!VULN_ITEMS[@]}"; do
+        local type="${VULN_TYPES[$i]}"
+        local item="${VULN_ITEMS[$i]}"
+
+        case "$type" in
+            PROCESS)
+                local svc="${item#process:}"
+                local proc_file="$BACKUP_DIR/process_${svc}.bak"
+                ps -ef | grep "$svc" > "$proc_file" 2>&1 || true
+                BACKUP_MADE="yes"
                 pkill -9 -f "$svc" 2>/dev/null || true
                 log_patched "Killed process: $svc"
-            fi
+                ;;
+            SYSTEMD)
+                local status_file="$BACKUP_DIR/${item}.status.bak"
+                systemctl status "$item" > "$status_file" 2>&1 || true
+                BACKUP_MADE="yes"
+                systemctl stop    "$item" 2>/dev/null || true
+                systemctl disable "$item" 2>/dev/null || true
+                systemctl mask    "$item" 2>/dev/null || true
+                log_patched "Stopped/disabled/masked: $item"
+                ;;
+        esac
+    done
 
-            if [[ "$TYPE" == "SYSTEMD" ]]; then 
-                systemctl status "$ITEM" >> "$BACKUP_DIR/systemd_status.bak" 2>&1
-                systemctl stop "$ITEM" 2>/dev/null || true
-                systemctl disable "$ITEM" 2>/dev/null || true
-                systemctl mask "$ITEM" 2>/dev/null || true
-                log_patched "Systemd stopped/disabled/masked: $ITEM"
-            fi
-        done
-        
-        echo ""; log_raw "============================= Remediate Result ============================="; sleep 2; detect
-        if [[ "$NIS_ACTIVE" == "no" ]]; then REMEDIATE_STATUS="PASS"; log_ok_label "Remediate Status: PASS"; else REMEDIATE_STATUS="FAIL"; log_detected_fail "Remediate Status: FAIL"; fi
+    # 조치 후 재검증
+    local af_items=() af_types=()
+    check_nis_services af_items af_types AF_NIS_ACTIVE
+
+    if [ "$AF_NIS_ACTIVE" = "no" ]; then
+        REMEDIATE_STATUS="PASS"
+        log_ok "Remediate status: PASS"
+        log_ok "All NIS services have been disabled."
     else
-        log_info "Remediation Skipped."; REMEDIATE_STATUS="SKIPPED"; NIS_ACTIVE="$INIT_NIS_ACTIVE"
+        REMEDIATE_STATUS="FAIL"
+        log_detected "Remediate status: FAIL"
+        for item in "${af_items[@]}"; do
+            log_detected "Still active: $item"
+        done
     fi
-else
-    log_ok_label "Detect Status: PASS"; REMEDIATE_STATUS="PASS"
-fi
+    log "=============================================================\n"
+}
 
-cat <<EOF > "$JSON_FILE"
+write_json() {
+    cat > "$JSON_FILE" <<EOF
 {
-  "date": "$TS",
-  "control_family": ["CM-7"],
-  "check_target": "NIS, NIS+ Service Check",
-  "discussion": "Vulnerable: Insecure NIS services (ypserv, ypbind, ypxfrd, etc.) are running.\nGood: NIS services are disabled or secure NIS+ is used.",
-  "check_content": "Check for active NIS services (ypserv, ypbind, ypxfrd, rpc.yppasswdd, rpc.ypupdated).",
-  "fix_text": "Step 1) Stop NIS services.\nStep 2) Disable NIS services from startup.",
-  "payload": {
-    "severity": "high",
-    "port": [],
-    "service": ["ypserv", "ypbind", "ypxfrd", "rpc.yppasswdd", "rpc.ypupdated", "nis"],
-    "protocol": ["TCP", "UDP"],
-    "threat": ["Unauthorized Access", "Information Disclosure", "Privilege Escalation"],
-    "TTP": ["T1078", "T1046"],
-    "files_checked": ["/usr/lib/systemd/system/ypserv.service", "/usr/lib/systemd/system/ypbind.service"]
-  },
-  "results": [
-    { "phase": "detect", "status": "$INIT_STATUS", "nis_services_active": "$INIT_NIS_ACTIVE" },
-    { "phase": "remediate", "status": "$REMEDIATE_STATUS", "nis_services_active": "$NIS_ACTIVE" }
-  ]
+    "date": "$TS",
+    "control_family": ["CM-7"],
+    "check_target": "NIS / NIS+ service deactivation (ypserv, ypbind, ypxfrd, rpc.yppasswdd, rpc.ypupdated)",
+    "discussion": "Good: NIS services are disabled or NIS+ is used instead.\\nVulnerable: NIS services (ypserv, ypbind, etc.) are active, exposing user/password information via unencrypted NIS protocol.",
+    "check_content": "ps -ef | grep -E 'ypserv|ypbind|ypxfrd'\\nsystemctl is-active ypserv.service ypbind.service",
+    "fix_text": "systemctl stop ypserv ypbind ypxfrd\\nsystemctl disable ypserv ypbind ypxfrd\\nsystemctl mask ypserv ypbind ypxfrd",
+    "payload": {
+        "severity": "high",
+        "port": [],
+        "service": ["ypserv", "ypbind", "ypxfrd", "rpc.yppasswdd", "rpc.ypupdated"],
+        "protocol": ["TCP", "UDP"],
+        "threat": ["Unauthorized access via NIS credential exposure", "Privilege escalation via NIS map manipulation"],
+        "TTP": ["T1078", "T1046"],
+        "files_checked": []
+    },
+    "results": [
+        {
+            "phase": "detect",
+            "status": "$DETECT_STATUS",
+            "nis_active": "$BF_NIS_ACTIVE"
+        },
+        {
+            "phase": "remediate",
+            "status": "$REMEDIATE_STATUS",
+            "nis_active": "$AF_NIS_ACTIVE"
+        }
+    ]
 }
 EOF
+}
 
-echo ""; log_raw "=============================================================================="
-log_info "Process completed."
-log_info "Log saved to: $(realpath "$LOG_FILE")"
-log_info "JSON saved to: $(realpath "$JSON_FILE")"
-# 백업 폴더가 존재하면 무조건 출력
-if [[ -d "$BACKUP_DIR" ]]; then
-    log_info "Backups saved to: $(realpath "$BACKUP_DIR")"
-fi
-log_raw "=============================================================================="
+main() {
+    init_path
+    detect
+    remediate
+    write_json
+
+    log_info "$LOG_FILE"
+    log_info "$JSON_FILE"
+    if [ "$BACKUP_MADE" = "yes" ]; then
+        log_info "$BACKUP_DIR"
+    fi
+}
+
+main
