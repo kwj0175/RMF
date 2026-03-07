@@ -25,10 +25,6 @@ UBUNTU_SECURITY_REPO="security.ubuntu.com"
 
 init_path() {
     mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")"
-    if [ "$(id -u)" -ne 0 ]; then
-        log_error "Root privileges are required."
-        exit 1
-    fi
 }
 
 log_file() {

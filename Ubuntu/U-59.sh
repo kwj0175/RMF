@@ -26,10 +26,6 @@ log_error()    { echo -e "\033[31m\033[1m[ERROR] $*\033[0m";   log_file "[ERROR]
 
 init_path() {
     mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")"
-    if [ "$(id -u)" -ne 0 ]; then
-        log_error "Root privileges are required."
-        exit 1
-    fi
 }
 
 detect() {
