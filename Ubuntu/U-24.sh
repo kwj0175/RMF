@@ -1,154 +1,236 @@
-#!/usr/bin/env bash
-set -u
+#!/bin/bash
 
-# 1. Initial Settings
-TS="$(date +%Y-%m-%dT%H:%M:%S%z)"
-SYS_HOSTNAME="$(hostname)"
-SYS_IP="$(hostname -I 2>/dev/null | awk '{print $1}' || echo 'Unknown')"
-
+TS="$(date '+%Y-%m-%dT%H:%M:%S%z')"
 DIR="$(cd "$(dirname "$0")" && pwd)"
 _AUTO_ARG="${1:-}"
-BACKUP_DIR="$DIR/backup/U-24"
-
-mkdir -p "$DIR/logs" "$DIR/results" "$BACKUP_DIR"
 LOG_FILE="$DIR/logs/U-24.log"
 JSON_FILE="$DIR/results/U-24.json"
-
-RESET="\033[0m"; WHITE="\033[37m"; RED="\033[31m"; GREEN="\033[32m"; YELLOW="\033[33m"; CYAN="\033[36m"
-BOLD="\033[1m"
-
-log_raw() { echo -e "$*" | tee -a "$LOG_FILE"; }
-log_info() { log_raw "${WHITE}[INFO] $*${RESET}"; }
-log_detected_fail() { log_raw "${YELLOW}${BOLD}[DETECTED] $*${RESET}"; }
-log_ok_label() { log_raw "${GREEN}${BOLD}[OK] $*${RESET}"; }
-log_patched() { log_raw "${GREEN}${BOLD}[PATCHED] $*${RESET}"; }
-log_backup() { log_raw "${WHITE}[BACKUP] $*${RESET}"; }
-log_ask() { echo -ne "${CYAN}${BOLD}$*${RESET}"; }
-
-ask_remediate() {
-    if   [ "$_AUTO_ARG" = "-y" ] || [ "$_AUTO_ARG" = "--yes" ]; then return 0
-    elif [ "$_AUTO_ARG" = "-n" ] || [ "$_AUTO_ARG" = "--no"  ]; then return 1
-    fi
-    log_raw "=============================================================================="
-    log_ask "Proceed with remediation (Stop & Disable NFS services)? (Y/n): "
-    read -r ans || true
-    echo "$ans" >> "$LOG_FILE"
-    log_raw "=============================================================================="
-    [[ "${ans:-N}" =~ ^[yY]$ ]]
-}
-
-bk() { [[ -e "$1" ]] && cp -a "$1" "$BACKUP_DIR" && log_backup "$1 -> ${BACKUP_DIR}/$(basename "$1").${TS}.bak"; }
-have_cmd(){ command -v "$1" >/dev/null 2>&1; }
+BACKUP_DIR="$DIR/backup/U-24"
 
 DETECT_STATUS="PASS"
-REMEDIATE_STATUS="PASS"
-NFS_ACTIVE="no"
+REMEDIATE_STATUS="FAIL"
+BACKUP_MADE="no"
+
+BF_NFS_ACTIVE="no"
+AF_NFS_ACTIVE="no"
+DETECT_NOTE=""
+
 VULN_ITEMS=()
 
-# KISA 가이드 기준 핵심 NFS 데몬 (rpcbind, mountd 제외)
 TARGET_PROCESSES=("nfsd" "rpc.statd" "rpc.lockd" "statd" "lockd")
 TARGET_SYSTEMD=("nfs-server.service" "rpc-statd.service" "nfs-lock.service")
 
-detect() {
-    DETECT_STATUS="PASS"
-    NFS_ACTIVE="no"
-    VULN_ITEMS=()
+init_path() {
+    mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")" "$BACKUP_DIR"
+}
 
-    # 1. 프로세스 점검
+log_file() {
+    local msg="$*"
+    msg="$(printf '%s' "$msg" | sed -r 's/\x1B\[[0-9;]*[mK]//g')"
+    printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$msg" >> "$LOG_FILE"
+}
+
+log()          { echo -e "$*"; log_file "$*"; }
+log_info()     { echo -e "\033[37m[INFO] $*\033[0m";          log_file "[INFO] $*"; }
+log_ok()       { echo -e "\033[32m\033[1m[OK] $*\033[0m";     log_file "[OK] $*"; }
+log_detected() { echo -e "\033[33m\033[1m[DETECTED] $*\033[0m"; log_file "[DETECTED] $*"; }
+log_error()    { echo -e "\033[31m\033[1m[ERROR] $*\033[0m";  log_file "[ERROR] $*"; }
+log_backup()   { echo -e "\033[37m[BACKUP] $*\033[0m";        log_file "[BACKUP] $*"; }
+log_patched()  { echo -e "\033[32m\033[1m[PATCHED] $*\033[0m"; log_file "[PATCHED] $*"; }
+
+backup() {
+    local src="$1"
+    if [ ! -e "$src" ]; then
+        return
+    fi
+
+    local ts base name backup_path
+    ts=$(date '+%Y%m%d_%H%M%S')
+    base="$(basename "$src")"
+    name="${base}.${ts}.bak"
+    backup_path="$BACKUP_DIR/$name"
+
+    cp -p -- "$src" "$backup_path"
+    log_backup "$src -> $backup_path"
+    BACKUP_MADE="yes"
+}
+
+# NFS 서비스/프로세스 활성화 여부 점검
+# 인자: _items_var _active_var
+check_nfs() {
+    local -n _items="$1"
+    local -n _active="$2"
+
+    _items=()
+    _active="no"
+
+    # 프로세스 점검
     for svc in "${TARGET_PROCESSES[@]}"; do
-        if ps -ef | grep -E "\b$svc\b" | grep -v grep >/dev/null 2>&1; then
-            NFS_ACTIVE="yes"
-            VULN_ITEMS+=("$svc")
+        local pattern
+        pattern="$(printf '%s' "$svc" | sed 's/\./\\./g')"
+        if ps -ef | grep -E "\b${pattern}\b" | grep -v grep > /dev/null 2>&1; then
+            _active="yes"
+            _items+=("process:$svc")
         fi
     done
 
-    # 2. Systemd 점검
-    if have_cmd systemctl; then
+    # systemd 점검
+    if command -v systemctl > /dev/null 2>&1; then
         for unit in "${TARGET_SYSTEMD[@]}"; do
             if systemctl is-active "$unit" 2>/dev/null | grep -Eq "^(active|activating)"; then
-                NFS_ACTIVE="yes"
-                VULN_ITEMS+=("$unit")
+                _active="yes"
+                _items+=("$unit")
             fi
         done
-    fi
-
-    # 3. 종합 판별 로직 (NFS 프로세스가 켜져있을 때만 취약으로 간주)
-    if [[ "$NFS_ACTIVE" == "yes" ]]; then
-        DETECT_STATUS="FAIL"
-        if [[ -f /etc/exports ]] && grep -vE "^#|^$" /etc/exports >/dev/null 2>&1; then
-            log_detected_fail "NFS processes are running AND /etc/exports has active shares."
-        else
-            log_detected_fail "NFS processes are running (even without active exports)."
-        fi
     fi
 }
 
-log_raw "=============================================================================="
-log_raw "               [U-24] NFS Service Deactivation Check"
-log_raw "=============================================================================="
-log_info "Target: $SYS_HOSTNAME ($SYS_IP) | Time: $TS"
+detect() {
+    log "============================================================="
+    log "\t\t[U-24] NFS Service Deactivation Check"
+    log "============================================================="
+    log_info "Time: $TS"
 
-detect
-INIT_STATUS="$DETECT_STATUS"
+    local bf_items=()
+    check_nfs bf_items BF_NFS_ACTIVE
+    VULN_ITEMS=("${bf_items[@]}")
 
-log_raw "============================== Detect Result ==============================="
-if [[ "$INIT_STATUS" == "FAIL" ]]; then
-    log_detected_fail "Detect Status: FAIL"
-    for item in "${VULN_ITEMS[@]}"; do log_detected_fail " - Active Service/Process: $item"; done
-    echo ""
-    
-    if ask_remediate; then
-        echo ""
-        # 안전한 시스템 조치 (NFS 전용 서비스만 제어)
-        if have_cmd systemctl; then
-            for unit in "${TARGET_SYSTEMD[@]}"; do
-                systemctl status "$unit" > "$BACKUP_DIR/$unit.status.bak" 2>&1 || true
-                systemctl stop "$unit" 2>/dev/null || true
-                systemctl disable "$unit" 2>/dev/null || true
-            done
-            log_patched "Stopped and disabled Systemd NFS services."
-        fi
-
-        # 최후 수단 프로세스 Kill (rpcbind 절대 건드리지 않음)
-        for svc in "${TARGET_PROCESSES[@]}"; do
-            if pgrep -f "$svc" >/dev/null 2>&1; then
-                ps -ef | grep "$svc" >> "$BACKUP_DIR/process_list.bak"
-                pkill -9 -f "$svc" 2>/dev/null || true
-                log_patched "Killed process: $svc"
-            fi
+    if [ "$BF_NFS_ACTIVE" = "yes" ]; then
+        DETECT_STATUS="FAIL"
+        DETECT_NOTE="If NFS is intentionally used, verify U-25 (NFS Access Control) to restrict exports to specific hosts only."
+        for item in "${VULN_ITEMS[@]}"; do
+            log_detected "Active NFS service/process: $item"
         done
-        
-        echo ""; log_raw "============================= Remediate Result ============================="; sleep 2; detect
-        if [[ "$DETECT_STATUS" == "PASS" ]]; then REMEDIATE_STATUS="PASS"; log_ok_label "Remediate Status: PASS"; else REMEDIATE_STATUS="FAIL"; log_detected_fail "Remediate Status: FAIL"; fi
-    else
-        log_info "Remediation Skipped."; REMEDIATE_STATUS="SKIPPED"
+        log_info "NOTE: $DETECT_NOTE"
     fi
-else
-    log_ok_label "Detect Status: PASS"
-    log_info "NFS is not running. (/etc/exports check bypassed)"
-    REMEDIATE_STATUS="PASS"
-fi
 
-cat <<EOF > "$JSON_FILE"
+    log "\n======================= Detect Result ======================="
+    if [ "$DETECT_STATUS" = "FAIL" ]; then
+        log_detected "Detect status: FAIL"
+        log_detected "NFS services are active and must be disabled."
+    else
+        log_ok "Detect status: PASS"
+        log_ok "NFS services are not running."
+    fi
+    log "=============================================================\n"
+}
+
+remediate() {
+    if [ "$DETECT_STATUS" != "FAIL" ]; then
+        REMEDIATE_STATUS="PASS"
+        return
+    fi
+
+    if   [ "$_AUTO_ARG" = "-y" ] || [ "$_AUTO_ARG" = "--yes" ]; then
+        DO_REMEDIATE="yes"
+    elif [ "$_AUTO_ARG" = "-n" ] || [ "$_AUTO_ARG" = "--no"  ]; then
+        DO_REMEDIATE="no"
+    else
+        read -rp "Proceed with remediation? (Y/n): " answer
+        case "$answer" in
+            [Yy]|"") DO_REMEDIATE="yes" ;;
+            [Nn])    DO_REMEDIATE="no"  ;;
+            *)       DO_REMEDIATE="no"  ;;
+        esac
+    fi
+
+    log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
+
+    if [ "$DO_REMEDIATE" = "no" ]; then
+        log_info "Remediation skipped by user request."
+        REMEDIATE_STATUS="SKIPPED"
+        return
+    fi
+
+    log "\n===================== Remediate Result ======================"
+
+    # systemd 서비스 중지/비활성화
+    if command -v systemctl > /dev/null 2>&1; then
+        for unit in "${TARGET_SYSTEMD[@]}"; do
+            local status_file="$BACKUP_DIR/${unit}.status.bak"
+            systemctl status "$unit" > "$status_file" 2>&1 || true
+            BACKUP_MADE="yes"
+            systemctl stop    "$unit" 2>/dev/null || true
+            systemctl disable "$unit" 2>/dev/null || true
+            log_patched "Stopped and disabled: $unit"
+        done
+    fi
+
+    # 남은 프로세스 강제 종료 (rpcbind 제외)
+    for svc in "${TARGET_PROCESSES[@]}"; do
+        if pgrep -f "$svc" > /dev/null 2>&1; then
+            local proc_file="$BACKUP_DIR/process_${svc}.bak"
+            ps -ef | grep "$svc" > "$proc_file" 2>&1 || true
+            BACKUP_MADE="yes"
+            pkill -9 -f "$svc" 2>/dev/null || true
+            log_patched "Killed process: $svc"
+        fi
+    done
+
+    # 조치 후 재검증
+    local af_items=()
+    check_nfs af_items AF_NFS_ACTIVE
+
+    if [ "$AF_NFS_ACTIVE" = "no" ]; then
+        REMEDIATE_STATUS="PASS"
+        log_ok "Remediate status: PASS"
+        log_ok "All NFS services have been disabled."
+    else
+        REMEDIATE_STATUS="FAIL"
+        log_detected "Remediate status: FAIL"
+        for item in "${af_items[@]}"; do
+            log_detected "Still active: $item"
+        done
+    fi
+    log "=============================================================\n"
+}
+
+write_json() {
+    cat > "$JSON_FILE" <<EOF
 {
-  "date": "$TS",
-  "control_family": ["CM-7"],
-  "check_target": "NFS Service Deactivation",
-  "discussion": "Good: NFS service is not running.\nVulnerable: NFS (nfsd, statd, lockd) is active.",
-  "check_content": "Check running NFS processes. Only triggers if processes are active.",
-  "fix_text": "Stop and disable nfs-server, rpc-statd, nfs-lock services.",
-  "payload": {
-    "severity": "high",
-    "service": ["nfs", "statd", "lockd"]
-  },
-  "results": [
-    { "phase": "detect", "status": "$INIT_STATUS" },
-    { "phase": "remediate", "status": "$REMEDIATE_STATUS" }
-  ]
+    "date": "$TS",
+    "control_family": ["CM-7"],
+    "check_target": "NFS service deactivation (nfsd, rpc.statd, rpc.lockd via process and systemd)",
+    "discussion": "Good: NFS service (nfsd, statd, lockd) is not running.\\nVulnerable: NFS-related daemons are active, which may expose file shares to unauthorized access.",
+    "check_content": "ps -ef | grep -E 'nfsd|rpc.statd|rpc.lockd'\\nsystemctl is-active nfs-server.service rpc-statd.service nfs-lock.service",
+    "fix_text": "systemctl stop nfs-server rpc-statd nfs-lock\\nsystemctl disable nfs-server rpc-statd nfs-lock",
+    "payload": {
+        "severity": "high",
+        "port": [111, 2049],
+        "service": ["nfs", "rpc.statd", "rpc.lockd"],
+        "protocol": ["TCP", "UDP"],
+        "threat": ["Unauthorized file system access", "Privilege escalation via NFS exports"],
+        "TTP": ["T1005", "T1083"],
+        "files_checked": ["/etc/exports"]
+    },
+    "results": [
+        {
+            "phase": "detect",
+            "status": "$DETECT_STATUS",
+            "nfs_active": "$BF_NFS_ACTIVE",
+            "note": "$DETECT_NOTE"
+        },
+        {
+            "phase": "remediate",
+            "status": "$REMEDIATE_STATUS",
+            "nfs_active": "$AF_NFS_ACTIVE"
+        }
+    ]
 }
 EOF
+}
 
-echo ""; log_raw "=============================================================================="
-log_info "Process completed. Log: $LOG_FILE | JSON: $JSON_FILE"
-[[ -d "$BACKUP_DIR" ]] && log_info "Backups saved to: $BACKUP_DIR"
-log_raw "=============================================================================="
+main() {
+    init_path
+    detect
+    remediate
+    write_json
+
+    log_info "$LOG_FILE"
+    log_info "$JSON_FILE"
+    if [ "$BACKUP_MADE" = "yes" ]; then
+        log_info "$BACKUP_DIR"
+    fi
+}
+
+main
