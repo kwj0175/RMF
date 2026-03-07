@@ -8,13 +8,26 @@ LOG_FILE="$DIR/logs/U-40.log"
 JSON_FILE="$DIR/results/U-40.json"
 BACKUP_DIR="$DIR/backup/U-40"
 
-CONF="/etc/apache2/apache2.conf"
-LIMIT_VALUE="5242880"
+CONF_DIR="/etc/apache2"
+CONF="$CONF_DIR/apache2.conf"
+LIMIT_VALUE="5242880"   # 5MB
 
-APACHE_ACTIVE="no"
-LIMIT_SETTING="none"
-DETECT_STATUS="FAIL"
+DETECT_STATUS="PASS"
 REMEDIATE_STATUS="FAIL"
+BACKUP_MADE="no"
+
+BF_APACHE_ACTIVE="no"
+BF_LIMIT="N/A"
+AF_APACHE_ACTIVE="no"
+AF_LIMIT="N/A"
+
+init_path() {
+    mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")" "$BACKUP_DIR"
+    if [ "$(id -u)" -ne 0 ]; then
+        log_error "Root privileges are required."
+        exit 1
+    fi
+}
 
 log_file() {
     local msg="$*"
@@ -22,84 +35,97 @@ log_file() {
     printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$msg" >> "$LOG_FILE"
 }
 
-log() { echo -e "$*"; log_file "$*"; }
-log_info() { echo -e "\033[37m[INFO] $*\033[0m"; log_file "[INFO] $*"; }
-log_ok() { echo -e "\033[32m\033[1m[OK] $*\033[0m"; log_file "[OK] $*"; }
+log()          { echo -e "$*"; log_file "$*"; }
+log_info()     { echo -e "\033[37m[INFO] $*\033[0m";           log_file "[INFO] $*"; }
+log_ok()       { echo -e "\033[32m\033[1m[OK] $*\033[0m";      log_file "[OK] $*"; }
 log_detected() { echo -e "\033[33m\033[1m[DETECTED] $*\033[0m"; log_file "[DETECTED] $*"; }
-log_error() { echo -e "\033[31m\033[1m[ERROR] $*\033[0m"; log_file "[ERROR] $*"; }
-log_backup() { echo -e "\033[37m[BACKUP] $*\033[0m"; log_file "[BACKUP] $*"; }
-log_patched() { echo -e "\033[32m\033[1m[PATCHED] $*\033[0m"; log_file "[PATCHED] $*"; }
+log_error()    { echo -e "\033[31m\033[1m[ERROR] $*\033[0m";   log_file "[ERROR] $*"; }
+log_backup()   { echo -e "\033[37m[BACKUP] $*\033[0m";         log_file "[BACKUP] $*"; }
+log_patched()  { echo -e "\033[32m\033[1m[PATCHED] $*\033[0m"; log_file "[PATCHED] $*"; }
 
 backup() {
     local src="$1"
-    local ts base name
-    mkdir -p "$BACKUP_DIR"
+    if [ ! -e "$src" ]; then
+        return
+    fi
+
+    local ts base name backup_path
     ts=$(date '+%Y%m%d_%H%M%S')
     base="$(basename "$src")"
     name="${base}.${ts}.bak"
-    BACKUP_FILE="$BACKUP_DIR/$name"
-    if [ -f "$src" ]; then
-        cp -p -- "$src" "$BACKUP_FILE"
-        log_backup "$src -> $name"
-    else
-        log_backup "$src no backup"
-    fi
+    backup_path="$BACKUP_DIR/$name"
+
+    cp -p -- "$src" "$backup_path"
+    log_backup "$src -> $backup_path"
+    BACKUP_MADE="yes"
 }
 
-init_path() {
-    mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")" "$BACKUP_DIR"
-    [ "$(id -u)" -ne 0 ] && { log_error "Root privileges required."; exit 1; }
+# Apache 활성 여부 및 LimitRequestBody 설정 점검
+# 인자: _active_var _limit_var
+# _limit_var: 설정된 값(숫자 문자열), "0"=미설정 또는 0, "N/A"=Apache 미실행
+check_apache_limit() {
+    local -n _active="$1"
+    local -n _limit="$2"
+
+    _active="no"
+    _limit="N/A"
+
+    # Apache 활성 여부
+    if ps -ef | grep -E "\b(apache2|httpd)\b" | grep -v grep > /dev/null 2>&1 || \
+       { command -v systemctl > /dev/null 2>&1 && \
+         { systemctl is-active apache2.service 2>/dev/null | grep -Eq "^(active|activating)" || \
+           systemctl is-active httpd.service 2>/dev/null | grep -Eq "^(active|activating)"; }; }; then
+        _active="yes"
+    fi
+
+    [ "$_active" = "no" ] && return
+
+    _limit="0"
+
+    if [ -f "$CONF" ]; then
+        local val
+        val=$(grep -iE "^\s*LimitRequestBody\s+" "$CONF" | grep -v "^\s*#" | awk '{print $2}' | head -1)
+        if [ -n "$val" ] && [ "$val" -gt 0 ] 2>/dev/null; then
+            _limit="$val"
+        fi
+    fi
 }
 
 detect() {
-    log "================================================================"
-    log "      [U-40] Web Service File Upload/Download Capacity Limit    "
-    log "================================================================"
-    log_info "$(date '+%Y-%m-%dT%H:%M:%S%z')"
-    log_info "assessment file: $CONF"
-    log ""
-    log "========================= Detect Result ========================="
+    log "============================================================="
+    log "\t\t[U-40] Web Service File Upload/Download Size Limit"
+    log "============================================================="
+    log_info "Time: $TS"
+    log_info "Target: $CONF"
 
-    if pgrep -x "apache2" > /dev/null; then
-        APACHE_ACTIVE="yes"
-        if [ -f "$CONF" ]; then
-            CURRENT_LIMIT=$(grep -i "LimitRequestBody" "$CONF" | grep -v "#" | awk '{print $2}' | head -1)
-            
-            if [ -n "$CURRENT_LIMIT" ] && [ "$CURRENT_LIMIT" -gt 0 ]; then
-                LIMIT_SETTING="LimitRequestBody is set to $CURRENT_LIMIT"
-                DETECT_STATUS="PASS"
-                MSG="$LIMIT_SETTING"
-            else
-                LIMIT_SETTING="LimitRequestBody is 0 or not set (Vulnerable)"
-                DETECT_STATUS="FAIL"
-                MSG="$LIMIT_SETTING"
-            fi
-        else
-            log_error "Config missing"
+    check_apache_limit BF_APACHE_ACTIVE BF_LIMIT
+
+    if [ "$BF_APACHE_ACTIVE" = "yes" ]; then
+        log_info "LimitRequestBody : $BF_LIMIT"
+        if [ "$BF_LIMIT" = "0" ]; then
             DETECT_STATUS="FAIL"
-            MSG="Configuration file not found"
         fi
-    else
-        APACHE_ACTIVE="no"
-        LIMIT_SETTING="N/A"
-        DETECT_STATUS="PASS"
-        MSG="Apache service is not active"
     fi
 
-    if [ "$DETECT_STATUS" = "PASS" ]; then
-        log_ok "Detect status: PASS"
-        log_ok "$MSG"
-    else
+    log "\n======================= Detect Result ======================="
+    if [ "$DETECT_STATUS" = "FAIL" ]; then
         log_detected "Detect status: FAIL"
-        log_detected "$MSG"
+        log_detected "LimitRequestBody is not set or set to 0 (unlimited)."
+    else
+        log_ok "Detect status: PASS"
+        if [ "$BF_APACHE_ACTIVE" = "yes" ]; then
+            log_ok "LimitRequestBody is set to $BF_LIMIT bytes."
+        else
+            log_ok "Apache service is not running."
+        fi
     fi
-    log "================================================================="
+    log "=============================================================\n"
 }
 
 remediate() {
-    if [ "$DETECT_STATUS" = "PASS" ]; then 
+    if [ "$DETECT_STATUS" = "PASS" ]; then
         REMEDIATE_STATUS="PASS"
-        return 0
+        return
     fi
 
     if   [ "$_AUTO_ARG" = "-y" ] || [ "$_AUTO_ARG" = "--yes" ]; then
@@ -108,105 +134,94 @@ remediate() {
         DO_REMEDIATE="no"
     else
         read -rp "Proceed with remediation? (Y/n): " answer
-        case "$answer" in [Yy]|"") DO_REMEDIATE="yes" ;; [Nn]) DO_REMEDIATE="no" ;; *) DO_REMEDIATE="yes" ;; esac
+        case "$answer" in
+            [Yy]|"") DO_REMEDIATE="yes" ;;
+            [Nn])    DO_REMEDIATE="no"  ;;
+            *)       DO_REMEDIATE="no"  ;;
+        esac
     fi
-    
-    if [ "$DO_REMEDIATE" == "no" ]; then 
-        log_info "Skipped."
+
+    log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
+
+    if [ "$DO_REMEDIATE" = "no" ]; then
+        log_info "Remediation skipped by user request."
+        REMEDIATE_STATUS="SKIPPED"
+        AF_APACHE_ACTIVE="$BF_APACHE_ACTIVE"
+        AF_LIMIT="$BF_LIMIT"
+        return
+    fi
+
+    log "\n===================== Remediate Result ======================"
+
+    if [ ! -f "$CONF" ]; then
+        log_error "$CONF not found. Cannot apply remediation."
         REMEDIATE_STATUS="FAIL"
-        return 0
+        return
     fi
 
     backup "$CONF"
-    
-    sed -i '/LimitRequestBody/Id' "$CONF"
-    
+
+    # 기존 LimitRequestBody 제거 후 새 값 추가
+    sed -i '/^\s*LimitRequestBody/Id' "$CONF"
     echo "LimitRequestBody $LIMIT_VALUE" >> "$CONF"
-    
-    log_patched "Set LimitRequestBody to $LIMIT_VALUE"
-    systemctl restart apache2 2>/dev/null
+    log_patched "Set LimitRequestBody to $LIMIT_VALUE in $CONF"
 
-    log_info "All remediation actions completed successfully."
-    log ""
-    log "======================== Remediate Result ========================"
+    log_info "NOTE: Restart Apache to apply changes: systemctl restart apache2"
 
-    if grep -i "LimitRequestBody" "$CONF" | grep -v "#" | grep -q "$LIMIT_VALUE"; then
+    # 조치 후 재검증
+    check_apache_limit AF_APACHE_ACTIVE AF_LIMIT
+
+    if [ "$AF_LIMIT" != "0" ] && [ "$AF_LIMIT" != "N/A" ]; then
         REMEDIATE_STATUS="PASS"
-        FINAL_MSG="LimitRequestBody updated to $LIMIT_VALUE"
+        log_ok "Remediate status: PASS"
+        log_ok "LimitRequestBody set to $AF_LIMIT bytes."
     else
         REMEDIATE_STATUS="FAIL"
-        FINAL_MSG="Failed to update LimitRequestBody"
-    fi
-
-    if [ "$REMEDIATE_STATUS" = "PASS" ]; then
-        log_ok "Remediate status: PASS"
-        log_ok "$FINAL_MSG"
-    else
         log_detected "Remediate status: FAIL"
-        log_detected "$FINAL_MSG"
+        log_detected "LimitRequestBody still not configured."
     fi
-    log "=================================================================="
+    log "=============================================================\n"
 }
 
 write_json() {
-    local detect_val=""
-    local remediate_val=""
-
-    if [ "$APACHE_ACTIVE" == "no" ]; then
-        detect_val="N/A"
-    elif [ "$DETECT_STATUS" == "FAIL" ]; then
-        detect_val="Unlimited"
-    else
-        detect_val="Set"
-    fi
-
-    if [ "$APACHE_ACTIVE" == "no" ]; then
-        remediate_val="N/A"
-    elif [ "$REMEDIATE_STATUS" == "PASS" ]; then
-        remediate_val="Set"
-    elif [ "$DETECT_STATUS" == "PASS" ]; then
-        remediate_val="Set"
-    else
-        remediate_val="Unlimited"
-    fi
-
     cat > "$JSON_FILE" <<EOF
 {
-  "date": "$TS",
-  "control_family": ["AC-3", "SC-7"],
-  "check_target": "File Upload/Download Capacity Limit",
-  "discussion": "Good: LimitRequestBody is configured (e.g., 5MB).\\nVulnerable: LimitRequestBody is missing or set to 0 (Unlimited).",
-  "check_content": "# grep -i \"LimitRequestBody\" $CONF",
-  "fix_text": "Step 1) Open $CONF\\nStep 2) Set 'LimitRequestBody 5242880' (5MB).\\nStep 3) Restart Apache.",
-  "payload": {
-    "severity": "medium",
-    "port": [80, 443],
-    "service": ["apache2"],
-    "protocol": ["TCP"],
-    "threat": ["Denial of Service"],
-    "TTP": ["T1499"],
-    "files_checked": ["$CONF"]
-  },
-  "results": [
-    {
-      "phase": "detect",
-      "status": "$DETECT_STATUS",
-      "apache_active": "$APACHE_ACTIVE",
-      "limit_setting": "$detect_val"
+    "date": "$TS",
+    "control_family": ["SC-5", "AC-4"],
+    "check_target": "Web service file upload/download size limit (LimitRequestBody directive)",
+    "discussion": "Good: Apache is not running, or LimitRequestBody is set to a non-zero value.\\nVulnerable: LimitRequestBody is 0 or not set, allowing unlimited uploads that may cause DoS.",
+    "check_content": "grep -i 'LimitRequestBody' /etc/apache2/apache2.conf",
+    "fix_text": "Add 'LimitRequestBody 5242880' (5MB) to $CONF, then restart apache2.",
+    "payload": {
+        "severity": "medium",
+        "port": [80, 443],
+        "service": ["apache2", "httpd"],
+        "protocol": ["TCP"],
+        "threat": ["Denial of Service via unlimited file upload"],
+        "TTP": ["T1499"],
+        "files_checked": ["$CONF"]
     },
-    {
-      "phase": "remediate",
-      "status": "$REMEDIATE_STATUS",
-      "apache_active": "$APACHE_ACTIVE",
-      "limit_setting": "$remediate_val"
-    }
-  ]
+    "results": [
+        {
+            "phase": "detect",
+            "status": "$DETECT_STATUS",
+            "apache_active": "$BF_APACHE_ACTIVE",
+            "limit_request_body": "$BF_LIMIT"
+        },
+        {
+            "phase": "remediate",
+            "status": "$REMEDIATE_STATUS",
+            "apache_active": "$AF_APACHE_ACTIVE",
+            "limit_request_body": "$AF_LIMIT"
+        }
+    ]
 }
 EOF
-    log ""
     log_info "$LOG_FILE"
     log_info "$JSON_FILE"
-    if [ -n "$BACKUP_FILE" ]; then log_info "$BACKUP_FILE"; fi || log_info "$BACKUP_DIR no backup"
+    if [ "$BACKUP_MADE" = "yes" ]; then
+        log_info "$BACKUP_DIR"
+    fi
 }
 
 main() {
