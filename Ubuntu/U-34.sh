@@ -12,9 +12,12 @@ NAMED_CONF="/etc/bind/named.conf.options"
 NAMED_CONF_LOCAL="/etc/bind/named.conf.local"
 
 DNS_ACTIVE="no"
-ZONE_TRANSFER="none"
-DETECT_STATUS="FAIL"
+DETECT_STATUS="PASS"
 REMEDIATE_STATUS="FAIL"
+BACKUP_MADE="no"
+
+BF_ZONE_TRANSFER="N/A"
+AF_ZONE_TRANSFER="N/A"
 
 log_file() {
     local msg="$*"
@@ -31,18 +34,19 @@ log_patched() { echo -e "\033[32m\033[1m[PATCHED] $*\033[0m"; log_file "[PATCHED
 
 backup() {
     local src="$1"
-    local ts base name
-    mkdir -p "$BACKUP_DIR"
+    if [ ! -e "$src" ]; then
+        return
+    fi
+
+    local ts base name backup_path
     ts=$(date '+%Y%m%d_%H%M%S')
     base="$(basename "$src")"
     name="${base}.${ts}.bak"
-    BACKUP_FILE="$BACKUP_DIR/$name"
-    if [ -f "$src" ]; then
-        cp -p -- "$src" "$BACKUP_FILE"
-        log_backup "$src -> $name"
-    else
-        log_backup "$src no backup"
-    fi
+    backup_path="$BACKUP_DIR/$name"
+
+    cp -p -- "$src" "$backup_path"
+    log_backup "$src -> $backup_path"
+    BACKUP_MADE="yes"
 }
 
 init_path() {
@@ -59,40 +63,43 @@ detect() {
     log ""
     log "========================= Detect Result ========================="
 
-    if pgrep -x "named" > /dev/null; then
+    if ps -ef | grep -E "\bnamed\b" | grep -v grep > /dev/null 2>&1 || \
+       { command -v systemctl > /dev/null 2>&1 && \
+         { systemctl is-active named.service 2>/dev/null | grep -Eq "^(active|activating)" || \
+           systemctl is-active bind9.service 2>/dev/null | grep -Eq "^(active|activating)"; }; }; then
         DNS_ACTIVE="yes"
         if [ -f "$NAMED_CONF" ]; then
             if ! grep -qi "allow-transfer" "$NAMED_CONF"; then
-                ZONE_TRANSFER="Not set (Default Allow Any)"
+                BF_ZONE_TRANSFER="Not set (Default Allow Any)"
                 DETECT_STATUS="FAIL"
-                MSG="$ZONE_TRANSFER"
-            
+                MSG="$BF_ZONE_TRANSFER"
+
             elif grep -qiE "allow-transfer.*any" "$NAMED_CONF"; then
-                ZONE_TRANSFER="Allowed any (Vulnerable)"
+                BF_ZONE_TRANSFER="Allowed any (Vulnerable)"
                 DETECT_STATUS="FAIL"
-                MSG="$ZONE_TRANSFER"
-            
+                MSG="$BF_ZONE_TRANSFER"
+
             else
-                ZONE_TRANSFER="Restricted (Safe)"
+                BF_ZONE_TRANSFER="Restricted"
                 DETECT_STATUS="PASS"
-                MSG="$ZONE_TRANSFER"
+                MSG="$BF_ZONE_TRANSFER"
             fi
-            # G4: zone 블록 내 allow-transfer { any } 검사
+            # zone 블록 내 allow-transfer { any } 검사
             if [ "$DETECT_STATUS" = "PASS" ] && [ -f "$NAMED_CONF_LOCAL" ]; then
                 if grep -qiE "allow-transfer[[:space:]]*\{[[:space:]]*any" "$NAMED_CONF_LOCAL"; then
-                    ZONE_TRANSFER="Zone-level allow-transfer { any; } detected"
+                    BF_ZONE_TRANSFER="Zone-level allow-transfer { any; } detected"
                     DETECT_STATUS="FAIL"
-                    MSG="$ZONE_TRANSFER"
+                    MSG="$BF_ZONE_TRANSFER"
                 fi
             fi
         else
-            ZONE_TRANSFER="Config file missing"
+            BF_ZONE_TRANSFER="Config file missing"
             DETECT_STATUS="FAIL"
-            MSG="$ZONE_TRANSFER"
+            MSG="$BF_ZONE_TRANSFER"
         fi
     else
         DNS_ACTIVE="no"
-        ZONE_TRANSFER="N/A"
+        BF_ZONE_TRANSFER="N/A"
         DETECT_STATUS="PASS"
         MSG="DNS service is not active"
     fi
@@ -119,12 +126,19 @@ remediate() {
         DO_REMEDIATE="no"
     else
         read -rp "Proceed with remediation? (Y/n): " answer
-        case "$answer" in [Yy]|"") DO_REMEDIATE="yes" ;; [Nn]) DO_REMEDIATE="no" ;; *) DO_REMEDIATE="yes" ;; esac
+        case "$answer" in
+            [Yy]|"") DO_REMEDIATE="yes" ;;
+            [Nn])    DO_REMEDIATE="no"  ;;
+            *)       DO_REMEDIATE="no"  ;;
+        esac
     fi
-    
-    if [ "$DO_REMEDIATE" == "no" ]; then 
-        log_info "Skipped."
-        REMEDIATE_STATUS="FAIL"
+
+    log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
+
+    if [ "$DO_REMEDIATE" = "no" ]; then
+        log_info "Remediation skipped by user request."
+        REMEDIATE_STATUS="SKIPPED"
+        AF_ZONE_TRANSFER="$BF_ZONE_TRANSFER"
         return 0
     fi
 
@@ -154,90 +168,71 @@ remediate() {
         fi
     fi
 
-    [ -x "$(command -v systemctl)" ] && systemctl restart bind9 2>/dev/null
-    
-    log_info "All remediation actions completed successfully."
+    log_info "NOTE: Restart BIND to apply changes: systemctl restart bind9"
     log ""
     log "======================== Remediate Result ========================"
 
-    RECHECK_FAIL=0
+    local recheck_fail=0
     if ! grep -qi "allow-transfer" "$NAMED_CONF" || grep -qiE "allow-transfer.*any" "$NAMED_CONF"; then
-        RECHECK_FAIL=1
+        recheck_fail=1
     fi
     if [ -f "$NAMED_CONF_LOCAL" ] && grep -qiE "allow-transfer[[:space:]]*\{[^}]*any" "$NAMED_CONF_LOCAL"; then
-        RECHECK_FAIL=1
-    fi
-    if [ "$RECHECK_FAIL" -eq 0 ]; then
-        REMEDIATE_STATUS="PASS"
-        FINAL_MSG="Zone transfer restricted"
-    else
-        REMEDIATE_STATUS="FAIL"
-        FINAL_MSG="Failed to restrict zone transfer"
+        recheck_fail=1
     fi
 
-    if [ "$REMEDIATE_STATUS" = "PASS" ]; then
+    if [ "$recheck_fail" -eq 0 ]; then
+        REMEDIATE_STATUS="PASS"
+        AF_ZONE_TRANSFER="Restricted"
         log_ok "Remediate status: PASS"
-        log_ok "$FINAL_MSG"
+        log_ok "$AF_ZONE_TRANSFER"
     else
+        REMEDIATE_STATUS="FAIL"
+        AF_ZONE_TRANSFER="Failed to restrict zone transfer"
         log_detected "Remediate status: FAIL"
-        log_detected "$FINAL_MSG"
+        log_detected "$AF_ZONE_TRANSFER"
     fi
     log "=================================================================="
 }
 
 write_json() {
-    local detect_val=""
-    local remediate_val=""
-
-    if [ "$DNS_ACTIVE" == "no" ]; then
-        detect_val="N/A"
-        remediate_val="N/A"
-    else
-        detect_val="$ZONE_TRANSFER"
-        if [ "$REMEDIATE_STATUS" == "PASS" ]; then
-            remediate_val="Restricted"
-        else
-            remediate_val="Vulnerable"
-        fi
-    fi
-
     cat > "$JSON_FILE" <<EOF
 {
-  "date": "$TS",
-  "control_family": ["CM-6"],
-  "check_target": "DNS Zone Transfer Restriction",
-  "discussion": "Good: Zone transfer is restricted to authorized servers.\\nVulnerable: Zone transfer is allowed to 'any' or option is missing (Default Allow).",
-  "check_content": "# grep -i \"allow-transfer\" $NAMED_CONF",
-  "fix_text": "Step 1) Open $NAMED_CONF.\\nStep 2) Add or update: allow-transfer { none; };\\nStep 3) Restart BIND service.",
-  "payload": {
-    "severity": "medium",
-    "port": [53],
-    "service": ["bind"],
-    "protocol": ["TCP"],
-    "threat": ["Information Leakage"],
-    "TTP": ["T1590"],
-    "files_checked": ["$NAMED_CONF", "$NAMED_CONF_LOCAL"]
-  },
-  "results": [
-    {
-      "phase": "detect",
-      "status": "$DETECT_STATUS",
-      "dns_active": "$DNS_ACTIVE",
-      "zone_transfer": "$detect_val"
+    "date": "$TS",
+    "control_family": ["CM-6"],
+    "check_target": "DNS Zone Transfer restriction (allow-transfer)",
+    "discussion": "Good: DNS is not running, or allow-transfer is restricted to specific hosts.\\nVulnerable: allow-transfer allows any host, enabling full zone data enumeration.",
+    "check_content": "grep -i 'allow-transfer' /etc/bind/named.conf.options\\ngrep -i 'allow-transfer' /etc/bind/named.conf.local",
+    "fix_text": "Add 'allow-transfer { none; };' in options block of /etc/bind/named.conf.options, then restart bind9.",
+    "payload": {
+        "severity": "medium",
+        "port": [53],
+        "service": ["bind9", "named"],
+        "protocol": ["TCP"],
+        "threat": ["DNS zone data enumeration via unauthorized zone transfer"],
+        "TTP": ["T1590"],
+        "files_checked": ["$NAMED_CONF", "$NAMED_CONF_LOCAL"]
     },
-    {
-      "phase": "remediate",
-      "status": "$REMEDIATE_STATUS",
-      "dns_active": "$DNS_ACTIVE",
-      "zone_transfer": "$remediate_val"
-    }
-  ]
+    "results": [
+        {
+            "phase": "detect",
+            "status": "$DETECT_STATUS",
+            "dns_active": "$DNS_ACTIVE",
+            "zone_transfer": "$BF_ZONE_TRANSFER"
+        },
+        {
+            "phase": "remediate",
+            "status": "$REMEDIATE_STATUS",
+            "dns_active": "$DNS_ACTIVE",
+            "zone_transfer": "$AF_ZONE_TRANSFER"
+        }
+    ]
 }
 EOF
-    log ""
     log_info "$LOG_FILE"
     log_info "$JSON_FILE"
-    if [ -n "$BACKUP_FILE" ]; then log_info "$BACKUP_FILE"; fi || log_info "$BACKUP_DIR no backup"
+    if [ "$BACKUP_MADE" = "yes" ]; then
+        log_info "$BACKUP_DIR"
+    fi
 }
 
 main() {
