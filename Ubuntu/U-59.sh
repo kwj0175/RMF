@@ -1,16 +1,19 @@
 #!/bin/bash
-# U-59: 숨겨진 파일 및 디렉터리 검색 및 제거
+# U-59: 숨겨진 파일 및 디렉터리 검색 및 제거 — 관리자 직접 점검 필요 (자동 탐지 불가)
 
 TS="$(date '+%Y-%m-%dT%H:%M:%S%z')"
 DIR="$(cd "$(dirname "$0")" && pwd)"
 LOG_FILE="$DIR/logs/U-59.log"
 JSON_FILE="$DIR/results/U-59.json"
 
-HIDDEN_FILES=()
-HIDDEN_COUNT=0
+DETECT_STATUS="N/A"
+REMEDIATE_STATUS="N/A"
 
-DETECT_STATUS="SKIPPED"
-REMEDIATE_STATUS="SKIPPED"
+# ==============================================================================
+
+init_path() {
+    mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")"
+}
 
 log_file() {
     local msg="$*"
@@ -19,49 +22,31 @@ log_file() {
 }
 
 log()          { echo -e "$*"; log_file "$*"; }
-log_info()     { echo -e "\033[37m[INFO] $*\033[0m";           log_file "[INFO] $*"; }
-log_ok()       { echo -e "\033[32m\033[1m[OK] $*\033[0m";      log_file "[OK] $*"; }
+log_info()     { echo -e "\033[37m[INFO] $*\033[0m";            log_file "[INFO] $*"; }
+log_ok()       { echo -e "\033[32m\033[1m[OK] $*\033[0m";       log_file "[OK] $*"; }
 log_detected() { echo -e "\033[33m\033[1m[DETECTED] $*\033[0m"; log_file "[DETECTED] $*"; }
-log_error()    { echo -e "\033[31m\033[1m[ERROR] $*\033[0m";   log_file "[ERROR] $*"; }
 
-init_path() {
-    mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$JSON_FILE")"
-}
+# ==============================================================================
 
 detect() {
     log "============================================================="
-    log "    [U-59] Hidden Files and Directories Search               "
+    log "\t\t[U-59] Hidden Files and Directories Search"
     log "============================================================="
-    log_info "$(date '+%Y-%m-%dT%H:%M:%S%z')"
-    log_info "assessment target: /"
-    log_info "Scanning for hidden files (this may take a moment)..."
+    log_info "Time: $TS"
+    log_info "This item cannot be automatically assessed."
+    log_info "Whether a hidden file is unnecessary or suspicious requires administrator judgment."
 
-    mapfile -t HIDDEN_FILES < <(
-        find / -xdev \
-            \( -path "$DIR/logs" -o -path "$DIR/results" \) -prune \
-            -o -type f -name ".*" -print 2>/dev/null \
-        | grep -vE '^(/proc|/sys|/dev|/run)' \
-        | sort || true
-    )
+    log "\n================== Administrator Checklist =================="
+    log_info "Search for hidden files and directories:"
+    log_info "  # find / -xdev -name '.*' -type f 2>/dev/null"
+    log_info "  # find / -xdev -name '.*' -type d 2>/dev/null"
+    log_info "Review each result and remove unnecessary or suspicious files:"
+    log_info "  # rm -f <hidden_file>"
 
-    HIDDEN_COUNT="${#HIDDEN_FILES[@]}"
-
-    log ""
-    log "====================== Detect Result ========================"
-    log_info "Detect status: SKIPPED (administrator review required)"
-    log_info "Hidden files found: $HIDDEN_COUNT"
-    log_info "--- Found files (review each for necessity) ---"
-    if [ "$HIDDEN_COUNT" -gt 0 ]; then
-        printf '%s\n' "${HIDDEN_FILES[@]}" | while IFS= read -r f; do
-            log_detected "  $f"
-        done
-    else
-        log_ok "No hidden files found."
-    fi
-    log_info "--- End of list ---"
-    log_info "Please review the log file and remove unnecessary or suspicious files manually."
-    log_info "Dashboard: check items with status SKIPPED for administrator action."
-    log "============================================================="
+    log "\n======================= Detect Result ======================="
+    log_detected "Detect Status: N/A"
+    log_detected "This item requires direct inspection and judgment by an administrator."
+    log "=============================================================\n"
 }
 
 write_json() {
@@ -70,9 +55,9 @@ write_json() {
     "date": "$TS",
     "control_family": ["SI-3", "CM-6"],
     "check_target": "Hidden files and directories search and removal",
-    "discussion": "Compliant: No unnecessary or suspicious hidden files exist. Vulnerable: Unnecessary or suspicious hidden files are present and left unaddressed.",
-    "check_content": "Search for hidden files (names starting with '.') across the filesystem\n# find / -xdev -type f -name '.*' 2>/dev/null",
-    "fix_text": "Administrator must manually review the log file and remove unnecessary or suspicious hidden files.\n# rm -f <hidden_file>",
+    "discussion": "Compliant: Unnecessary or suspicious hidden files and directories have been deleted. Vulnerable: Unnecessary or suspicious hidden files and directories are left unaddressed.",
+    "check_content": "# find / -xdev -name '.*' -type f 2>/dev/null\n# find / -xdev -name '.*' -type d 2>/dev/null",
+    "fix_text": "Review each hidden file and remove unnecessary or suspicious ones.\n# rm -f <hidden_file>",
     "payload": {
         "severity": "low",
         "port": [],
@@ -86,25 +71,24 @@ write_json() {
         {
             "phase": "detect",
             "status": "$DETECT_STATUS",
-            "note": "Administrator review required. Hidden files found: $HIDDEN_COUNT. Check the log file for the full list."
+            "note": "Administrator must manually search for and review hidden files. Use: find / -xdev -name '.*' 2>/dev/null"
         },
         {
             "phase": "remediate",
             "status": "$REMEDIATE_STATUS",
-            "note": "Manual remediation required. Administrator must determine which hidden files are unnecessary or suspicious and remove them."
+            "note": "Administrator must determine which hidden files are unnecessary or suspicious and remove them manually."
         }
     ]
 }
 EOF
-    log ""
-    log_info "$LOG_FILE"
-    log_info "$JSON_FILE"
 }
 
 main() {
     init_path
     detect
     write_json
+    log_info "Log:    $LOG_FILE"
+    log_info "Result: $JSON_FILE"
 }
 
 main
