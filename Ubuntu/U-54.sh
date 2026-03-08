@@ -6,6 +6,8 @@ _AUTO_ARG="${1:-}"
 LOG_FILE="$DIR/logs/U-54.log"
 JSON_FILE="$DIR/results/U-54.json"
 BACKUP_DIR="$DIR/backup/U-54"
+BACKUP_FILE=""
+BACKUP_MADE="no"
 
 TMOUT_FILE="/etc/profile.d/tmout.sh"
 TMOUT_SET="yes"
@@ -58,6 +60,7 @@ backup() {
     if [ -f "$src" ]; then
         cp -p -- "$src" "$BACKUP_FILE"
         log_backup "$src -> $name"
+        BACKUP_MADE="yes"
     else
         log_backup "$src no backup"
     fi
@@ -158,7 +161,7 @@ remediate() {
         case "$answer" in
             [Yy]|"") DO_REMEDIATE="yes" ;;
             [Nn])    DO_REMEDIATE="no"  ;;
-            *)       DO_REMEDIATE="yes" ;;
+            *)       DO_REMEDIATE="no"  ;;
         esac
     fi
 
@@ -167,6 +170,10 @@ remediate() {
     if [ "$DO_REMEDIATE" == "no" ]; then
         log_info "Remediation skipped by user request."
         REMEDIATE_STATUS="SKIPPED"
+        log "\n===================== Remediate Result ======================"
+        log_info "Remediate Status: $REMEDIATE_STATUS"
+        log_info "Session timeout setting: $TMOUT_SET"
+        log "=============================================================\n"
         return
     fi
 
@@ -211,10 +218,6 @@ EOF
         log_ok "Session timeout setting: $TMOUT_SET"
     fi
     log "=============================================================\n"
-
-    log_info $LOG_FILE
-    log_info $JSON_FILE
-    log_info $BACKUP_FILE
 }
 
 write_json() {
@@ -239,15 +242,15 @@ write_json() {
     {
       "phase": "detect",
       "status": "$DETECT_STATUS",
-      "BF_file_exists": "$BF_FILE_EXISTS",
-      "BF_tmout_value": "$BF_TMOUT_VALUE",
-      "BF_export_configured": "$BF_EXPORT_CONFIGURED",
-      "BF_max_allowed": $MAX_TMOUT
+      "file_exists": "$BF_FILE_EXISTS",
+      "tmout_value": "$BF_TMOUT_VALUE",
+      "export_configured": "$BF_EXPORT_CONFIGURED",
+      "max_allowed": $MAX_TMOUT
     },
     {
       "phase": "remediate",
       "status": "$REMEDIATE_STATUS",
-      "AF_tmout_configured": "$TMOUT_SET"
+      "tmout_configured": "$TMOUT_SET"
     }
   ]
 }
@@ -259,6 +262,9 @@ main() {
     detect
     remediate
     write_json
+    log_info "Log:    $LOG_FILE"
+    log_info "Result: $JSON_FILE"
+    [ "$BACKUP_MADE" = "yes" ] && log_info "Backup: $BACKUP_FILE"
 }
 
 main
