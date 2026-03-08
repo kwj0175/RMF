@@ -5,6 +5,8 @@ _AUTO_ARG="${1:-}"
 LOG_FILE="$DIR/logs/U-56.log"
 JSON_FILE="$DIR/results/U-56.json"
 BACKUP_DIR="$DIR/backup/U-56"
+BACKUP_FILE=""
+BACKUP_MADE="no"
 
 DETECT_STATUS="PASS"
 REMEDIATE_STATUS="FAIL"
@@ -54,6 +56,7 @@ backup() {
   if [ -f "$src" ]; then
       cp -p -- "$src" "$BACKUP_FILE"
       log_backup "$src -> $name"
+      BACKUP_MADE="yes"
   else
       log_backup "$src no backup"
   fi
@@ -133,7 +136,7 @@ remediate() {
       case "$answer" in
           [Yy]|"") DO_REMEDIATE="yes" ;;
           [Nn])    DO_REMEDIATE="no"  ;;
-          *)       DO_REMEDIATE="yes" ;;
+          *)       DO_REMEDIATE="no"  ;;
       esac
   fi
 
@@ -142,6 +145,10 @@ remediate() {
   if [ "$DO_REMEDIATE" == "no" ]; then
       log_info "Remediation skipped by user request."
       REMEDIATE_STATUS="SKIPPED"
+      log "\n===================== Remediate Result ======================"
+      log_info "Remediate Status: $REMEDIATE_STATUS"
+      log_info "UMASK setting: $UMASK_SETTING"
+      log "=============================================================\n"
       return
   fi
 
@@ -177,10 +184,6 @@ remediate() {
     log_ok "UMASK setting: $UMASK_SETTING"
   fi
   log "=============================================================\n"
-
-  log_info $LOG_FILE
-  log_info $JSON_FILE
-  log_info $BACKUP_FILE
 }
 
 write_json() {
@@ -204,14 +207,14 @@ write_json() {
   "results": [
     {
       "phase": "detect",
-      "status": "$BF_DETECT_STATUS",
-      "BF_umask_value": "$BF_UMASK_VALUE",
-      "BF_umask_status": "$BF_UMASK_SETTING"
+      "status": "$DETECT_STATUS",
+      "umask_value": "$BF_UMASK_VALUE",
+      "umask_status": "$BF_UMASK_SETTING"
     },
     {
       "phase": "remediate",
       "status": "$REMEDIATE_STATUS",
-      "AF_umask_status": "$UMASK_SETTING"
+      "umask_status": "$UMASK_SETTING"
     }
   ]
 }
@@ -223,6 +226,9 @@ main() {
   detect
   remediate
   write_json
+  log_info "Log:    $LOG_FILE"
+  log_info "Result: $JSON_FILE"
+  [ "$BACKUP_MADE" = "yes" ] && log_info "Backup: $BACKUP_FILE"
 }
 
 main
