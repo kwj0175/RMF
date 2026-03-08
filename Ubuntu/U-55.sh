@@ -5,6 +5,8 @@ _AUTO_ARG="${1:-}"
 LOG_FILE="$DIR/logs/U-55.log"
 JSON_FILE="$DIR/results/U-55.json"
 BACKUP_DIR="$DIR/backup/U-55"
+BACKUP_FILE=""
+BACKUP_MADE="no"
 
 DETECT_STATUS="PASS"
 REMEDIATE_STATUS="FAIL"
@@ -51,6 +53,7 @@ backup() {
   if [ -f "$src" ]; then
       cp -p -- "$src" "$BACKUP_FILE"
       log_backup "$src -> $name"
+      BACKUP_MADE="yes"
   else
       log_backup "$src no backup"
   fi
@@ -79,17 +82,15 @@ detect() {
 
     OWNER_AFTER="$OWNER_BEFORE"
     PERM_AFTER="$PERM_BEFORE"
-}
 
-detect_result() {
     log "\n======================= Detect Result ======================="
     if [[ "$DETECT_STATUS" == "FAIL" ]]; then
-        log_detected "Detect status: $DETECT_STATUS"
+        log_detected "Detect Status: $DETECT_STATUS"
         log_detected "hosts.lpd file exist: $FILE_EXIST"
         log_detected "hosts.lpd owner: $OWNER_BEFORE"
         log_detected "hosts.lpd permission: $PERM_BEFORE"
     else
-        log_ok "Detect status: $DETECT_STATUS"
+        log_ok "Detect Status: $DETECT_STATUS"
         log_ok "hosts.lpd file exist: $FILE_EXIST"
         log_ok "hosts.lpd owner: $OWNER_BEFORE"
         log_ok "hosts.lpd permission: $PERM_BEFORE"
@@ -113,7 +114,7 @@ remediate() {
         case "$answer" in
             [Yy]|"") DO_REMEDIATE="yes" ;;
             [Nn])    DO_REMEDIATE="no"  ;;
-            *)       DO_REMEDIATE="yes" ;;
+            *)       DO_REMEDIATE="no"  ;;
         esac
     fi
 
@@ -121,6 +122,12 @@ remediate() {
 
     if [ "$DO_REMEDIATE" == "no" ]; then
         log_info "Remediation skipped by user request."
+        REMEDIATE_STATUS="SKIPPED"
+        log "\n===================== Remediate Result ======================"
+        log_info "Remediate Status: $REMEDIATE_STATUS"
+        log_info "hosts.lpd owner: $OWNER_BEFORE"
+        log_info "hosts.lpd permission: $PERM_BEFORE"
+        log "=============================================================\n"
         return
     fi
 
@@ -156,9 +163,6 @@ remediate() {
         log_detected "hosts.lpd permission: $PERM_AFTER"
     fi
     log "=============================================================\n"
-    log_info $LOG_FILE
-    log_info $JSON_FILE
-    log_info $BACKUP_FILE
 }
 
 write_json() {
@@ -183,16 +187,16 @@ write_json() {
     {
         "phase": "detect",
         "status": "$DETECT_STATUS",
-        "hosts.lpd file exist": "$FILE_EXIST",
-        "hosts.lpd owner": "$OWNER_BEFORE",
-        "hosts.lpd permission": "$PERM_BEFORE"
+        "file_exist": "$FILE_EXIST",
+        "owner": "$OWNER_BEFORE",
+        "permission": "$PERM_BEFORE"
     },
     {
         "phase": "remediate",
         "status": "$REMEDIATE_STATUS",
-        "hosts.lpd file exist": "$FILE_EXIST",
-        "hosts.lpd owner": "$OWNER_AFTER",
-        "hosts.lpd permission": "$PERM_AFTER"
+        "file_exist": "$FILE_EXIST",
+        "owner": "$OWNER_AFTER",
+        "permission": "$PERM_AFTER"
     }
   ]
 }
@@ -202,9 +206,11 @@ EOF
 main() {
     init_path
     detect
-    detect_result
     remediate
     write_json
+    log_info "Log:    $LOG_FILE"
+    log_info "Result: $JSON_FILE"
+    [ "$BACKUP_MADE" = "yes" ] && log_info "Backup: $BACKUP_FILE"
 }
 
 main
