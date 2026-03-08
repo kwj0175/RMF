@@ -5,6 +5,8 @@ _AUTO_ARG="${1:-}"
 LOG_FILE="$DIR/logs/U-58.log"
 JSON_FILE="$DIR/results/U-58.json"
 BACKUP_DIR="$DIR/backup/U-58"
+BACKUP_FILE=""
+BACKUP_MADE="no"
 
 PASSWD_FILE="/etc/passwd"
 VULNERABLE_USERS=()
@@ -52,6 +54,7 @@ backup() {
   if [ -f "$src" ]; then
       cp -p -- "$src" "$BACKUP_FILE"
       log_backup "$src -> $name"
+      BACKUP_MADE="yes"
   else
       log_backup "$src no backup"
   fi
@@ -111,7 +114,7 @@ remediate() {
       case "$answer" in
           [Yy]|"") DO_REMEDIATE="yes" ;;
           [Nn])    DO_REMEDIATE="no"  ;;
-          *)       DO_REMEDIATE="yes" ;;
+          *)       DO_REMEDIATE="no"  ;;
       esac
   fi
 
@@ -119,9 +122,19 @@ remediate() {
 
   if [ "$DO_REMEDIATE" == "no" ]; then
       log_info "Remediation skipped by user request."
+      REMEDIATE_STATUS="SKIPPED"
+      BF_REMEDIATE_USERS_STR="$BF_DETECT_USERS"
+      log "\n===================== Remediate Result ======================"
+      log_info "Remediate Status: $REMEDIATE_STATUS"
+      printf '%s\n' "${VULNERABLE_USERS[@]}" | while IFS= read -r f; do
+          log_info "Users without a home directory: $f"
+      done
+      log "=============================================================\n"
       return
   fi
   backup "$PASSWD_FILE"
+
+  CREATED_HOMES=()   # 성공적으로 생성된 홈 디렉터리 목록
 
   for user_info in "${VULNERABLE_USERS[@]}"; do
     IFS=: read -r username uid gid homedir shell <<< "$user_info"
@@ -131,7 +144,6 @@ remediate() {
       NEW_HOME="/home/$username"
       if ! usermod -d "$NEW_HOME" "$username" 2>/dev/null; then
         log_error "Failed to update home field in passwd: $username"
-        REMEDIATE_STATUS="FAIL"
         BF_REMEDIATE_USERS+=("$user_info")
         continue
       fi
@@ -151,7 +163,8 @@ remediate() {
         fi
 
         if [ -d "$NEW_HOME" ]; then
-            log_patched "HOME directory create success: $NEW_HOME"
+            log_patched "HOME directory created: $username -> $NEW_HOME"
+            CREATED_HOMES+=("$username:$NEW_HOME")
         else
             log_error "Directory verification failed: $NEW_HOME"
             BF_REMEDIATE_USERS+=("$user_info")
@@ -166,23 +179,29 @@ remediate() {
     REMEDIATE_STATUS="PASS"
   fi
 
+  BF_REMEDIATE_USERS_STR=$(IFS=,; printf '%s' "${BF_REMEDIATE_USERS[*]}")
+
   log "\n===================== Remediate Result ======================"
-    if [[ "$REMEDIATE_STATUS" == "FAIL" ]]; then
-        log_detected "Remediate status: $REMEDIATE_STATUS"
-        printf '%s\n' "${BF_REMEDIATE_USERS[@]}" | while IFS= read -r f; do
-            log_detected "Users without a home directory: $f"
-        done
-    else
-        log_ok "Remediate status: $REMEDIATE_STATUS"
-        log_ok "Users without a home directory: None"
-    fi
-    log "=============================================================\n"
+  if [[ "$REMEDIATE_STATUS" == "FAIL" ]]; then
+      log_detected "Remediate Status: $REMEDIATE_STATUS"
+  else
+      log_ok "Remediate Status: $REMEDIATE_STATUS"
+  fi
 
-    BF_REMEDIATE_USERS_STR=$(IFS=,; printf '%s' "${BF_REMEDIATE_USERS[*]}")
+  if [ "${#CREATED_HOMES[@]}" -gt 0 ]; then
+      log_info "Created home directories:"
+      for entry in "${CREATED_HOMES[@]}"; do
+          log_patched "  ${entry%%:*} -> ${entry#*:}"
+      done
+  fi
 
-    log_info $LOG_FILE
-    log_info $JSON_FILE
-    log_info $BACKUP_FILE
+  if [ "${#BF_REMEDIATE_USERS[@]}" -gt 0 ]; then
+      log_info "Failed to create home directories:"
+      for entry in "${BF_REMEDIATE_USERS[@]}"; do
+          log_detected "  ${entry%%:*}"
+      done
+  fi
+  log "=============================================================\n"
 }
 
 write_json() {
@@ -207,12 +226,13 @@ cat > "$JSON_FILE" <<EOF
         {
             "phase": "detect",
             "status": "$DETECT_STATUS",
-            "BF_users_missing_homedir": "$BF_DETECT_USERS"
+            "users_missing_homedir": "$BF_DETECT_USERS"
         },
         {
             "phase": "remediate",
             "status": "$REMEDIATE_STATUS",
-            "AF_users_missing_homedir": "$BF_REMEDIATE_USERS_STR"
+            "users_missing_homedir": "$BF_REMEDIATE_USERS_STR",
+            "created_homedirs": "$(IFS=','; echo "${CREATED_HOMES[*]}")"
         }
     ]
 }
@@ -224,6 +244,9 @@ main() {
   detect
   remediate
   write_json
+  log_info "Log:    $LOG_FILE"
+  log_info "Result: $JSON_FILE"
+  [ "$BACKUP_MADE" = "yes" ] && log_info "Backup: $BACKUP_FILE"
 }
 
 main
