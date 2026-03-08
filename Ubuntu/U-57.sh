@@ -5,6 +5,8 @@ _AUTO_ARG="${1:-}"
 LOG_FILE="$DIR/logs/U-57.log"
 JSON_FILE="$DIR/results/U-57.json"
 BACKUP_DIR="$DIR/backup/U-57"
+BACKUP_FILE=""
+BACKUP_MADE="no"
 
 PASSWD_FILE="/etc/passwd"
 DETECTED_HOMES=()
@@ -51,6 +53,7 @@ backup() {
   if [ -f "$src" ]; then
       cp -p -- "$src" "$BACKUP_FILE"
       log_backup "$src -> $name"
+      BACKUP_MADE="yes"
   else
       log_backup "$src no backup"
   fi
@@ -181,7 +184,7 @@ remediate() {
         case "$answer" in
             [Yy]|"") DO_REMEDIATE="yes" ;;
             [Nn])    DO_REMEDIATE="no"  ;;
-            *)       DO_REMEDIATE="yes" ;;
+            *)       DO_REMEDIATE="no"  ;;
         esac
     fi
 
@@ -189,10 +192,17 @@ remediate() {
 
     if [ "$DO_REMEDIATE" == "no" ]; then
         log_info "Remediation skipped by user request."
+        REMEDIATE_STATUS="SKIPPED"
+        BF_REMEDIATE_HOMES_STR="$BF_DETECT_HOMES_STR"
+        log "\n===================== Remediate Result ======================"
+        log_info "Remediate Status: $REMEDIATE_STATUS"
+        printf '%s\n' "${DETECTED_HOMES[@]}" | while IFS= read -r f; do
+            log_info "Vulnerable home directory: $f"
+        done
+        log "=============================================================\n"
         return
     fi
 
-    backup "$PASSWD_FILE"
     fix_one_home
 
     if [ "${#DETECTED_HOMES[@]}" -eq 0 ]; then
@@ -214,10 +224,6 @@ remediate() {
         log_ok "Detected home directory: None"
     fi
     log "=============================================================\n"
-
-    log_info $LOG_FILE
-    log_info $JSON_FILE
-    log_info $BACKUP_FILE
 }
 
 write_json() {
@@ -241,13 +247,13 @@ cat > "$JSON_FILE" <<EOF
     "results": [
         {
             "phase": "detect",
-            "status": "$BF_DETECT_STATUS",
-            "BF_vuln_home_dirs": "$BF_DETECT_HOMES_STR"
+            "status": "$DETECT_STATUS",
+            "vuln_home_dirs": "$BF_DETECT_HOMES_STR"
         },
         {
             "phase": "remediate",
             "status": "$REMEDIATE_STATUS",
-            "AF_remaining_vuln_dirs": "$BF_REMEDIATE_HOMES_STR"
+            "remaining_vuln_dirs": "$BF_REMEDIATE_HOMES_STR"
         }
     ]
 }
@@ -259,6 +265,9 @@ main() {
     detect
     remediate
     write_json
+    log_info "Log:    $LOG_FILE"
+    log_info "Result: $JSON_FILE"
+    [ "$BACKUP_MADE" = "yes" ] && log_info "Backup: $BACKUP_FILE"
 }
 
 main
