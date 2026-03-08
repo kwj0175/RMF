@@ -162,6 +162,7 @@ remediate() {
   fi
 
   REMAINING_VULN_COUNT=0
+  REMAINING_VULN_ACCOUNTS=()
   for account in "${VULNERABLE[@]}"; do
     if grep -q "^${account}:" "$PASSWD_FILE"; then
       shell=$(grep "^${account}:" "$PASSWD_FILE" | cut -d: -f7)
@@ -169,6 +170,7 @@ remediate() {
         [ "$shell" != "/sbin/nologin" ] && \
         [ "$shell" != "/usr/sbin/nologin" ]; then
         ((REMAINING_VULN_COUNT++))
+        REMAINING_VULN_ACCOUNTS+=("$account")
       fi
     fi
   done
@@ -208,13 +210,15 @@ write_json() {
       "phase": "detect",
       "status": "$DETECT_STATUS",
       "total_accounts": ${#ACCOUNTS[@]},
-      "vulnerable_count": ${#VULNERABLE[@]}
+      "vulnerable_count": ${#VULNERABLE[@]},
+      "vulnerable_accounts": "$(IFS=','; echo "${VULNERABLE[*]}")"
     },
     {
       "phase": "remediate",
       "status": "$REMEDIATE_STATUS",
       "total_accounts": ${#ACCOUNTS[@]},
       "vulnerable_count": ${REMAINING_VULN_COUNT:-0},
+      "vulnerable_accounts": "$(IFS=','; echo "${REMAINING_VULN_ACCOUNTS[*]}")",
       "success_count": ${SUCCESS_COUNT:-0},
       "fail_count": ${FAIL_COUNT:-0}
     }
