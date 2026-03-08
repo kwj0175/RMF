@@ -5,6 +5,8 @@ _AUTO_ARG="${1:-}"
 LOG_FILE="$DIR/logs/U-60.log"
 JSON_FILE="$DIR/results/U-60.json"
 BACKUP_DIR="$DIR/backup/U-60"
+BACKUP_FILE=""
+BACKUP_MADE="no"
 
 DETECT_STATUS="PASS"
 REMEDIATE_STATUS="FAIL"
@@ -93,6 +95,7 @@ backup_u60_configs() {
 
     tar -czf "$BACKUP_FILE" --ignore-failed-read --absolute-names "${targets[@]}" 2>/dev/null
     log_backup "backup bundle -> $(basename "$BACKUP_FILE")"
+    BACKUP_MADE="yes"
 }
 
 is_systemd_env() {
@@ -419,7 +422,7 @@ remediate() {
         case "$answer" in
             [Yy]|"") DO_REMEDIATE="yes" ;;
             [Nn])    DO_REMEDIATE="no"  ;;
-            *)       DO_REMEDIATE="yes" ;;
+            *)       DO_REMEDIATE="no"  ;;
         esac
     fi
 
@@ -427,6 +430,14 @@ remediate() {
 
     if [ "$DO_REMEDIATE" == "no" ]; then
         log_info "Remediation skipped by user request."
+        REMEDIATE_STATUS="SKIPPED"
+        log "\n===================== Remediate Result ======================"
+        log_info "Remediate Status: $REMEDIATE_STATUS"
+        log_info "SSH active: $SSH_ACTIVE"
+        log_info "Telnet installed: $TELNET_INSTALLED (active: $TELNET_ACTIVE)"
+        log_info "Rservices installed: $RSERVICES_INSTALLED (active: $RSERVICES_ACTIVE)"
+        log_info "FTP installed: $FTP_INSTALLED (active: $FTP_ACTIVE)"
+        log "=============================================================\n"
         return
     fi
 
@@ -442,7 +453,7 @@ remediate() {
     TELNET_PKGS=( "telnetd" "inetutils-telnetd" "telnet-server" )
     RSERVICES_PKGS=( "rsh-server" "rsh" "rsh-redone-server" "rexec" "rlogin" )
     FTP_PKGS=( "vsftpd" "proftpd" "proftpd-basic" "pure-ftpd" )
-    INETD_PKGS=( "xinetd" "inetd" "openbsd-inetd" )
+    INETD_PKGS=( "xinetd" "inetd" "openbsd-inetd" "inetutils-inetd" )
 
     if is_systemd_env; then
         systemctl_apply_if_present stop \
@@ -461,6 +472,8 @@ remediate() {
     for p in "${RSERVICES_PKGS[@]}"; do pkg_remove_one "$mgr" "$p"; done
     for p in "${FTP_PKGS[@]}"; do pkg_remove_one "$mgr" "$p"; done
     for p in "${INETD_PKGS[@]}"; do pkg_remove_one "$mgr" "$p"; done
+
+    "$SYSTEMCTL_BIN" daemon-reload 2>/dev/null || true
 
     if [ "$SSH_ACTIVE" != "$ACTIVE_YES" ]; then
         pkg_install_one "$mgr" "openssh-server" || log_error "failed to install openssh-server"
@@ -521,10 +534,6 @@ remediate() {
         log_ok "FTP installed: $FTP_INSTALLED (active: $FTP_ACTIVE)"
     fi
     log "=============================================================\n"
-
-    log_info $LOG_FILE
-    log_info $JSON_FILE
-    log_info $BACKUP_FILE
 }
 
 write_json() {
@@ -549,26 +558,26 @@ write_json() {
         {
             "phase": "detect",
             "status": "$DETECT_STATUS",
-            "Remote service use": "$REMOTE",
-            "SSH active": "$SSH_ACTIVE",
-            "Telnet installed": "$TELNET_INSTALLED",
-            "Telnet active": "$TELNET_ACTIVE",
-            "Rservices installed": "$RSERVICES_INSTALLED",
-            "Rservices active": "$RSERVICES_ACTIVE",
-            "FTP installed": "$FTP_INSTALLED",
-            "FTP active": "$FTP_ACTIVE"
+            "remote_service_use": "$REMOTE",
+            "ssh_active": "$SSH_ACTIVE",
+            "telnet_installed": "$TELNET_INSTALLED",
+            "telnet_active": "$TELNET_ACTIVE",
+            "rservices_installed": "$RSERVICES_INSTALLED",
+            "rservices_active": "$RSERVICES_ACTIVE",
+            "ftp_installed": "$FTP_INSTALLED",
+            "ftp_active": "$FTP_ACTIVE"
         },
         {
             "phase": "remediate",
             "status": "$REMEDIATE_STATUS",
-            "Remote service use": "$REMOTE",
-            "SSH active": "$SSH_ACTIVE",
-            "Telnet installed": "$TELNET_INSTALLED",
-            "Telnet active": "$TELNET_ACTIVE",
-            "Rservices installed": "$RSERVICES_INSTALLED",
-            "Rservices active": "$RSERVICES_ACTIVE",
-            "FTP installed": "$FTP_INSTALLED",
-            "FTP active": "$FTP_ACTIVE"
+            "remote_service_use": "$REMOTE",
+            "ssh_active": "$SSH_ACTIVE",
+            "telnet_installed": "$TELNET_INSTALLED",
+            "telnet_active": "$TELNET_ACTIVE",
+            "rservices_installed": "$RSERVICES_INSTALLED",
+            "rservices_active": "$RSERVICES_ACTIVE",
+            "ftp_installed": "$FTP_INSTALLED",
+            "ftp_active": "$FTP_ACTIVE"
         }
     ]
 }
@@ -580,6 +589,9 @@ main() {
     detect
     remediate
     write_json
+    log_info "Log:    $LOG_FILE"
+    log_info "Result: $JSON_FILE"
+    [ "$BACKUP_MADE" = "yes" ] && log_info "Backup: $BACKUP_FILE"
 }
 
 main
