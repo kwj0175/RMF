@@ -5,6 +5,8 @@ _AUTO_ARG="${1:-}"
 LOG_FILE="$DIR/logs/U-53.log"
 JSON_FILE="$DIR/results/U-53.json"
 BACKUP_DIR="$DIR/backup/U-53"
+BACKUP_FILE=""
+BACKUP_MADE="no"
 
 PASSWD_FILE="/etc/passwd"
 ACCOUNTS=("daemon" "bin" "sys" "adm" "listen" "nobody" "nobody4" "noaccess" "diag" "operator" "games" "gopher")
@@ -50,6 +52,7 @@ backup() {
   if [ -f "$src" ]; then
       cp -p -- "$src" "$BACKUP_FILE"
       log_backup "$src -> $name"
+      BACKUP_MADE="yes"
   else
       log_backup "$src no backup"
   fi
@@ -65,22 +68,16 @@ detect() {
   log_info $TS
   log_info "assessment file: $PASSWD_FILE"
 
-  FIRST_ACCOUNT=true
-
   for account in "${ACCOUNTS[@]}"; do
-      FIRST_ACCOUNT=false
-      
       # 계정 존재 여부 확인
-      if grep -q "^${account}:" $PASSWD_FILE; then
-          # shell 경로 추출
-          shell=$(grep "^${account}:" $PASSWD_FILE | cut -d: -f7)
-          uid=$(grep "^${account}:" $PASSWD_FILE | cut -d: -f3)
-          
-          # 취약 여부 판단
+      if grep -q "^${account}:" "$PASSWD_FILE"; then
+          shell=$(grep "^${account}:" "$PASSWD_FILE" | cut -d: -f7)
+          uid=$(grep "^${account}:" "$PASSWD_FILE" | cut -d: -f3)
+
           if [ "$shell" != "/bin/false" ] && \
-            [ "$shell" != "/sbin/nologin" ] && \
-            [ "$shell" != "/usr/sbin/nologin" ]; then
-              log_info "$account (UID: $uid) → $shell"
+             [ "$shell" != "/sbin/nologin" ] && \
+             [ "$shell" != "/usr/sbin/nologin" ]; then
+              log_detected "$account (UID: $uid) → $shell"
               VULNERABLE+=("$account")
           else
               log_info "$account (UID: $uid) → $shell"
@@ -96,11 +93,11 @@ detect() {
 
   log "\n======================= Detect Result ======================="
   if [[ "$DETECT_STATUS" == "FAIL" ]]; then
-    log_detected "Detect status: $DETECT_STATUS"
-    log_detected "Vulnerable accounts: ${#VULNERABLE[@]}"
+      log_detected "Detect Status: $DETECT_STATUS"
+      log_detected "Vulnerable accounts (${#VULNERABLE[@]}): $(IFS=','; echo "${VULNERABLE[*]}")"
   else
-    log_ok "Detect status: $DETECT_STATUS"
-    log_ok "Vulnerable accounts: ${#VULNERABLE[@]}"
+      log_ok "Detect Status: $DETECT_STATUS"
+      log_ok "Vulnerable accounts: 0"
   fi
   log "=============================================================\n"
 }
@@ -109,7 +106,7 @@ remediate() {
   DO_REMEDIATE="no"
   SUCCESS_COUNT=0
   FAIL_COUNT=0
-  FIRST_CHANGE=true
+  REMAINING_VULN_COUNT=0
 
   if [ "$DETECT_STATUS" != "FAIL" ]; then
     log_info "Not vulnerable. Remediation skipped."
@@ -126,7 +123,7 @@ remediate() {
       case "$answer" in
           [Yy]|"") DO_REMEDIATE="yes" ;;
           [Nn])    DO_REMEDIATE="no"  ;;
-          *)       DO_REMEDIATE="yes" ;;
+          *)       DO_REMEDIATE="no"  ;;
       esac
   fi
 
@@ -134,6 +131,12 @@ remediate() {
 
   if [ "$DO_REMEDIATE" == "no" ]; then
       log_info "Remediation skipped by user request."
+      REMEDIATE_STATUS="SKIPPED"
+      REMAINING_VULN_COUNT=${#VULNERABLE[@]}
+      log "\n===================== Remediate Result ======================"
+      log_info "Remediate Status: $REMEDIATE_STATUS"
+      log_info "Vulnerable accounts (${REMAINING_VULN_COUNT}): $(IFS=','; echo "${VULNERABLE[*]}")"
+      log "=============================================================\n"
       return
   fi
 
@@ -180,9 +183,6 @@ remediate() {
   fi
   log "=============================================================\n"
 
-  log_info $LOG_FILE
-  log_info $JSON_FILE
-  log_info $BACKUP_FILE
 }
 
 write_json() {
@@ -228,6 +228,9 @@ main() {
   detect
   remediate
   write_json
+  log_info "Log:    $LOG_FILE"
+  log_info "Result: $JSON_FILE"
+  [ "$BACKUP_MADE" = "yes" ] && log_info "Backup: $BACKUP_FILE"
 }
 
 main
