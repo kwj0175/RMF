@@ -242,7 +242,7 @@ prompt_remediation() {
   case "$answer" in
     [Yy]|"") DO_REMEDIATE="yes" ;;
     [Nn])     DO_REMEDIATE="no" ;;
-    *)        DO_REMEDIATE="yes" ;;
+    *)       DO_REMEDIATE="no" ;;
   esac
   log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
 
@@ -403,6 +403,7 @@ write_json() {
     "service": ["nfs"],
     "protocol": ["TCP", "UDP"],
     "threat": ["Unauthorized modification of NFS exports", "Unauthorized mount and data exposure"],
+    "TTP": ["T1039"],
     "files_checked": ["/etc/exports", "/etc/dfs/dfstab"],
     "required_owner": "$REQUIRED_OWNER",
     "required_max_perm": "$REQUIRED_MAX_PERM"
@@ -414,10 +415,8 @@ write_json() {
       "applicable": "$det_app",
       "file_path": "$file_path",
       "conf_exists": "$DETECT_CONF_EXISTS",
-      "owner_before": "$det_owner_before",
-      "perm_before": "$det_perm_before",
-      "owner_after": "$det_owner_after",
-      "perm_after": "$det_perm_after",
+      "BF_owner": "$det_owner_before",
+      "BF_perm": "$det_perm_before",
       "required_owner": "$REQUIRED_OWNER",
       "required_max_perm": "$REQUIRED_MAX_PERM",
       "backup_files": []
@@ -428,10 +427,10 @@ write_json() {
       "applicable": "$rem_app",
       "file_path": "$file_path",
       "conf_exists": "$POST_CONF_EXISTS",
-      "owner_before": "$rem_owner_before",
-      "perm_before": "$rem_perm_before",
-      "owner_after": "$rem_owner_after",
-      "perm_after": "$rem_perm_after",
+      "BF_owner": "$rem_owner_before",
+      "BF_perm": "$rem_perm_before",
+      "AF_owner": "$rem_owner_after",
+      "AF_perm": "$rem_perm_after",
       "required_owner": "$REQUIRED_OWNER",
       "required_max_perm": "$REQUIRED_MAX_PERM",
       "backup_files": $backed
