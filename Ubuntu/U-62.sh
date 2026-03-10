@@ -164,7 +164,7 @@ prompt_remediation() {
   case "$answer" in
     [Yy]|"") DO_REMEDIATE="yes" ;;
     [Nn])     DO_REMEDIATE="no" ;;
-    *)        DO_REMEDIATE="yes" ;;
+    *)       DO_REMEDIATE="no" ;;
   esac
   log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
 
@@ -292,7 +292,7 @@ write_json() {
     "service": ["ftp"],
     "protocol": [],
     "threat": ["Unauthorized interactive login via ftp account"],
-    "TTP": [],
+    "TTP": ["T1078"],
     "files_checked": ["/etc/passwd"]
   },
   "results": [
@@ -300,15 +300,15 @@ write_json() {
       "phase": "detect",
       "status": "$DETECT_STATUS",
       "ftp_account_exists": "$DETECT_FTP_EXISTS",
-      "ftp_shell_before": "$before_esc",
+      "BF_ftp_shell": "$before_esc",
       "backup_files": []
     },
     {
       "phase": "remediate",
       "status": "$REMEDIATE_STATUS",
       "ftp_account_exists": "$POST_FTP_EXISTS",
-      "ftp_shell_before": "$before_esc",
-      "ftp_shell_after": "$after_esc",
+      "BF_ftp_shell": "$before_esc",
+      "AF_ftp_shell": "$after_esc",
       "backup_files": $backed
     }
   ]
