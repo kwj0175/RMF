@@ -200,7 +200,7 @@ take_snapshot() {
   local procs procs_found udp161 udp162 b161="n/a" b162="n/a"
   local s_snmpd="inactive" s_trapd="inactive"
 
-  procs="$(ps -ef | egrep '(^|[[:space:]])snmpd([[:space:]]|$)|(^|[[:space:]])snmptrapd([[:space:]]|$)' | grep -v '[g]rep' || true)"
+  procs="$(ps -ef | grep -E '(^|[[:space:]])snmpd([[:space:]]|$)|(^|[[:space:]])snmptrapd([[:space:]]|$)' | grep -v '[g]rep' || true)"
   procs_found="no"; [ -n "$procs" ] && procs_found="yes"
 
   udp161="no"
@@ -321,7 +321,7 @@ prompt_remediation() {
   case "$answer" in
     [Yy]|"") DO_REMEDIATE="yes" ;;
     [Nn])     DO_REMEDIATE="no" ;;
-    *)        DO_REMEDIATE="yes" ;;
+    *)       DO_REMEDIATE="no" ;;
   esac
   log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
 
@@ -362,14 +362,12 @@ stop_disable_mask_service() {
 kill_snmp_procs_if_any() {
   if pgrep -x snmpd >/dev/null 2>&1; then
     pkill -TERM -x snmpd 2>/dev/null || true
-    sleep 1
     pkill -KILL -x snmpd 2>/dev/null || true
     log_patched "Killed remaining process: snmpd"
   fi
 
   if pgrep -x snmptrapd >/dev/null 2>&1; then
     pkill -TERM -x snmptrapd 2>/dev/null || true
-    sleep 1
     pkill -KILL -x snmptrapd 2>/dev/null || true
     log_patched "Killed remaining process: snmptrapd"
   fi
@@ -392,7 +390,6 @@ kill_udp_listeners_161_162() {
     case "$comm" in
       snmpd|snmptrapd)
         kill -TERM "$pid" 2>/dev/null || true
-        sleep 1
         kill -KILL "$pid" 2>/dev/null || true
         log_patched "Closed UDP listener by killing PID=$pid (comm=$comm)"
         ;;
@@ -421,7 +418,6 @@ kill_udp_listeners_161_162() {
           snmpd|snmptrapd) : ;;
           *)
             kill -TERM "$pid" 2>/dev/null || true
-            sleep 1
             kill -KILL "$pid" 2>/dev/null || true
             log_patched "Closed UDP listener by killing UNKNOWN PID=$pid (comm=$comm) [user-approved]"
             ;;
