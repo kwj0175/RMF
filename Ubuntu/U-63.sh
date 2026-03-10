@@ -224,7 +224,7 @@ prompt_remediation() {
   case "$answer" in
     [Yy]|"") DO_REMEDIATE="yes" ;;
     [Nn])     DO_REMEDIATE="no" ;;
-    *)        DO_REMEDIATE="yes" ;;
+    *)       DO_REMEDIATE="no" ;;
   esac
 
   log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
@@ -411,7 +411,7 @@ write_json() {
     "service": ["ftp"],
     "protocol": [],
     "threat": ["Unauthorized modification of FTP access control file", "Unauthorized FTP access"],
-    "TTP": [],
+    "TTP": ["T1222"],
     "files_checked": ["/etc/ftpusers", "/etc/ftpd/ftpusers", "/etc/vsftpd/ftpusers", "/etc/vsftpd/user_list", "/etc/vsftpd.ftpusers", "/etc/vsftpd.user_list"]
   },
   "results": [
