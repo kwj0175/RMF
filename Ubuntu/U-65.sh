@@ -299,7 +299,7 @@ prompt_remediation() {
   case "$answer" in
     [Yy]|"") DO_REMEDIATE="yes" ;;
     [Nn])     DO_REMEDIATE="no" ;;
-    *)        DO_REMEDIATE="yes" ;;
+    *)       DO_REMEDIATE="no" ;;
   esac
   log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
   [ "$DO_REMEDIATE" = "yes" ]
@@ -439,7 +439,7 @@ write_json() {
     "service": ["atd"],
     "protocol": [],
     "threat": ["Abuse of scheduled job execution"],
-    "TTP": [],
+    "TTP": ["T1053.001"],
     "files_checked": ["$AT_BIN", "$AT_ALLOW", "$AT_DENY"]
   },
   "results": [
