@@ -256,7 +256,7 @@ prompt_remediation() {
   case "$answer" in
     [Yy]|"") DO_REMEDIATE="yes" ;;
     [Nn])     DO_REMEDIATE="no" ;;
-    *)        DO_REMEDIATE="yes" ;;
+    *)        DO_REMEDIATE="no" ;;
   esac
   log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
 
@@ -317,7 +317,7 @@ patch_inetd_conf() {
     log_patched "Commented out ftp lines in /etc/inetd.conf"
 
     if has_systemctl; then
-      systemctl restart inetd 2>/dev/null || systemctl restart openbsd-inetd 2>/dev/null || true
+      systemctl restart openbsd-inetd 2>/dev/null || systemctl restart inetd 2>/dev/null || true
     fi
     if command -v service >/dev/null 2>&1; then
       service inetd restart 2>/dev/null || true
@@ -354,7 +354,6 @@ kill_port21_listeners_if_ftp() {
     case "$comm" in
       vsftpd|proftpd|pure-ftpd|in.ftpd|ftpd)
         kill -TERM "$pid" 2>/dev/null || true
-        sleep 1
         kill -KILL "$pid" 2>/dev/null || true
         log_patched "Killed FTP listener on port 21: PID=$pid (comm=$comm)"
         ;;
