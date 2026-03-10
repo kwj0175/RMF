@@ -1,0 +1,16 @@
+================================================================
+     [U-72] System Logging Policy Configuration Check          
+================================================================
+[37m[INFO] 2026-03-10T02:17:21-0700[0m
+
+[37m[INFO] assessment files: /etc/rsyslog.conf,/etc/rsyslog.d/20-ufw.conf,/etc/rsyslog.d/50-default.conf[0m
+========================= Detect Result =========================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] BF_rsyslog_active: yes[0m
+[32m[1m[OK] BF_auth_configured: yes[0m
+[32m[1m[OK] BF_cron_configured: yes[0m
+=================================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-72.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-72.json[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/backup/U-72 no backup[0m

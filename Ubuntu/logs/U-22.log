@@ -1,18 +1,11 @@
-==============================================================================
-            [U-22] cron/crond File Ownership and Permissions Check
-==============================================================================
-[37m[INFO] Target: ubuntu (192.168.239.172) | Time: 2026-03-03T23:30:20-0800[0m
-============================== Detect Result ===============================
-[31m[1m[DETECTED] Detect Status: FAIL[0m
-[31m[1m[DETECTED]  - Vulnerable File: /etc/crontab (Current: root:644)[0m
-[31m[1m[DETECTED]  - Vulnerable File: /etc/cron.hourly (Current: root:755)[0m
-[31m[1m[DETECTED]  - Vulnerable File: /etc/cron.daily (Current: root:755)[0m
-[31m[1m[DETECTED]  - Vulnerable File: /etc/cron.weekly (Current: root:755)[0m
-[31m[1m[DETECTED]  - Vulnerable File: /etc/cron.monthly (Current: root:755)[0m
-[31m[1m[DETECTED]  - Vulnerable File: /etc/cron.d (Current: root:755)[0m
-[31m[1m[DETECTED]  - Vulnerable File: /var/spool/cron (Current: root:755)[0m
-[37m[INFO] Remediation Skipped.[0m
-==============================================================================
-[37m[INFO] Process completed. Log: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-22.log | JSON: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-22.json[0m
-[37m[INFO] Backups saved to: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/backup/U-22[0m
-==============================================================================
+[2026-03-10 02:13:16] =============================================================
+[2026-03-10 02:13:16] \t\t[U-22] cron File Ownership and Permissions Check
+[2026-03-10 02:13:16] =============================================================
+[2026-03-10 02:13:16] [INFO] Time: 2026-03-10T02:13:16-0700
+[2026-03-10 02:13:16] [INFO] Target: /usr/bin/crontab, /etc/cron.*, /var/spool/cron
+[2026-03-10 02:13:16] \n======================= Detect Result =======================
+[2026-03-10 02:13:16] [OK] Detect status: PASS
+[2026-03-10 02:13:16] [OK] All cron files have proper ownership and permissions.
+[2026-03-10 02:13:16] =============================================================\n
+[2026-03-10 02:13:16] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-22.log
+[2026-03-10 02:13:16] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-22.json

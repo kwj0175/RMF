@@ -1,0 +1,13 @@
+=============================================================
+		[U-38] Remove Unnecessary Web Service Files
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:15:37-0700[0m
+[37m[INFO] Target: /var/www/html[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] No unnecessary default directories found.[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-38.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-38.json[0m

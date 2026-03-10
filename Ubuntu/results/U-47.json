@@ -1,29 +1,29 @@
 {
-  "date": "2026-03-03T23:32:07-0800",
-  "control_family": ["SC-7", "SI-4"],
-  "check_target": "Verify that the Maximum password age is set to 90 days or less in the system policy",
-  "discussion": "Good: Maximum password age is set to 90 days (12 weeks) or less.\nVulnerable: Maximum password age is not set to 90 days (12 weeks) or less (>90).",
-  "check_content": "Modify the password policy configuration file to set the maximum password age to 90 days (12 weeks)",
-  "fix_text": "Step 1) Open the '/etc/login.defs' file using the vi editor\nStep 2) Modify or insert the entry as follows:\n\t(Before) PASS_MAX_DAYS 99999\n\t(After) PASS_MAX_DAYS 90",
-  "payload": {
-    "severity": "medium",
-    "port": [],
-    "service": [],
-    "protocol": [],
-    "threat": ["Credential Persistence", "Extended Brute Force Time", "Offline Cracking Feasibility"],
-    "TTP": ["T1078", "T1110", "T1555"],
-    "files_checked": ["/etc/login.defs"]
-  },
-  "results": [
-    {
-      "phase": "detect",
-      "status": "FAIL",
-      "max_password_age": "99999"
+    "date": "2026-03-10T02:16:01-0700",
+    "control_family": ["IA-5"],
+    "check_target": "Maximum password age setting in /etc/login.defs",
+    "discussion": "Good: PASS_MAX_DAYS is set to 90 or less.\nVulnerable: PASS_MAX_DAYS exceeds 90 days or is not configured.",
+    "check_content": "grep 'PASS_MAX_DAYS' /etc/login.defs",
+    "fix_text": "Edit /etc/login.defs:\n  (Before) PASS_MAX_DAYS 90\n  (After)  PASS_MAX_DAYS 90",
+    "payload": {
+        "severity": "medium",
+        "port": [],
+        "service": [],
+        "protocol": [],
+        "threat": ["Prolonged use of compromised credentials"],
+        "TTP": ["T1078", "T1110"],
+        "files_checked": ["/etc/login.defs"]
     },
-    {
-      "phase": "remediate",
-      "status": "SKIPPED",
-      "max_password_age": "99999"
-    }
-  ]
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "pass_max_days": 90
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "pass_max_days": 90
+        }
+    ]
 }

@@ -1,0 +1,14 @@
+=============================================================
+		[U-46] Minimum Password Length
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:16:01-0700[0m
+[37m[INFO] File: /etc/login.defs[0m
+[37m[INFO] PASS_MIN_LEN: 8[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] PASS_MIN_LEN=8 (>= 8)[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-46.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-46.json[0m

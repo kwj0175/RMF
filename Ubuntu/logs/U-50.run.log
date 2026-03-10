@@ -1,0 +1,15 @@
+=============================================================
+		[U-50] Minimum Accounts in Admin Group
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:16:02-0700[0m
+[37m[INFO] File: /etc/group[0m
+[37m[INFO] root group exists : yes[0m
+[37m[INFO] root group members: root[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] root group contains no unnecessary accounts.[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-50.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-50.json[0m

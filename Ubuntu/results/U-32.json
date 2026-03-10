@@ -1,31 +1,31 @@
 {
-  "date": "2026-03-03T23:31:39-0800",
-  "control_family": ["AC-6"],
-  "check_target": "Restrict Sendmail execution by ordinary users",
-  "discussion": "Good: The 'restrictqrun' option is set.\nVulnerable: Ordinary users can execute the mail queue.",
-  "check_content": "# grep -i \"PrivacyOptions\" /etc/mail/sendmail.cf",
-  "fix_text": "Step 1) Open /etc/mail/sendmail.cf.\nStep 2) Add 'restrictqrun' to PrivacyOptions.\nStep 3) Restart Sendmail service.",
-  "payload": {
-    "severity": "medium",
-    "port": [25],
-    "service": ["sendmail"],
-    "protocol": ["TCP"],
-    "threat": ["Mail Queue Manipulation"],
-    "TTP": ["T1586"],
-    "files_checked": ["/etc/mail/sendmail.cf"]
-  },
-  "results": [
-    {
-      "phase": "detect",
-      "status": "PASS",
-      "sendmail_active": "no",
-      "restrictqrun_setting": "N/A"
+    "date": "2026-03-10T02:15:35-0700",
+    "control_family": ["AC-6"],
+    "check_target": "Restrict sendmail execution by ordinary users (restrictqrun)",
+    "discussion": "Good: Sendmail is not running, or PrivacyOptions includes restrictqrun.\nVulnerable: Ordinary users can run the mail queue (sendmail -q), potentially manipulating mail delivery.",
+    "check_content": "grep -i 'PrivacyOptions' /etc/mail/sendmail.cf | grep restrictqrun",
+    "fix_text": "Add 'restrictqrun' to PrivacyOptions in /etc/mail/sendmail.cf, then restart sendmail.",
+    "payload": {
+        "severity": "medium",
+        "port": [25],
+        "service": ["sendmail"],
+        "protocol": ["TCP"],
+        "threat": ["Mail queue manipulation by unprivileged users"],
+        "TTP": ["T1586"],
+        "files_checked": ["/etc/mail/sendmail.cf"]
     },
-    {
-      "phase": "remediate",
-      "status": "PASS",
-      "sendmail_active": "no",
-      "restrictqrun_setting": "N/A"
-    }
-  ]
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "sendmail_active": "yes",
+            "restrictqrun_setting": "restrictqrun is set"
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "sendmail_active": "yes",
+            "restrictqrun_setting": "N/A"
+        }
+    ]
 }

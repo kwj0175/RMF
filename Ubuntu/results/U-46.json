@@ -1,29 +1,29 @@
 {
-  "date": "2026-03-03T23:32:07-0800",
-  "control_family": ["SC-7"],
-  "check_target": "Verify that the minimum password length is set to at least 8 characters.",
-  "discussion": "Good: The minimum password length is set to at least 8 characters.\nVulnerable: The minimum password length is set to less than 8 characters.",
-  "check_content": "Modify the password policy configuration file to set the minimum password length to at least 8 characters.",
-  "fix_text": "Step 1) Open the '/etc/login.defs' file using the 'vi' editor.\nStep 2) Modify or insert the entry as follows:\n  (Before) PASS_MIN_LEN 0\n  (After) PASS_MIN_LEN 8 (Recommended: 8 or higher)",
-  "payload": {
-    "severity": "medium",
-    "port": [],
-    "service": [],
-    "protocol": [],
-    "threat": ["Credential Stuffing"],
-    "TTP": ["T1110.001", "T1110.003", "T1078"],
-    "files_checked": ["/etc/login.defs"]
-  },
-  "results": [
-    {
-      "phase": "detect",
-      "status": "FAIL",
-      "min_password_length": "0"
+    "date": "2026-03-10T02:16:01-0700",
+    "control_family": ["IA-5"],
+    "check_target": "Minimum password length setting in /etc/login.defs",
+    "discussion": "Good: PASS_MIN_LEN is set to 8 or higher.\nVulnerable: PASS_MIN_LEN is less than 8 or not configured.",
+    "check_content": "grep 'PASS_MIN_LEN' /etc/login.defs",
+    "fix_text": "Edit /etc/login.defs:\n  (Before) PASS_MIN_LEN 8\n  (After)  PASS_MIN_LEN 8",
+    "payload": {
+        "severity": "medium",
+        "port": [],
+        "service": [],
+        "protocol": [],
+        "threat": ["Brute-force or guessing of weak passwords"],
+        "TTP": ["T1110.001", "T1110.003"],
+        "files_checked": ["/etc/login.defs"]
     },
-    {
-      "phase": "remediate",
-      "status": "SKIPPED",
-      "min_password_length": "0"
-    }
-  ]
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "pass_min_len": 8
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "pass_min_len": 8
+        }
+    ]
 }

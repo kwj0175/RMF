@@ -1,0 +1,14 @@
+=============================================================
+		[U-47] Maximum Password Age
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:16:01-0700[0m
+[37m[INFO] File: /etc/login.defs[0m
+[37m[INFO] PASS_MAX_DAYS: 90[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] PASS_MAX_DAYS=90 (<= 90)[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-47.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-47.json[0m

@@ -1,21 +1,29 @@
 {
-  "date": "2026-03-03T23:31:38-0800",
-  "control_family": ["SC-7", "AC-4"],
-  "check_target": "tftp, talk, ntalk Service Deactivation",
-  "discussion": "Vulnerable: tftp, talk, or ntalk services are active. These services are insecure and can be exploited.\nGood: These services are disabled.",
-  "check_content": "Check for active tftp, talk, ntalk services in Process, Systemd, Inetd, and Xinetd.",
-  "fix_text": "Step 1) Stop and disable tftp, talk, ntalk services.\nStep 2) Remove related packages if not needed.",
-  "payload": {
-    "severity": "high",
-    "port": [69, 517, 518],
-    "service": ["tftp", "talk", "ntalk"],
-    "protocol": ["UDP"],
-    "threat": ["Unauthorized Access", "Information Leakage", "DoS"],
-    "TTP": ["T1046", "T1078"],
-    "files_checked": ["/etc/inetd.conf", "/etc/xinetd.d/*"]
-  },
-  "results": [
-    { "phase": "detect", "status": "PASS", "services_active": "no" },
-    { "phase": "remediate", "status": "PASS", "services_active": "no" }
-  ]
+    "date": "2026-03-10T02:14:26-0700",
+    "control_family": ["SC-7", "AC-4"],
+    "check_target": "tftp / talk / ntalk service deactivation",
+    "discussion": "Good: tftp, talk, ntalk services are all disabled.\nVulnerable: Any of these services are active — tftp allows unauthenticated file transfer, talk/ntalk expose internal user sessions.",
+    "check_content": "ps -ef | grep -E 'tftp|talk|ntalk'\nsystemctl is-active tftp.socket tftpd.socket\ngrep -Ei 'tftp|talk|ntalk' /etc/inetd.conf",
+    "fix_text": "systemd) systemctl stop/disable/mask tftp.socket tftpd.socket talk.socket ntalk.socket\ninetd) Comment out tftp/talk/ntalk in /etc/inetd.conf\nxinetd) Set 'disable = yes' in /etc/xinetd.d/{tftp,talk,ntalk}",
+    "payload": {
+        "severity": "high",
+        "port": [69, 517, 518],
+        "service": ["tftp", "tftpd", "talk", "ntalk"],
+        "protocol": ["UDP"],
+        "threat": ["Unauthenticated file read/write via tftp", "Internal session eavesdropping via talk/ntalk"],
+        "TTP": ["T1046", "T1078"],
+        "files_checked": ["/etc/inetd.conf", "/etc/xinetd.d/tftp", "/etc/xinetd.d/talk", "/etc/xinetd.d/ntalk"]
+    },
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "services_active": "no"
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "services_active": "no"
+        }
+    ]
 }

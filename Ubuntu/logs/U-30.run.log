@@ -1,0 +1,15 @@
+=============================================================
+		[U-30] Sendmail Version Check
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:14:26-0700[0m
+[37m[INFO] Sendmail active        : yes[0m
+[37m[INFO] Installed version      : 8.15.2[0m
+[37m[INFO] Latest available (apt) : 8.15.2[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] Sendmail is running the latest version (8.15.2).[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-30.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-30.json[0m

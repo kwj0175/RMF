@@ -1,31 +1,37 @@
 {
-  "date": "2026-03-03T23:29:21-0800",
+  "date": "2026-03-10T02:12:27-0700",
   "control_family": ["IA-5", "AC-7"],
   "check_target": "Set account lockout threshold",
-  "discussion": "Good: Account lockout threshold is configured to 10 or fewer failed authentication attempts.\nVulnerable: Account lockout threshold is not configured, or is configured to a value greater than 10.",
-  "check_content": "[Linux]\n#cat /etc/security/faillock.conf\n(Check deny value)\n\nor\n\n#cat /etc/pam.d/system-auth\n(Check pam_tally.so or pam_faillock.so lines for deny=<N>)",
-  "fix_text": "[Linux]\nStep 1) Set account lockout threshold to 10 or less.\n- If using /etc/security/faillock.conf: set 'deny = 10'\n- If using PAM in /etc/pam.d/system-auth: set 'deny=10' on pam_tally.so or pam_faillock.so lines",
+  "discussion": "Good: Account lockout is configured with deny <= 10, unlock_time > 0, and (for pam_tally) no_magic_root and reset flags set.\nVulnerable: Lockout is not configured, deny=0 (disabled), deny > 10, or unlock_time is missing.",
+  "check_content": "[faillock.conf]\n#cat /etc/security/faillock.conf\ndeny = <N>, unlock_time = <N>\n\n[pam_tally]\n#cat /etc/pam.d/system-auth\nauth required pam_tally.so deny=<N> unlock_time=<N> no_magic_root\naccount required pam_tally.so no_magic_root reset",
+  "fix_text": "[faillock.conf]\nSet deny = 10 and unlock_time = 120 in /etc/security/faillock.conf\n\n[pam_tally]\nauth required /lib/security/pam_tally.so deny=10 unlock_time=120 no_magic_root\naccount required /lib/security/pam_tally.so no_magic_root reset",
   "payload": {
     "severity": "high",
     "port": [],
     "service": [],
     "protocol": [],
-    "threat": ["Brute Force Attack", "Dictionary Attack", "Account compromise due to repeated login failures"],
+    "threat": ["Brute Force Attack", "Dictionary Attack"],
     "TTP": ["T1110"],
     "files_checked": ["/etc/security/faillock.conf", "/etc/pam.d/system-auth"]
   },
   "results": [
     {
       "phase": "detect",
-      "status": "PASS",
-      "lock_limit_found": "10",
-      "engine": "faillock.conf"
+      "status": "FAIL",
+      "engine": "faillock.conf",
+      "deny": "10",
+      "unlock_time": "<none>",
+      "no_magic_root": "no",
+      "reset": "no"
     },
     {
       "phase": "remediate",
-      "status": "PASS",
-      "lock_limit_found": "10",
-      "engine": "faillock.conf"
+      "status": "SKIPPED",
+      "engine": "faillock.conf",
+      "deny": "10",
+      "unlock_time": "<none>",
+      "no_magic_root": "no",
+      "reset": "no"
     }
   ]
 }

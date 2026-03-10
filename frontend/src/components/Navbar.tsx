@@ -6,7 +6,6 @@ const NAV_ITEMS = [
   { to: "/", label: "Overview" },
   { to: "/results", label: "항목 목록" },
   { to: "/categories", label: "카테고리별 현황" },
-  { to: "/analytics", label: "Grafana 분석" },
 ];
 
 export function Navbar() {

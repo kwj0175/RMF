@@ -1,0 +1,13 @@
+=============================================================
+		[U-25] NFS Access Control Check
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:14:24-0700[0m
+[37m[INFO] Target file: /etc/exports[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] No wildcard entries in /etc/exports (or file does not exist).[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-25.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-25.json[0m

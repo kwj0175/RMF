@@ -1,31 +1,33 @@
 {
-  "date": "2026-03-03T23:31:40-0800",
-  "control_family": ["CM-6"],
-  "check_target": "DNS BIND Security Version Check",
-  "discussion": "Good: A secure version of BIND is in use.\nVulnerable: An outdated, vulnerable version of BIND is in use.",
-  "check_content": "# named -v",
-  "fix_text": "Update BIND to the latest security patch using the system package manager (apt/yum).",
-  "payload": {
-    "severity": "high",
-    "port": [53],
-    "service": ["bind"],
-    "protocol": ["UDP", "TCP"],
-    "threat": ["DNS Cache Poisoning"],
-    "TTP": ["T1584"],
-    "files_checked": ["named"]
-  },
-  "results": [
-    {
-      "phase": "detect",
-      "status": "PASS",
-      "bind_active": "no",
-      "bind_version": "N/A"
+    "date": "2026-03-10T02:15:35-0700",
+    "control_family": ["CM-6"],
+    "check_target": "DNS BIND security version check (installed vs. apt latest)",
+    "discussion": "Good: BIND is not running, or running the latest available version.\nVulnerable: BIND is running an outdated version with known vulnerabilities.",
+    "check_content": "named -v\napt-cache policy bind9 | grep Candidate",
+    "fix_text": "apt-get install --only-upgrade bind9 && systemctl restart bind9",
+    "payload": {
+        "severity": "high",
+        "port": [53],
+        "service": ["bind9", "named"],
+        "protocol": ["UDP", "TCP"],
+        "threat": ["DNS cache poisoning", "Remote code execution via BIND vulnerability"],
+        "TTP": ["T1584", "T1190"],
+        "files_checked": ["/etc/bind/named.conf"]
     },
-    {
-      "phase": "remediate",
-      "status": "PASS",
-      "bind_active": "no",
-      "bind_version": "N/A"
-    }
-  ]
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "bind_active": "yes",
+            "bind_version": "9.18.30",
+            "latest_version": "9.18.30"
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "bind_active": "no",
+            "bind_version": "N/A",
+            "latest_version": "N/A"
+        }
+    ]
 }

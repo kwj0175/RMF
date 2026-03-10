@@ -1,0 +1,29 @@
+============================================================
+                 [U-61] FTP Service Check
+============================================================
+[37m[INFO] 2026-03-10T02:16:46-0700[0m
+[37m[INFO] assessment file: /etc/inetd.conf, /etc/xinetd.d/ftp[0m
+====================== Detect Result =======================
+[33m[1m[DETECTED] Detect Status: FAIL[0m
+[33m[1m[DETECTED] FTP-related processes found: YES[0m
+[33m[1m[DETECTED] Port 21 listening: YES[0m
+[32m[1m[OK] /etc/inetd.conf ftp line active: NO[0m
+[32m[1m[OK] /etc/xinetd.d/ftp disable=no: NO[0m
+[33m[1m[DETECTED] systemd vsftpd: active[0m
+[32m[1m[OK] systemd proftpd: inactive[0m
+[32m[1m[OK] systemd pure-ftpd: inactive[0m
+============================================================
+[37m[INFO] Remediation skipped (-n flag).[0m
+==================== Remediate Result ======================
+[37m[INFO] Remediate Status: SKIPPED[0m
+[33m[1m[DETECTED] FTP-related processes found: YES[0m
+[33m[1m[DETECTED] Port 21 listening: YES[0m
+[32m[1m[OK] /etc/inetd.conf ftp line active: NO[0m
+[32m[1m[OK] /etc/xinetd.d/ftp disable=no: NO[0m
+[33m[1m[DETECTED] systemd vsftpd: active[0m
+[32m[1m[OK] systemd proftpd: inactive[0m
+[32m[1m[OK] systemd pure-ftpd: inactive[0m
+============================================================
+[37m[INFO] Log file: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-61.log[0m
+[37m[INFO] Result JSON: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-61.json[0m
+[37m[INFO] Backup files: none[0m

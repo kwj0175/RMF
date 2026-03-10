@@ -36,6 +36,7 @@ async def get_stats(db: AsyncSession) -> StatsOut:
     total = len(rows)
     pass_count = sum(1 for r in rows if r.detect_status == "PASS")
     fail_count = sum(1 for r in rows if r.detect_status == "FAIL")
+    skipped_count = sum(1 for r in rows if r.detect_status == "SKIPPED")
 
     by_severity: dict[str, int] = {"high": 0, "medium": 0, "low": 0}
     by_category: dict[str, dict[str, int]] = {}
@@ -47,10 +48,12 @@ async def get_stats(db: AsyncSession) -> StatsOut:
 
         cat = _categorize(r.check_id)
         if cat not in by_category:
-            by_category[cat] = {"total": 0, "pass": 0, "fail": 0}
+            by_category[cat] = {"total": 0, "pass": 0, "fail": 0, "skipped": 0}
         by_category[cat]["total"] += 1
         if r.detect_status == "PASS":
             by_category[cat]["pass"] += 1
+        elif r.detect_status == "SKIPPED":
+            by_category[cat]["skipped"] += 1
         else:
             by_category[cat]["fail"] += 1
 
@@ -58,6 +61,7 @@ async def get_stats(db: AsyncSession) -> StatsOut:
         total=total,
         pass_count=pass_count,
         fail_count=fail_count,
+        skipped_count=skipped_count,
         high=by_severity["high"],
         medium=by_severity["medium"],
         low=by_severity["low"],

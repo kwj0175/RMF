@@ -1,21 +1,30 @@
 {
-    "date": "2026-03-03T23:29:46-0800",
-    "control_family": ["AC-12", "AC-11"],
-    "check_target": "World-writable file restriction",
-    "discussion": "Good: No files are world-writable. Vulnerable: Files exist with world-writable permissions, allowing unauthorized modification.",
-    "check_content": "Scan for files with Other-Write(2) permission across the system",
-    "fix_text": "Step 1) Find world-writable files\nStep 2) Remove Other-Write permission: # chmod o-w <file>",
+    "date": "2026-03-10T02:12:47-0700",
+    "control_family": ["AC-6"],
+    "check_target": "World-writable file inspection",
+    "discussion": "Good: No world-writable files exist, or each file's setting reason has been confirmed.\nVulnerable: World-writable files exist without confirmed reason, allowing unauthorized modification.",
+    "check_content": "find / -xdev -type f -perm -2 2>/dev/null",
+    "fix_text": "For each detected file, the administrator must:\n  1) If unnecessary: rm <file>\n  2) If intentional but writable: chmod o-w <file>\n(Auto-remediation is not applied — administrator judgment required)",
     "payload": {
         "severity": "high",
         "port": [],
         "service": ["File System"],
         "protocol": [],
-        "threat": ["Unauthorized modification", "Malicious code execution"],
+        "threat": ["Unauthorized modification", "Malicious code injection"],
         "TTP": ["T1543", "T1210"],
-        "files_checked": ["All local files excluding virtual filesystems"]
+        "files_checked": ["All local files on root filesystem (find / -xdev)"]
     },
     "results": [
-        { "phase": "detect", "status": "PASS", "BF_found_count": 0, "BF_world_writable_files": "" },
-        { "phase": "remediate", "status": "PASS", "AF_remaining_files": "NONE" }
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "found_count": 0,
+            "world_writable_files": []
+        },
+        {
+            "phase": "remediate",
+            "status": "SKIPPED",
+            "note": "Manual review required. Remove file or run: chmod o-w <file>"
+        }
     ]
 }

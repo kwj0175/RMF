@@ -1,0 +1,33 @@
+[2026-03-10 02:16:00] =============================================================
+[2026-03-10 02:16:00] \t\t[U-43] Regular Log Review and Reporting
+[2026-03-10 02:16:00] =============================================================
+[2026-03-10 02:16:00] [INFO] Time: 2026-03-10T02:16:00-0700
+[2026-03-10 02:16:00] [INFO] This item requires administrator judgment and cannot be automatically assessed.
+[2026-03-10 02:16:00] \n====================== Log File Status ======================
+[2026-03-10 02:16:00] [OK] Found : /var/run/utmp
+[2026-03-10 02:16:00] [OK] Found : /var/log/wtmp
+[2026-03-10 02:16:00] [OK] Found : /var/log/btmp
+[2026-03-10 02:16:00] [INFO] Not found: /var/log/sulog
+[2026-03-10 02:16:00] [INFO] Not found: /var/log/xferlog
+[2026-03-10 02:16:00] \n================== Administrator Checklist ==================
+[2026-03-10 02:16:00] [INFO] [Step 1] Establish a periodic log review and analysis cycle:
+[2026-03-10 02:16:00] [INFO]   1. Review utmp/wtmp/btmp logs:
+[2026-03-10 02:16:00] [INFO]        last          # last login history
+[2026-03-10 02:16:00] [INFO]        lastb         # failed login attempts
+[2026-03-10 02:16:00] [INFO]        who /var/log/wtmp
+[2026-03-10 02:16:00] [INFO]      - Check last login time, source IP, and failed login history
+[2026-03-10 02:16:00] [INFO]      - Detect account hijacking or system intrusion attempts
+[2026-03-10 02:16:00] [INFO]   2. Review sulog (/var/log/sulog or /var/log/auth.log):
+[2026-03-10 02:16:00] [INFO]        grep 'su' /var/log/auth.log
+[2026-03-10 02:16:00] [INFO]      - Verify only authorized accounts use 'su' for privilege escalation
+[2026-03-10 02:16:00] [INFO]   3. Review xferlog (/var/log/xferlog or /var/log/vsftpd.log):
+[2026-03-10 02:16:00] [INFO]      - Check for unauthorized FTP access
+[2026-03-10 02:16:00] [INFO] [Step 2] Write a log analysis result report.
+[2026-03-10 02:16:00] [INFO] [Step 3] Establish a reporting chain for log analysis results.
+[2026-03-10 02:16:00] \n======================= Detect Result =======================
+[2026-03-10 02:16:00] [DETECTED] Detect status: SKIPPED
+[2026-03-10 02:16:00] [DETECTED] This item requires periodic manual review by an administrator.
+[2026-03-10 02:16:00] [DETECTED] Refer to the checklist above and verify compliance manually.
+[2026-03-10 02:16:00] =============================================================\n
+[2026-03-10 02:16:00] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-43.log
+[2026-03-10 02:16:00] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-43.json

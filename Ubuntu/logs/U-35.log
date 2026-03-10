@@ -1,14 +1,11 @@
-[2026-03-03 23:31:40] ================================================================
-[2026-03-03 23:31:40]             [U-35] Web Service Directory Listing Removal        
-[2026-03-03 23:31:40] ================================================================
-[2026-03-03 23:31:40] [INFO] 2026-03-03T23:31:40-0800
-[2026-03-03 23:31:40] [INFO] assessment target: /etc/apache2 (Recursive)
-[2026-03-03 23:31:40] 
-[2026-03-03 23:31:41] ========================= Detect Result =========================
-[2026-03-03 23:31:41] [OK] Detect status: PASS
-[2026-03-03 23:31:41] [OK] Apache service active: no
-[2026-03-03 23:31:41] ================================================================
-[2026-03-03 23:31:41] 
-[2026-03-03 23:31:41] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-35.log
-[2026-03-03 23:31:41] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-35.json
-[2026-03-03 23:31:41] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/backup/U-35 no backup
+[2026-03-10 02:15:36] =============================================================
+[2026-03-10 02:15:36] \t\t[U-35] Web Service Directory Listing Removal
+[2026-03-10 02:15:36] =============================================================
+[2026-03-10 02:15:36] [INFO] Time: 2026-03-10T02:15:36-0700
+[2026-03-10 02:15:36] [INFO] Target: /etc/apache2 (recursive)
+[2026-03-10 02:15:36] \n======================= Detect Result =======================
+[2026-03-10 02:15:36] [OK] Detect status: PASS
+[2026-03-10 02:15:36] [OK] Directory listing is disabled across all configs.
+[2026-03-10 02:15:36] =============================================================\n
+[2026-03-10 02:15:36] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-35.log
+[2026-03-10 02:15:36] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-35.json

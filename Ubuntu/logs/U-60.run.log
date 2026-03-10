@@ -1,0 +1,35 @@
+=============================================================
+		[U-60] Allow ssh remote access
+=============================================================
+[37m[INFO] 2026-03-10T02:16:05-0700[0m
+[37m[INFO] assessment file(ssh): ssh.socket ssh.service sshd.service[0m
+[37m[INFO] assessment file(telnet): telnet.socket xinetd.service inetd.service openbsd-inetd.service[0m
+[37m[INFO] assessment file(rservices): xinetd.service inetd.service openbsd-inetd.service[0m
+[37m[INFO] assessment file(ftp): vsftpd.service proftpd.service pure-ftpd.service[0m
+[37m[INFO] service=ssh unit=ssh.service active=yes[0m
+[37m[INFO] service=telnet unit=N/A active=no[0m
+[37m[INFO] service=rservices unit=N/A active=no[0m
+[37m[INFO] service=ftp unit=vsftpd.service active=yes[0m
+
+======================= Detect Result =======================
+[33m[1m[DETECTED] Detect status: FAIL[0m
+[33m[1m[DETECTED] Reason: SSH is active but insecure remote services are also installed (Telnet/r-services/FTP must be removed).[0m
+[33m[1m[DETECTED] Remote service use: yes[0m
+[33m[1m[DETECTED] SSH active: yes[0m
+[33m[1m[DETECTED] Telnet installed: no (active: no)[0m
+[33m[1m[DETECTED] Rservices installed: no (active: no)[0m
+[33m[1m[DETECTED] FTP installed: yes (active: yes)[0m
+=============================================================
+
+[37m[INFO] Remediation skipped by user request.[0m
+
+===================== Remediate Result ======================
+[37m[INFO] Remediate Status: SKIPPED[0m
+[37m[INFO] SSH active: yes[0m
+[37m[INFO] Telnet installed: no (active: no)[0m
+[37m[INFO] Rservices installed: no (active: no)[0m
+[37m[INFO] FTP installed: yes (active: yes)[0m
+=============================================================
+
+[37m[INFO] Log:    /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-60.log[0m
+[37m[INFO] Result: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-60.json[0m

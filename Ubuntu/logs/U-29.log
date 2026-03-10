@@ -1,13 +1,10 @@
-==============================================================================
-               [U-29] tftp, talk, ntalk Service Deactivation
-==============================================================================
-[37m[INFO] Target: ubuntu (192.168.239.172)[0m
-[37m[INFO] Time: 2026-03-03T23:31:38-0800[0m
-============================== Detect Result ===============================
-[32m[1m[OK] Detect Status: PASS[0m
-==============================================================================
-[37m[INFO] Process completed.[0m
-[37m[INFO] Log saved to: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-29.log[0m
-[37m[INFO] JSON saved to: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-29.json[0m
-[37m[INFO] Backups saved to: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/backup/U-29[0m
-==============================================================================
+[2026-03-10 02:14:26] =============================================================
+[2026-03-10 02:14:26] \t\t[U-29] tftp / talk / ntalk Service Deactivation
+[2026-03-10 02:14:26] =============================================================
+[2026-03-10 02:14:26] [INFO] Time: 2026-03-10T02:14:26-0700
+[2026-03-10 02:14:26] \n======================= Detect Result =======================
+[2026-03-10 02:14:26] [OK] Detect status: PASS
+[2026-03-10 02:14:26] [OK] No tftp/talk/ntalk services are active.
+[2026-03-10 02:14:26] =============================================================\n
+[2026-03-10 02:14:26] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-29.log
+[2026-03-10 02:14:26] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-29.json

@@ -1,0 +1,14 @@
+=============================================================
+		[U-40] Web Service File Upload/Download Size Limit
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:15:37-0700[0m
+[37m[INFO] Target: /etc/apache2/apache2.conf[0m
+[37m[INFO] LimitRequestBody : 5242880[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] LimitRequestBody is set to 5242880 bytes.[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-40.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-40.json[0m

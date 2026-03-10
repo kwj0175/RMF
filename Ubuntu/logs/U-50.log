@@ -1,13 +1,13 @@
-[2026-03-03 23:32:08] =============================================================
-[2026-03-03 23:32:08] \t\t[U-50] Minimum accounts in Admin Group
-[2026-03-03 23:32:08] =============================================================
-[2026-03-03 23:32:09] [INFO] 2026-03-03T23:32:08-0800
-[2026-03-03 23:32:09] [INFO] assessment file: /etc/group
-[2026-03-03 23:32:09] ====================== Detect Result =========================
-[2026-03-03 23:32:09] [OK] Detect Status: PASS
-[2026-03-03 23:32:09] [OK] root_group_exists: yes
-[2026-03-03 23:32:09] [OK] root_group_members: 
-[2026-03-03 23:32:09] =============================================================\n
-[2026-03-03 23:32:09] [INFO] Not vulnerable. Remediation skipped.
-[2026-03-03 23:32:09] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-50.log
-[2026-03-03 23:32:09] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-50.json
+[2026-03-10 02:16:02] =============================================================
+[2026-03-10 02:16:02] \t\t[U-50] Minimum Accounts in Admin Group
+[2026-03-10 02:16:02] =============================================================
+[2026-03-10 02:16:02] [INFO] Time: 2026-03-10T02:16:02-0700
+[2026-03-10 02:16:02] [INFO] File: /etc/group
+[2026-03-10 02:16:02] [INFO] root group exists : yes
+[2026-03-10 02:16:02] [INFO] root group members: root
+[2026-03-10 02:16:02] \n======================= Detect Result =======================
+[2026-03-10 02:16:02] [OK] Detect status: PASS
+[2026-03-10 02:16:02] [OK] root group contains no unnecessary accounts.
+[2026-03-10 02:16:02] =============================================================\n
+[2026-03-10 02:16:02] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-50.log
+[2026-03-10 02:16:02] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-50.json

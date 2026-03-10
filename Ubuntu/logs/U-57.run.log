@@ -1,0 +1,20 @@
+=============================================================
+	[U-57] Home directory owner and permission setting
+=============================================================
+[37m[INFO] 2026-03-10T02:16:04-0700[0m
+[37m[INFO] assessment file: /etc/passwd[0m
+
+======================= Detect Result =======================
+[33m[1m[DETECTED] Detect status: FAIL[0m
+[33m[1m[DETECTED] Detected home directory: testuser_b:/home/testuser_b[0m
+=============================================================
+
+[37m[INFO] Remediation skipped by user request.[0m
+
+===================== Remediate Result ======================
+[37m[INFO] Remediate Status: SKIPPED[0m
+[37m[INFO] Vulnerable home directory: testuser_b:/home/testuser_b[0m
+=============================================================
+
+[37m[INFO] Log:    /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-57.log[0m
+[37m[INFO] Result: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-57.json[0m

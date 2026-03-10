@@ -1,0 +1,10 @@
+========================================================================
+            [U-16] /dev Device File Integrity Check
+========================================================================
+[37m[INFO] 2026-03-10T02:12:50-0700[0m
+[37m[INFO] assessment target: Non-device regular files in /dev[0m
+========================== Detect Result ==========================
+[32m[1m[OK] Detect Status: PASS[0m
+[32m[1m[OK] invalid_dev_files: NONE[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-16.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-16.json[0m

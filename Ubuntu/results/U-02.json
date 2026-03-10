@@ -1,10 +1,10 @@
 {
-  "date": "2026-03-03T23:29:21-0800",
+  "date": "2026-03-10T02:12:27-0700",
   "control_family": ["IA-5", "IA-2"],
   "check_target": "Password complexity configuration",
-  "discussion": "Good: Password complexity policy is enforced (minlen >= 8, credits set, and additional checks enabled).\nVulnerable: Password complexity policy is missing or weaker than the baseline.",
-  "check_content": "Verify /etc/security/pwquality.conf contains minlen >= 8, lcredit/ucredit/dcredit/ocredit <= -1, minclass >= 3, maxrepeat <= 2, maxclassrepeat <= 3, dictcheck/usercheck/enforcing enabled, retry <= 3.",
-  "fix_text": "Edit /etc/security/pwquality.conf to include minlen=8 lcredit=-1 ucredit=-1 dcredit=-1 ocredit=-1 difok=10 minclass=3 maxrepeat=2 maxclassrepeat=3 dictcheck=1 usercheck=1 enforcing=1 retry=3.",
+  "discussion": "Good: Password complexity policy is enforced (minlen >= 8, lcredit/ucredit/dcredit/ocredit <= -1, difok >= 10).\nVulnerable: Password complexity policy is missing or weaker than the baseline.",
+  "check_content": "Verify /etc/security/pwquality.conf contains minlen >= 8, lcredit/ucredit/dcredit/ocredit <= -1, difok >= 10.",
+  "fix_text": "Edit /etc/security/pwquality.conf to include minlen=8 lcredit=-1 ucredit=-1 dcredit=-1 ocredit=-1 difok=10.",
   "payload": {
     "severity": "high",
     "port": [],
@@ -23,13 +23,7 @@
       "pwquality_ucredit": "<none>",
       "pwquality_dcredit": "<none>",
       "pwquality_ocredit": "<none>",
-      "pwquality_minclass": "<none>",
-      "pwquality_maxrepeat": "<none>",
-      "pwquality_maxclassrepeat": "<none>",
-      "pwquality_dictcheck": "<none>",
-      "pwquality_usercheck": "<none>",
-      "pwquality_enforcing": "<none>",
-      "pwquality_retry": "<none>"
+      "pwquality_difok": "<none>"
     },
     {
       "phase": "remediate",
@@ -39,13 +33,7 @@
       "pwquality_ucredit": "<none>",
       "pwquality_dcredit": "<none>",
       "pwquality_ocredit": "<none>",
-      "pwquality_minclass": "<none>",
-      "pwquality_maxrepeat": "<none>",
-      "pwquality_maxclassrepeat": "<none>",
-      "pwquality_dictcheck": "<none>",
-      "pwquality_usercheck": "<none>",
-      "pwquality_enforcing": "<none>",
-      "pwquality_retry": "<none>"
+      "pwquality_difok": "<none>"
     }
   ]
 }

@@ -1,12 +1,13 @@
-[2026-03-03 23:34:03] ============================================================
-[2026-03-03 23:34:03]              [U-70] Restrict EXPN/VRFY Commands
-[2026-03-03 23:34:03] ============================================================
-[2026-03-03 23:34:03] [INFO] 2026-03-03T23:34:03-0800
-[2026-03-03 23:34:03] [INFO] assessment file: /etc/mail/sendmail.cf, /etc/sendmail.cf
-[2026-03-03 23:34:03] ====================== Detect Result =======================
-[2026-03-03 23:34:03] [OK] Detect Status: PASS
-[2026-03-03 23:34:03] [OK] SMTP(sendmail) active: NO (N/A)
-[2026-03-03 23:34:03] [OK] PrivacyOptions option set: N/A
-[2026-03-03 23:34:03] ============================================================
-[2026-03-03 23:34:03] [INFO] Proceed with remediation? (Y/n): no
-[2026-03-03 23:34:03] [INFO] SMTP service not active. N/A. No change required.
+[2026-03-10 02:17:21] ============================================================
+[2026-03-10 02:17:21]              [U-70] Restrict EXPN/VRFY Commands
+[2026-03-10 02:17:21] ============================================================
+[2026-03-10 02:17:21] [INFO] 2026-03-10T02:17:21-0700
+[2026-03-10 02:17:21] [INFO] assessment file: /etc/mail/sendmail.cf, /etc/sendmail.cf
+[2026-03-10 02:17:21] ====================== Detect Result =======================
+[2026-03-10 02:17:21] [OK] Detect Status: PASS
+[2026-03-10 02:17:21] [OK] SMTP(sendmail) active: YES
+[2026-03-10 02:17:21] [OK] Config file exists: YES (/etc/mail/sendmail.cf)
+[2026-03-10 02:17:21] [OK] PrivacyOptions has ((noexpn|novrfy|goaway)): YES (noexpn,novrfy)
+[2026-03-10 02:17:21] ============================================================
+[2026-03-10 02:17:21] [INFO] Proceed with remediation? (Y/n): no
+[2026-03-10 02:17:21] [INFO] PrivacyOptions already set (noexpn/novrfy/goaway). No change required.

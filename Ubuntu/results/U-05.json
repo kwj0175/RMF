@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T23:29:22-0800",
+  "date": "2026-03-10T02:12:28-0700",
   "control_family": ["AC-2", "AC-6"],
   "check_target": "Prevent PATH hijacking by removing '.' from root PATH",
   "discussion": "Good: Root PATH does not include '.' as a path segment.\nVulnerable: Root PATH includes '.' (current directory), which may allow malicious command execution via PATH hijacking.",

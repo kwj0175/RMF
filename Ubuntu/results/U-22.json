@@ -1,16 +1,29 @@
 {
-  "date": "2026-03-03T23:30:20-0800",
-  "control_family": ["AC-6", "SC-28"],
-  "check_target": "cron related files permissions",
-  "discussion": "Good: cron files are owned by root and permissions are <= 640.\nVulnerable: cron files have weak permissions or non-root owner.",
-  "check_content": "Check ownership and permissions for /etc/crontab, /etc/cron.*, /var/spool/cron.",
-  "fix_text": "Change owner to root (chown root) and permissions to 640 or 750 (chmod 640).",
-  "payload": {
-    "severity": "high",
-    "files_checked": ["/etc/crontab", "/etc/cron.*", "/var/spool/cron"]
-  },
-  "results": [
-    { "phase": "detect", "status": "FAIL", "BF_vuln_files": [{"path":"/etc/crontab","current_owner_perm":"root:644"},{"path":"/etc/cron.hourly","current_owner_perm":"root:755"},{"path":"/etc/cron.daily","current_owner_perm":"root:755"},{"path":"/etc/cron.weekly","current_owner_perm":"root:755"},{"path":"/etc/cron.monthly","current_owner_perm":"root:755"},{"path":"/etc/cron.d","current_owner_perm":"root:755"},{"path":"/var/spool/cron","current_owner_perm":"root:755"}] },
-    { "phase": "remediate", "status": "SKIPPED" }
-  ]
+    "date": "2026-03-10T02:13:16-0700",
+    "control_family": ["AC-6", "CM-6"],
+    "check_target": "cron command and related file ownership and permissions",
+    "discussion": "Good: /usr/bin/crontab has no SUID and is 750 or less; cron files are owned by root with permissions 640 or less (750 for directories).\nVulnerable: cron files have non-root owner, excessive permissions, or crontab command has SUID set.",
+    "check_content": "stat -c '%U %a' /usr/bin/crontab /etc/crontab /etc/cron.* /var/spool/cron",
+    "fix_text": "Step 1) chmod 750 /usr/bin/crontab  (remove SUID, restrict to root/cron group)\nStep 2) chown root <cron_file> && chmod 640 <cron_file>  (files)\n        chown root <cron_dir>  && chmod 750 <cron_dir>   (directories)",
+    "payload": {
+        "severity": "high",
+        "port": [],
+        "service": ["cron"],
+        "protocol": [],
+        "threat": ["Unauthorized Job Scheduling", "Privilege Escalation"],
+        "TTP": ["T1053.003", "T1548.001"],
+        "files_checked": ["/usr/bin/crontab", "/etc/crontab", "/etc/cron.*", "/var/spool/cron"]
+    },
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "vuln_files": []
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "vuln_files": []
+        }
+    ]
 }

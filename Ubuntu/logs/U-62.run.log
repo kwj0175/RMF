@@ -1,0 +1,11 @@
+============================================================
+           [U-62] FTP Account Shell Restriction
+============================================================
+[37m[INFO] 2026-03-10T02:17:10-0700[0m
+[37m[INFO] assessment file: /etc/passwd[0m
+====================== Detect Result ======================
+[32m[1m[OK] Detect Status: PASS[0m
+[32m[1m[OK] ftp account exists: YES[0m
+[32m[1m[OK] ftp shell restricted: YES (/bin/false)[0m
+===========================================================
+[37m[INFO] FTP account is absent or already uses a non-login shell. No change required.[0m

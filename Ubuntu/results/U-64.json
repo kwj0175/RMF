@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T23:33:50-0800",
+  "date": "2026-03-10T02:17:11-0700",
   "control_family": ["SC-7"],
   "check_target": "FTP root account access restriction",
   "discussion": "Good: FTP service is disabled, or if enabled, root login is blocked.\nVulnerable: FTP service is enabled and root login is allowed.",
@@ -18,19 +18,19 @@
     {
       "phase": "detect",
       "status": "PASS",
-      "ftp_service_active": "no",
-      "ftp_service_type": "none",
+      "ftp_service_active": "yes",
+      "ftp_service_type": "VSFTPD",
       "root_login_blocked": "yes",
-      "checked_file": "",
+      "checked_file": "/etc/ftpusers",
       "backup_files": []
     },
     {
       "phase": "remediate",
       "status": "PASS",
-      "ftp_service_active": "no",
-      "ftp_service_type": "none",
+      "ftp_service_active": "yes",
+      "ftp_service_type": "VSFTPD",
       "root_login_blocked": "yes",
-      "checked_file": "",
+      "checked_file": "/etc/ftpusers",
       "backup_files": []
     }
   ]

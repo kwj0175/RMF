@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T23:32:10-0800",
+  "date": "2026-03-10T02:16:03-0700",
   "control_family": ["AC-3"],
   "check_target": "Audit user shells",
   "discussion": "Compliant (good): Non-login accounts are assigned a restricted shell (e.g., /bin/false or /sbin/nologin). Vulnerable (Vulnerable): Non-login accounts are not assigned a restricted shell (e.g., /bin/false or /sbin/nologin)",
@@ -19,13 +19,15 @@
       "phase": "detect",
       "status": "PASS",
       "total_accounts": 12,
-      "vulnerable_count": 0
+      "vulnerable_count": 0,
+      "vulnerable_accounts": ""
     },
     {
       "phase": "remediate",
       "status": "PASS",
       "total_accounts": 12,
       "vulnerable_count": 0,
+      "vulnerable_accounts": "",
       "success_count": 0,
       "fail_count": 0
     }

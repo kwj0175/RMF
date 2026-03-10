@@ -1,28 +1,29 @@
 {
-    "date": "2026-03-03T23:29:50-0800",
+    "date": "2026-03-10T02:12:50-0700",
     "control_family": ["AC-6"],
-    "check_target": "rhosts and hosts.equiv files",
-    "discussion": "Unrestricted r-commands permit remote access without passwords.",
-    "check_content": "Check existence, ownership, permissions, and '+' sign in .rhosts/hosts.equiv",
-    "fix_text": "Change owner, set permissions to 600, and remove '+' signs",
+    "check_target": "rhosts and hosts.equiv file owner, permission, and content",
+    "discussion": "Good: r-services not in use, or .rhosts/hosts.equiv files are owned by root/account, permission is 600 or less, and no '+' entry exists.\nVulnerable: Bad owner, permission exceeds 600, or '+' sign exists allowing unrestricted remote access.",
+    "check_content": "Check /etc/hosts.equiv and each user's ~/.rhosts for owner, permission (<=600), and '+' entries",
+    "fix_text": "Step 1) Change owner to root or account owner\nStep 2) chmod 600 <file>\nStep 3) Remove or comment out lines containing '+'",
     "payload": {
         "severity": "high",
         "port": [512, 513, 514],
         "service": ["rsh", "rlogin", "rexec"],
         "protocol": ["TCP"],
         "threat": ["Unauthorized Access", "Remote Code Execution"],
-        "TTP": ["Lateral Movement"],
-        "files_checked": [""]
+        "TTP": ["T1021.004", "T1078"],
+        "files_checked": ["/etc/hosts.equiv", "$HOME/.rhosts"]
     },
     "results": [
         {
-        "phase": "detect",
-        "status": "PASS",
-        "BF_vuln_files": ""
+            "phase": "detect",
+            "status": "PASS",
+            "rservice_active": "no",
+            "vuln_files": []
         },
         {
-        "phase": "remediate",
-        "status": "PASS"
+            "phase": "remediate",
+            "status": "PASS"
         }
     ]
 }

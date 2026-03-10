@@ -1,0 +1,26 @@
+============================================================
+     [U-67] SNMP Community String Complexity Check
+============================================================
+[37m[INFO] 2026-03-10T02:17:20-0700[0m
+[37m[INFO] assessment file: /etc/snmp/snmpd.conf[0m
+====================== Detect Result ======================
+[33m[1m[DETECTED] Detect Status: FAIL[0m
+[32m[1m[OK] snmpd.conf exists: YES (/etc/snmp/snmpd.conf)[0m
+[33m[1m[DETECTED] Vulnerable community (public/private) found: YES (count=2)[0m
+[33m[1m[DETECTED] Vulnerable lines (lineNo<TAB>content):[0m
+71	rocommunity  public default -V systemonly
+72	rocommunity6 public default -V systemonly
+
+===========================================================
+[37m[INFO] Remediation skipped (-n flag).[0m
+==================== Remediate Result =====================
+[37m[INFO] Remediate Status: SKIPPED[0m
+[33m[1m[DETECTED] Vulnerable community (public/private) still found: YES (count=2)[0m
+[33m[1m[DETECTED] Remaining vulnerable lines:[0m
+71	rocommunity  public default -V systemonly
+72	rocommunity6 public default -V systemonly
+
+===========================================================
+[37m[INFO] Log file: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-67.log[0m
+[37m[INFO] Result JSON: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-67.json[0m
+[37m[INFO] Backup files: none[0m

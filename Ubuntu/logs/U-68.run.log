@@ -1,0 +1,20 @@
+============================================================
+             [U-68] Logon Warning Message Check
+============================================================
+[37m[INFO] 2026-03-10T02:17:20-0700[0m
+[37m[INFO] assessment file: /etc/motd, /etc/issue.net, FTP/SMTP/DNS config[0m
+====================== Detect Result ======================
+[32m[1m[OK] Detect Status: PASS[0m
+[32m[1m[OK] motd exists: YES (/etc/motd)[0m
+[32m[1m[OK] motd warning set: YES[0m
+[32m[1m[OK] issue.net exists: YES (/etc/issue.net)[0m
+[32m[1m[OK] issue.net warning set: YES[0m
+[32m[1m[OK] issue.net OS/version info leak: NO[0m
+[32m[1m[OK] FTP(vsftpd) config exists: YES (/etc/vsftpd.conf)[0m
+[32m[1m[OK] FTP banner set: YES[0m
+[32m[1m[OK] SMTP(sendmail) config exists: YES (/etc/mail/sendmail.cf)[0m
+[32m[1m[OK] SMTP banner set: YES[0m
+[32m[1m[OK] DNS(named/bind) config exists: YES (/etc/bind/named.conf)[0m
+[32m[1m[OK] DNS warning set: YES[0m
+===========================================================
+[37m[INFO] Logon warning message is configured and issue.net does not expose OS/version info. No change required.[0m

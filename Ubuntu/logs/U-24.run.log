@@ -1,0 +1,12 @@
+=============================================================
+		[U-24] NFS Service Deactivation Check
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:14:24-0700[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] NFS services are not running.[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-24.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-24.json[0m

@@ -1,0 +1,22 @@
+===============================================================
+             [U-02] Linux Security Assessment
+===============================================================
+[37m[INFO] assessment time: 2026-03-10T02:12:27-0700[0m
+[37m[INFO] assessment file: /etc/security/pwquality.conf[0m
+==================== Detect Result =============================
+[33m[1m[DETECTED] Detect Status: FAIL[0m
+[33m[1m[DETECTED] Password Policy Weak: YES[0m
+[33m[1m[DETECTED] Noncompliant items: minlen,lcredit,ucredit,dcredit,ocredit,difok[0m
+-------------------- Detected Values ---------------------------
+[33m[1m[DETECTED] Checked minlen -> <none> (>= 8)[0m
+[33m[1m[DETECTED] Checked lcredit -> <none> (<= -1)[0m
+[33m[1m[DETECTED] Checked ucredit -> <none> (<= -1)[0m
+[33m[1m[DETECTED] Checked dcredit -> <none> (<= -1)[0m
+[33m[1m[DETECTED] Checked ocredit -> <none> (<= -1)[0m
+[33m[1m[DETECTED] Checked difok -> <none> (>= 10)[0m
+===============================================================
+[33m[1m[DETECTED] The current password policy does not meet the security baseline.[0m
+[37m[INFO] Remediation skipped by user request.[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-02.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-02.json[0m
+[37m[INFO] Exit.[0m

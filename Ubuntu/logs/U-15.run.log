@@ -1,0 +1,10 @@
+========================================================================
+                  [U-15] Linux Security Assessment
+========================================================================
+[37m[INFO] 2026-03-10T02:12:47-0700[0m
+[37m[INFO] assessment target: World-Writable Files (find / -xdev)[0m
+========================== Detect Result ==========================
+[32m[1m[OK] Detect Status: PASS[0m
+[32m[1m[OK] world_writable_files: NONE[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-15.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-15.json[0m

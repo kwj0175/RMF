@@ -1,0 +1,26 @@
+=============================================================
+		[U-53] Audit user shells
+=============================================================
+[37m[INFO] 2026-03-10T02:16:03-0700[0m
+[37m[INFO] assessment file: /etc/passwd[0m
+[37m[INFO] daemon (UID: 1) → /bin/false[0m
+[37m[INFO] bin (UID: 2) → /usr/sbin/nologin[0m
+[37m[INFO] sys (UID: 3) → /usr/sbin/nologin[0m
+[37m[INFO] adm: Account not found[0m
+[37m[INFO] listen: Account not found[0m
+[37m[INFO] nobody (UID: 65534) → /usr/sbin/nologin[0m
+[37m[INFO] nobody4: Account not found[0m
+[37m[INFO] noaccess: Account not found[0m
+[37m[INFO] diag: Account not found[0m
+[37m[INFO] operator: Account not found[0m
+[37m[INFO] games (UID: 5) → /usr/sbin/nologin[0m
+[37m[INFO] gopher: Account not found[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect Status: PASS[0m
+[32m[1m[OK] Vulnerable accounts: 0[0m
+=============================================================
+
+[37m[INFO] Not vulnerable. Remediation skipped.[0m
+[37m[INFO] Log:    /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-53.log[0m
+[37m[INFO] Result: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-53.json[0m

@@ -1,31 +1,31 @@
 {
-  "date": "2026-03-03T23:31:42-0800",
-  "control_family": ["AC-3", "SC-7"],
-  "check_target": "File Upload/Download Capacity Limit",
-  "discussion": "Good: LimitRequestBody is configured (e.g., 5MB).\nVulnerable: LimitRequestBody is missing or set to 0 (Unlimited).",
-  "check_content": "# grep -i \"LimitRequestBody\" /etc/apache2/apache2.conf",
-  "fix_text": "Step 1) Open /etc/apache2/apache2.conf\nStep 2) Set 'LimitRequestBody 5242880' (5MB).\nStep 3) Restart Apache.",
-  "payload": {
-    "severity": "medium",
-    "port": [80, 443],
-    "service": ["apache2"],
-    "protocol": ["TCP"],
-    "threat": ["Denial of Service"],
-    "TTP": ["T1499"],
-    "files_checked": ["/etc/apache2/apache2.conf"]
-  },
-  "results": [
-    {
-      "phase": "detect",
-      "status": "PASS",
-      "apache_active": "no",
-      "limit_setting": "N/A"
+    "date": "2026-03-10T02:15:37-0700",
+    "control_family": ["SC-5", "AC-4"],
+    "check_target": "Web service file upload/download size limit (LimitRequestBody directive)",
+    "discussion": "Good: Apache is not running, or LimitRequestBody is set to a non-zero value.\nVulnerable: LimitRequestBody is 0 or not set, allowing unlimited uploads that may cause DoS.",
+    "check_content": "grep -i 'LimitRequestBody' /etc/apache2/apache2.conf",
+    "fix_text": "Add 'LimitRequestBody 5242880' (5MB) to /etc/apache2/apache2.conf, then restart apache2.",
+    "payload": {
+        "severity": "medium",
+        "port": [80, 443],
+        "service": ["apache2", "httpd"],
+        "protocol": ["TCP"],
+        "threat": ["Denial of Service via unlimited file upload"],
+        "TTP": ["T1499"],
+        "files_checked": ["/etc/apache2/apache2.conf"]
     },
-    {
-      "phase": "remediate",
-      "status": "PASS",
-      "apache_active": "no",
-      "limit_setting": "N/A"
-    }
-  ]
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "apache_active": "yes",
+            "limit_request_body": "5242880"
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "apache_active": "no",
+            "limit_request_body": "N/A"
+        }
+    ]
 }

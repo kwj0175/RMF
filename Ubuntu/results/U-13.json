@@ -1,5 +1,5 @@
 {
-    "date": "2026-03-03T23:29:45-0800",
+    "date": "2026-03-10T02:12:46-0700",
     "control_family": ["AC-2"],
     "check_target": "SUID, SGID configuration file inspection",
     "discussion": "Good: No unnecessary SUID/SGID bits on major executable files.\nVulnerable: Unnecessary or suspicious SUID/SGID bits are set on files.",
@@ -17,14 +17,14 @@
     "results": [
         {
             "phase": "detect",
-            "status": "PASS",
-            "BF_found_count": 0,
-            "BF_suid_sgid_files": "NONE"
+            "status": "FAIL",
+            "BF_found_count": 9,
+            "BF_suid_sgid_files": "/usr/bin/lockfile(Perm:2755) /usr/bin/mail-lock(Perm:2755) /usr/bin/dotlockfile(Perm:2755) /usr/bin/mail-unlock(Perm:2755) /usr/bin/procmail(Perm:6755) /usr/bin/at(Perm:4750) /usr/bin/mail-touchlock(Perm:2755) /usr/sbin/mount.nfs(Perm:4755) /usr/sbin/sensible-mda(Perm:4755) "
         },
         {
             "phase": "remediate",
-            "status": "PASS",
-            "AF_suid_sgid_files": "NONE"
+            "status": "SKIPPED",
+            "AF_suid_sgid_files": "/usr/bin/lockfile(Perm:2755) /usr/bin/mail-lock(Perm:2755) /usr/bin/dotlockfile(Perm:2755) /usr/bin/mail-unlock(Perm:2755) /usr/bin/procmail(Perm:6755) /usr/bin/at(Perm:4750) /usr/bin/mail-touchlock(Perm:2755) /usr/sbin/mount.nfs(Perm:4755) /usr/sbin/sensible-mda(Perm:4755) "
         }
     ]
 }

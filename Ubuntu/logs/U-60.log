@@ -1,17 +1,32 @@
-[2026-03-03 23:32:12] =============================================================
-[2026-03-03 23:32:12] \t\t[U-60] Allow ssh remote access
-[2026-03-03 23:32:12] =============================================================
-[2026-03-03 23:32:12] [INFO] 2026-03-03T23:32:12-0800
-[2026-03-03 23:32:12] [INFO] assessment file(ssh): ssh.socket ssh.service sshd.service
-[2026-03-03 23:32:12] [INFO] assessment file(telnet): telnet.socket xinetd.service inetd.service openbsd-inetd.service
-[2026-03-03 23:32:12] [INFO] assessment file(rservices): xinetd.service inetd.service openbsd-inetd.service
-[2026-03-03 23:32:12] [INFO] assessment file(ftp): vsftpd.service proftpd.service pure-ftpd.service
-[2026-03-03 23:32:42] [INFO] service=ssh unit=N/A active=no
-[2026-03-03 23:33:03] [INFO] service=telnet unit=N/A active=no
-[2026-03-03 23:33:18] [INFO] service=rservices unit=N/A active=no
-[2026-03-03 23:33:33] [INFO] service=ftp unit=N/A active=no
-[2026-03-03 23:33:34] \n======================= Detect Result =======================
-[2026-03-03 23:33:34] [OK] Detect status: PASS
-[2026-03-03 23:33:34] [OK] Remote service use: no (no remote service active or installed)
-[2026-03-03 23:33:34] =============================================================\n
-[2026-03-03 23:33:34] [INFO] Not vulnerable. Remediation skipped.
+[2026-03-10 02:16:05] =============================================================
+[2026-03-10 02:16:05] \t\t[U-60] Allow ssh remote access
+[2026-03-10 02:16:05] =============================================================
+[2026-03-10 02:16:05] [INFO] 2026-03-10T02:16:05-0700
+[2026-03-10 02:16:05] [INFO] assessment file(ssh): ssh.socket ssh.service sshd.service
+[2026-03-10 02:16:05] [INFO] assessment file(telnet): telnet.socket xinetd.service inetd.service openbsd-inetd.service
+[2026-03-10 02:16:05] [INFO] assessment file(rservices): xinetd.service inetd.service openbsd-inetd.service
+[2026-03-10 02:16:05] [INFO] assessment file(ftp): vsftpd.service proftpd.service pure-ftpd.service
+[2026-03-10 02:16:13] [INFO] service=ssh unit=ssh.service active=yes
+[2026-03-10 02:16:30] [INFO] service=telnet unit=N/A active=no
+[2026-03-10 02:16:42] [INFO] service=rservices unit=N/A active=no
+[2026-03-10 02:16:46] [INFO] service=ftp unit=vsftpd.service active=yes
+[2026-03-10 02:16:46] \n======================= Detect Result =======================
+[2026-03-10 02:16:46] [DETECTED] Detect status: FAIL
+[2026-03-10 02:16:46] [DETECTED] Reason: SSH is active but insecure remote services are also installed (Telnet/r-services/FTP must be removed).
+[2026-03-10 02:16:46] [DETECTED] Remote service use: yes
+[2026-03-10 02:16:46] [DETECTED] SSH active: yes
+[2026-03-10 02:16:46] [DETECTED] Telnet installed: no (active: no)
+[2026-03-10 02:16:46] [DETECTED] Rservices installed: no (active: no)
+[2026-03-10 02:16:46] [DETECTED] FTP installed: yes (active: yes)
+[2026-03-10 02:16:46] =============================================================\n
+[2026-03-10 02:16:46] [INFO] Proceed with remediation? (Y/n): no
+[2026-03-10 02:16:46] [INFO] Remediation skipped by user request.
+[2026-03-10 02:16:46] \n===================== Remediate Result ======================
+[2026-03-10 02:16:46] [INFO] Remediate Status: SKIPPED
+[2026-03-10 02:16:46] [INFO] SSH active: yes
+[2026-03-10 02:16:46] [INFO] Telnet installed: no (active: no)
+[2026-03-10 02:16:46] [INFO] Rservices installed: no (active: no)
+[2026-03-10 02:16:46] [INFO] FTP installed: yes (active: yes)
+[2026-03-10 02:16:46] =============================================================\n
+[2026-03-10 02:16:46] [INFO] Log:    /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-60.log
+[2026-03-10 02:16:46] [INFO] Result: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-60.json

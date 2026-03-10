@@ -1,31 +1,31 @@
 {
-  "date": "2026-03-03T23:31:42-0800",
-  "control_family": ["AC-6", "CM-6"],
-  "check_target": "Remove Unnecessary Web Files",
-  "discussion": "Good: Unnecessary files (manual, samples) are removed.\nVulnerable: Default files are present, exposing version info or vulnerabilities.",
-  "check_content": "# ls -d /var/www/html/{manual,samples,docs} ...",
-  "fix_text": "Step 1) Check for default directories in /var/www/html.\nStep 2) Remove unnecessary directories (e.g., manual, samples).",
-  "payload": {
-    "severity": "medium",
-    "port": [80, 443],
-    "service": ["apache2"],
-    "protocol": ["TCP"],
-    "threat": ["Information Leakage"],
-    "TTP": ["T1083"],
-    "files_checked": ["/var/www/html"]
-  },
-  "results": [
-    {
-      "phase": "detect",
-      "status": "PASS",
-      "apache_active": "no",
-      "unnecessary_files": "None"
+    "date": "2026-03-10T02:15:37-0700",
+    "control_family": ["CM-7", "SI-2"],
+    "check_target": "Unnecessary default web files/directories removal (/var/www/html)",
+    "discussion": "Good: Apache is not running, or default directories (manual, samples, etc.) are removed.\nVulnerable: Default directories expose version information and may contain exploitable examples.",
+    "check_content": "ls -d /var/www/html/{manual,manual-2.4,samples,icons,docs} 2>/dev/null",
+    "fix_text": "Remove unnecessary default directories under /var/www/html (manual, manual-2.4, samples, icons, docs).",
+    "payload": {
+        "severity": "medium",
+        "port": [80, 443],
+        "service": ["apache2", "httpd"],
+        "protocol": ["TCP"],
+        "threat": ["Information leakage via default web files"],
+        "TTP": ["T1083"],
+        "files_checked": ["/var/www/html"]
     },
-    {
-      "phase": "remediate",
-      "status": "PASS",
-      "apache_active": "no",
-      "unnecessary_files": "Removed"
-    }
-  ]
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "apache_active": "yes",
+            "found_dirs": "none"
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "apache_active": "no",
+            "found_dirs": "N/A"
+        }
+    ]
 }

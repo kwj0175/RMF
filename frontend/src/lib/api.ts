@@ -38,10 +38,11 @@ export interface StatsOut {
   total: number;
   pass_count: number;
   fail_count: number;
+  skipped_count: number;
   high: number;
   medium: number;
   low: number;
-  by_category: Record<string, { total: number; pass: number; fail: number }>;
+  by_category: Record<string, { total: number; pass: number; fail: number; skipped: number }>;
 }
 
 async function fetchJson<T>(url: string): Promise<T> {

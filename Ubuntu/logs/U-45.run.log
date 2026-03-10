@@ -1,0 +1,16 @@
+=============================================================
+		[U-45] su Command Access Restriction
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:16:00-0700[0m
+[37m[INFO] File: /usr/bin/su[0m
+[37m[INFO] General users: nselab testuser_a testuser_b testuser57 testuser58 [0m
+[37m[INFO] Current group: UNKNOWN[0m
+[37m[INFO] Current perm : 4750[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] su is restricted to group 'UNKNOWN' with permission 4750.[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-45.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-45.json[0m

@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T23:33:50-0800",
+  "date": "2026-03-10T02:17:11-0700",
   "control_family": ["AC-6"],
   "check_target": "ftpusers file owner and permission",
   "discussion": "Good: ftpusers access control file is owned by root and permission is 640 or less.\nVulnerable: ftpusers file owner is not root or permission is greater than 640.",
@@ -11,22 +11,22 @@
     "service": ["ftp"],
     "protocol": [],
     "threat": ["Unauthorized modification of FTP access control file", "Unauthorized FTP access"],
-    "TTP": [],
+    "TTP": ["T1222"],
     "files_checked": ["/etc/ftpusers", "/etc/ftpd/ftpusers", "/etc/vsftpd/ftpusers", "/etc/vsftpd/user_list", "/etc/vsftpd.ftpusers", "/etc/vsftpd.user_list"]
   },
   "results": [
     {
       "phase": "detect",
       "status": "PASS",
-      "ftpusers_files_present": "no",
-      "ftpusers_files": [],
+      "ftpusers_files_present": "yes",
+      "ftpusers_files": [{"path":"/etc/ftpusers","owner":"root","perm":"640","owner_is_root":"yes","perm_le_640":"yes"}],
       "backup_files": []
     },
     {
       "phase": "remediate",
       "status": "PASS",
-      "ftpusers_files_present": "no",
-      "ftpusers_files": [],
+      "ftpusers_files_present": "yes",
+      "ftpusers_files": [{"path":"/etc/ftpusers","owner":"root","perm":"640","owner_is_root":"yes","perm_le_640":"yes"}],
       "backup_files": []
     }
   ]

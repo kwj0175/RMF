@@ -1,0 +1,37 @@
+=============================================================
+		[U-43] Regular Log Review and Reporting
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:16:00-0700[0m
+[37m[INFO] This item requires administrator judgment and cannot be automatically assessed.[0m
+
+====================== Log File Status ======================
+[32m[1m[OK] Found : /var/run/utmp[0m
+[32m[1m[OK] Found : /var/log/wtmp[0m
+[32m[1m[OK] Found : /var/log/btmp[0m
+[37m[INFO] Not found: /var/log/sulog[0m
+[37m[INFO] Not found: /var/log/xferlog[0m
+
+================== Administrator Checklist ==================
+[37m[INFO] [Step 1] Establish a periodic log review and analysis cycle:[0m
+[37m[INFO]   1. Review utmp/wtmp/btmp logs:[0m
+[37m[INFO]        last          # last login history[0m
+[37m[INFO]        lastb         # failed login attempts[0m
+[37m[INFO]        who /var/log/wtmp[0m
+[37m[INFO]      - Check last login time, source IP, and failed login history[0m
+[37m[INFO]      - Detect account hijacking or system intrusion attempts[0m
+[37m[INFO]   2. Review sulog (/var/log/sulog or /var/log/auth.log):[0m
+[37m[INFO]        grep 'su' /var/log/auth.log[0m
+[37m[INFO]      - Verify only authorized accounts use 'su' for privilege escalation[0m
+[37m[INFO]   3. Review xferlog (/var/log/xferlog or /var/log/vsftpd.log):[0m
+[37m[INFO]      - Check for unauthorized FTP access[0m
+[37m[INFO] [Step 2] Write a log analysis result report.[0m
+[37m[INFO] [Step 3] Establish a reporting chain for log analysis results.[0m
+
+======================= Detect Result =======================
+[33m[1m[DETECTED] Detect status: SKIPPED[0m
+[33m[1m[DETECTED] This item requires periodic manual review by an administrator.[0m
+[33m[1m[DETECTED] Refer to the checklist above and verify compliance manually.[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-43.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-43.json[0m

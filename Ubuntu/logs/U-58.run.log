@@ -1,0 +1,14 @@
+=============================================================
+[U-58] Manage the existence of the directory designated as the home directory
+=============================================================
+[37m[INFO] 2026-03-10T02:16:04-0700[0m
+[37m[INFO] assessment file: /etc/passwd[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] Users without a home directory: None[0m
+=============================================================
+
+[37m[INFO] Not vulnerable. Remediation skipped.[0m
+[37m[INFO] Log:    /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-58.log[0m
+[37m[INFO] Result: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-58.json[0m

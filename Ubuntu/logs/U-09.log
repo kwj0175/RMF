@@ -1,17 +1,17 @@
-[2026-03-03 23:29:43] ============================================================
-[2026-03-03 23:29:43]       [U-09] /etc/hosts owner and permission
-[2026-03-03 23:29:43] ============================================================
-[2026-03-03 23:29:43] [INFO] assessment time: 2026-03-03T23:29:43-0800
-[2026-03-03 23:29:43] [INFO] assessment files: /etc/hosts
-[2026-03-03 23:29:43] ============================================================
-[2026-03-03 23:29:43] ======================= Detect Result =======================
-[2026-03-03 23:29:43] [DETECTED] Detect Status: FAIL
-[2026-03-03 23:29:43] [DETECTED] Vulnerable: owner!=root or mode>600
-[2026-03-03 23:29:43] [INFO] owner: root:root
-[2026-03-03 23:29:43] [INFO] mode: 644
-[2026-03-03 23:29:43] ============================================================
-[2026-03-03 23:29:43] [INFO] Proceed with remediation? (Y/n): no
-[2026-03-03 23:29:43] [INFO] Remediation skipped by user request.
-[2026-03-03 23:29:44] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-09.log
-[2026-03-03 23:29:44] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-09.json
-[2026-03-03 23:29:44] [INFO] Exit.
+[2026-03-10 02:12:45] ============================================================
+[2026-03-10 02:12:45]       [U-09] /etc/hosts owner and permission
+[2026-03-10 02:12:45] ============================================================
+[2026-03-10 02:12:45] [INFO] assessment time: 2026-03-10T02:12:45-0700
+[2026-03-10 02:12:45] [INFO] assessment files: /etc/hosts
+[2026-03-10 02:12:45] ============================================================
+[2026-03-10 02:12:45] ======================= Detect Result =======================
+[2026-03-10 02:12:45] [DETECTED] Detect Status: FAIL
+[2026-03-10 02:12:45] [DETECTED] Vulnerable: owner!=root or mode>600
+[2026-03-10 02:12:45] [INFO] owner: root:root
+[2026-03-10 02:12:45] [INFO] mode: 644
+[2026-03-10 02:12:45] ============================================================
+[2026-03-10 02:12:45] [INFO] Proceed with remediation? (Y/n): no
+[2026-03-10 02:12:45] [INFO] Remediation skipped by user request.
+[2026-03-10 02:12:45] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-09.log
+[2026-03-10 02:12:45] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-09.json
+[2026-03-10 02:12:45] [INFO] Exit.

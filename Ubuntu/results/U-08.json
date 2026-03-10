@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T23:29:43-0800",
+  "date": "2026-03-10T02:12:45-0700",
   "control_family": ["IA-5"],
   "check_target": "/etc/shadow file owner and permission",
   "discussion": "Good: /etc/shadow is owned by root and permission is 400 or more restrictive.\nVulnerable: /etc/shadow owner is not root or permission is more permissive than 400, which may allow unauthorized users to read password hashes and attempt offline cracking.",

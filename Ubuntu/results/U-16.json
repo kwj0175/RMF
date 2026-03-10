@@ -1,18 +1,31 @@
 {
-    "date": "2026-03-03T23:29:49-0800",
+    "date": "2026-03-10T02:12:50-0700",
     "control_family": ["AC-6", "CM-6"],
-    "check_target": "Checking for non-existent device files in /dev",
-    "discussion": "Good: All files in /dev are valid device files. Vulnerable: Normal files exist in /dev, potentially hiding rootkits.",
-    "check_content": "Scan for files in /dev that are not character or block devices",
-    "fix_text": "Step 1) Find non-device files: find /dev -type f\nStep 2) Remove suspicious files: rm <file>",
+    "check_target": "Non-existent device file inspection in /dev",
+    "discussion": "Good: All files in /dev are valid device files (character/block), or non-device files have been removed.\nVulnerable: Regular files without device numbers exist in /dev, potentially indicating a rootkit.",
+    "check_content": "find /dev -path '/dev/shm/*' -prune -o -type f -print",
+    "fix_text": "Remove regular files found in /dev:\n  rm <file>\n(Regular files in /dev have no major/minor device numbers and are not legitimate device files)",
     "payload": {
         "severity": "high",
+        "port": [],
         "service": ["File System Integrity"],
+        "protocol": [],
         "threat": ["Rootkit hiding", "Unauthorized system modification"],
-        "files_checked": ["/dev directory contents"]
+        "TTP": ["T1014", "T1036"],
+        "files_checked": ["/dev"]
     },
     "results": [
-        { "phase": "detect", "status": "PASS", "BF_found_count": 0, "BF_invalid_dev_files": "" },
-        { "phase": "remediate", "status": "PASS", "AF_remaining_files": "NONE" }
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "found_count": 0,
+            "invalid_dev_files": []
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "found_count": 0,
+            "invalid_dev_files": []
+        }
     ]
 }

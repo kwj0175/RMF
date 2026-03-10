@@ -1,0 +1,22 @@
+=============================================================
+		[U-49] Unnecessary Account Detection
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:16:01-0700[0m
+[37m[INFO] Files: /etc/passwd, /var/log/lastlog[0m
+[33m[1m[DETECTED] Default unnecessary account found: lp[0m
+[33m[1m[DETECTED] Default unnecessary account found: uucp[0m
+[33m[1m[DETECTED] No login for 60+ days: testuser_a[0m
+[33m[1m[DETECTED] No login for 60+ days: testuser_b[0m
+[33m[1m[DETECTED] No login for 60+ days: testuser57[0m
+[33m[1m[DETECTED] No login for 60+ days: testuser58[0m
+
+======================= Detect Result =======================
+[33m[1m[DETECTED] Detect status: FAIL[0m
+[33m[1m[DETECTED] Unnecessary default accounts: lp uucp[0m
+[33m[1m[DETECTED] Accounts inactive for 60+ days: testuser_a testuser_b testuser57 testuser58[0m
+[37m[INFO] Manual action required: review and remove/lock unnecessary accounts.[0m
+[37m[INFO]   userdel <account>  or  usermod -L <account>[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-49.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-49.json[0m

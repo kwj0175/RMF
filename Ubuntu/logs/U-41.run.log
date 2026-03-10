@@ -1,0 +1,18 @@
+=============================================================
+		[U-41] Web Service Area Separation (DocumentRoot)
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:15:37-0700[0m
+[37m[INFO] Main config: /etc/apache2/apache2.conf[0m
+[37m[INFO] Main DocumentRoot (apache2ctl -S): /var/www/html[0m
+[37m[INFO] VirtualHost DocumentRoot: /var/www/html (/etc/apache2/sites-available/000-default.conf)[0m
+[33m[1m[DETECTED] Vulnerable DocumentRoot: /var/www/html (in /etc/apache2/apache2.conf)[0m
+[33m[1m[DETECTED] Vulnerable DocumentRoot: /var/www/html (in /etc/apache2/apache2.conf)[0m
+
+======================= Detect Result =======================
+[33m[1m[DETECTED] Detect status: FAIL[0m
+[33m[1m[DETECTED] DocumentRoot is set to a default/system path.[0m
+[37m[INFO] Manual action required: change DocumentRoot to a separate directory (e.g., /www).[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-41.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-41.json[0m

@@ -1,5 +1,5 @@
 {
-    "date": "2026-03-03T23:29:20-0800",
+    "date": "2026-03-10T02:12:27-0700",
     "control_family": ["AC-2", "IA-2", "AC-17"],
     "check_target": "Restrict remote root login",
     "discussion": "Good: Remote terminal services are not used, or if used, direct root login is blocked.\nVulnerable: When remote terminal services are used, direct root login is permitted.",
@@ -20,7 +20,8 @@
         "status": "PASS",
         "telnet_active": "no",
         "telnet_root_allowed": "no",
-        "ssh_active": "no",
+        "securetty_exists": "unknown",
+        "ssh_active": "yes",
         "ssh_root_allowed": "no"
         },
         {
@@ -28,7 +29,7 @@
         "status": "PASS",
         "telnet_active": "no",
         "telnet_root_allowed": "no",
-        "ssh_active": "no",
+        "ssh_active": "yes",
         "ssh_root_allowed": "no"
         }
     ]

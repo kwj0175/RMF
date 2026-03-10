@@ -1,11 +1,25 @@
-[2026-03-03 23:34:01] ============================================================
-[2026-03-03 23:34:01]      [U-67] SNMP Community String Complexity Check
-[2026-03-03 23:34:01] ============================================================
-[2026-03-03 23:34:01] [INFO] 2026-03-03T23:34:01-0800
-[2026-03-03 23:34:01] [INFO] assessment file: /etc/snmp/snmpd.conf
-[2026-03-03 23:34:01] ====================== Detect Result ======================
-[2026-03-03 23:34:01] [OK] Detect Status: PASS
-[2026-03-03 23:34:01] [OK] snmpd.conf exists: NO (N/A)
-[2026-03-03 23:34:02] ===========================================================
-[2026-03-03 23:34:02] [INFO] Proceed with remediation? (Y/n): no
-[2026-03-03 23:34:02] [INFO] SNMP config file not found. N/A. No change required.
+[2026-03-10 02:17:20] ============================================================
+[2026-03-10 02:17:20]      [U-67] SNMP Community String Complexity Check
+[2026-03-10 02:17:20] ============================================================
+[2026-03-10 02:17:20] [INFO] 2026-03-10T02:17:20-0700
+[2026-03-10 02:17:20] [INFO] assessment file: /etc/snmp/snmpd.conf
+[2026-03-10 02:17:20] ====================== Detect Result ======================
+[2026-03-10 02:17:20] [DETECTED] Detect Status: FAIL
+[2026-03-10 02:17:20] [OK] snmpd.conf exists: YES (/etc/snmp/snmpd.conf)
+[2026-03-10 02:17:20] [DETECTED] Vulnerable community (public/private) found: YES (count=2)
+[2026-03-10 02:17:20] [DETECTED] Vulnerable lines (lineNo<TAB>content):
+[2026-03-10 02:17:20] 71\trocommunity  public default -V systemonly
+72\trocommunity6 public default -V systemonly
+[2026-03-10 02:17:20] ===========================================================
+[2026-03-10 02:17:20] [INFO] Proceed with remediation? (Y/n): no
+[2026-03-10 02:17:20] [INFO] Remediation skipped (-n flag).
+[2026-03-10 02:17:20] ==================== Remediate Result =====================
+[2026-03-10 02:17:20] [INFO] Remediate Status: SKIPPED
+[2026-03-10 02:17:20] [DETECTED] Vulnerable community (public/private) still found: YES (count=2)
+[2026-03-10 02:17:20] [DETECTED] Remaining vulnerable lines:
+[2026-03-10 02:17:20] 71\trocommunity  public default -V systemonly
+72\trocommunity6 public default -V systemonly
+[2026-03-10 02:17:20] ===========================================================
+[2026-03-10 02:17:20] [INFO] Log file: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-67.log
+[2026-03-10 02:17:20] [INFO] Result JSON: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-67.json
+[2026-03-10 02:17:20] [INFO] Backup files: none

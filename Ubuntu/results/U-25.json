@@ -1,21 +1,31 @@
 {
-  "date": "2026-03-03T23:31:36-0800",
-  "control_family": ["AC-3"],
-  "check_target": "NFS Access Control",
-  "discussion": "Vulnerable: NFS service is running and /etc/exports contains '*' (everyone) permission.\nGood: Access restricted to specific hosts.",
-  "check_content": "Check for '*' in /etc/exports.",
-  "fix_text": "Step 1) Remove wildcard entries in /etc/exports.\nStep 2) Apply changes (exportfs -ra).",
-  "payload": {
-    "severity": "high",
-    "port": [111, 2049],
-    "service": ["nfs", "rpcbind", "mountd"],
-    "protocol": ["TCP", "UDP"],
-    "threat": ["Unauthorized access"],
-    "TTP": ["T1135"],
-    "files_checked": ["/etc/exports"]
-  },
-  "results": [
-    { "phase": "detect", "status": "PASS", "nfs_service_active": "no", "wildcard_exposure": "no" },
-    { "phase": "remediate", "status": "PASS", "nfs_service_active": "no", "wildcard_exposure": "no" }
-  ]
+    "date": "2026-03-10T02:14:24-0700",
+    "control_family": ["AC-3"],
+    "check_target": "NFS access control - wildcard (*) restriction in /etc/exports",
+    "discussion": "Good: /etc/exports does not contain wildcard (*) entries, access is restricted to specific hosts.\nVulnerable: /etc/exports allows access from all hosts (*), enabling unauthorized file system access.",
+    "check_content": "grep -v '^#' /etc/exports | grep -E '(^|[[:space:]])\*'",
+    "fix_text": "Comment out or remove wildcard entries in /etc/exports, then run: exportfs -ra",
+    "payload": {
+        "severity": "high",
+        "port": [111, 2049],
+        "service": ["nfs", "rpcbind", "mountd"],
+        "protocol": ["TCP", "UDP"],
+        "threat": ["Unauthorized file system access", "Sensitive data exposure via NFS"],
+        "TTP": ["T1135", "T1005"],
+        "files_checked": ["/etc/exports"]
+    },
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "nfs_active": "yes",
+            "wildcard_in_exports": "no"
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "nfs_active": "no",
+            "wildcard_in_exports": "no"
+        }
+    ]
 }

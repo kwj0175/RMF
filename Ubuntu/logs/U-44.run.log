@@ -1,0 +1,13 @@
+=============================================================
+		[U-44] Prohibit UID 0 for Non-Root Account
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:16:00-0700[0m
+[37m[INFO] File: /etc/passwd[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] No non-root accounts with UID 0 found.[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-44.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-44.json[0m

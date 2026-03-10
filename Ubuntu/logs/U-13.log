@@ -1,14 +1,12 @@
-[2026-03-03 23:29:45] [INFO] 2026-03-03T23:29:45-0800
-[2026-03-03 23:29:45] [INFO] assessment file: System SUID/SGID Files
-[2026-03-03 23:29:45] ========================== Detect Result ==========================
-[2026-03-03 23:29:45] [OK] Detect Status: PASS
-[2026-03-03 23:29:45] [OK] UID Duplicated: NO
-[2026-03-03 23:29:45] [OK] Duplicate UIDs: NONE
-[2026-03-03 23:29:45] ========================================================================
-[2026-03-03 23:29:45] ========================= Remediate Result =========================
-[2026-03-03 23:29:45] [OK] Remediate Status: PASS
-[2026-03-03 23:29:45] [OK] UID Duplicated: NO
-[2026-03-03 23:29:45] [OK] Duplicate UIDs: NONE
-[2026-03-03 23:29:45] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-13.log
-[2026-03-03 23:29:45] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-13.json
-[2026-03-03 23:29:45] [INFO] No backup created
+[2026-03-10 02:12:46] ========================================================================
+[2026-03-10 02:12:46]                   [U-13] Linux Security Assessment
+[2026-03-10 02:12:46] ========================================================================
+[2026-03-10 02:12:46] [INFO] 2026-03-10T02:12:46-0700
+[2026-03-10 02:12:46] [INFO] assessment file: System SUID/SGID Files
+[2026-03-10 02:12:46] ========================== Detect Result ==========================
+[2026-03-10 02:12:46] [DETECTED] Detect Status: FAIL
+[2026-03-10 02:12:46] [DETECTED] suspicious_suid_sgid_files: /usr/bin/lockfile(Perm:2755) /usr/bin/mail-lock(Perm:2755) /usr/bin/dotlockfile(Perm:2755) /usr/bin/mail-unlock(Perm:2755) /usr/bin/procmail(Perm:6755) /usr/bin/at(Perm:4750) /usr/bin/mail-touchlock(Perm:2755) /usr/sbin/mount.nfs(Perm:4755) /usr/sbin/sensible-mda(Perm:4755) 
+[2026-03-10 02:12:46] [INFO] Do you want to remove SUID/SGID bits? (Y/n): n
+[2026-03-10 02:12:46] [INFO] Remediation skipped by user request.
+[2026-03-10 02:12:46] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-13.log
+[2026-03-10 02:12:46] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-13.json

@@ -1,0 +1,16 @@
+=============================================================
+		[U-36] Web Service Web Process Restriction
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:15:36-0700[0m
+[37m[INFO] Target: /etc/apache2/apache2.conf[0m
+[37m[INFO] Apache active         : yes[0m
+[37m[INFO] Running user          : www-data[0m
+[37m[INFO] Config User directive : www-data[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] Apache is running as non-root user (www-data).[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-36.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-36.json[0m

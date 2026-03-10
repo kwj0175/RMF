@@ -1,5 +1,5 @@
 {
-    "date": "2026-03-03T23:34:03-0800",
+    "date": "2026-03-10T02:17:21-0700",
     "control_family": ["SI-11"],
     "check_target": "Hiding Apache Web Service Information",
     "discussion": "Good: If ServerTokens Prod and ServerSignature are set to Off Vulnerable: If ServerTokens Prod and ServerSignature are not set to Off",
@@ -18,16 +18,16 @@
         {
             "phase": "detect",
             "status": "PASS",
-            "apache_active": "no",
-            "token_set": "N/A",
-            "signature_set": "N/A"
+            "apache_active": "yes",
+            "BF_token_set": "yes",
+            "BF_signature_set": "yes"
         },
         {
             "phase": "remediate",
             "status": "PASS",
-            "apache_active": "no",
-            "token_set": "N/A",
-            "signature_set": "N/A"
+            "apache_active": "yes",
+            "AF_token_set": "yes",
+            "AF_signature_set": "yes"
         }
     ]
 }

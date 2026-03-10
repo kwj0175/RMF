@@ -1,13 +1,89 @@
-[2026-03-03 23:29:20] ============================================================
-[2026-03-03 23:29:20]       [U-01] Restrict remote access to root accounts
-[2026-03-03 23:29:20] ============================================================
-[2026-03-03 23:29:20] [INFO] assessment time: 2026-03-03 23:29:20
-[2026-03-03 23:29:20] [INFO] assessment files: /etc/pam.d/login, /etc/securetty, /etc/ssh/sshd_config
-[2026-03-03 23:29:20] ============================================================
-[2026-03-03 23:29:21] [OK] Detect Status: PASS
-[2026-03-03 23:29:21] [INFO] Telnet Active: no
-[2026-03-03 23:29:21] [OK] Telnet Root Login Allowed: NO
-[2026-03-03 23:29:21] [INFO] SSH Active: no
-[2026-03-03 23:29:21] [OK] SSH Root Login Allowed: NO
-[2026-03-03 23:29:21] ===============================================================
-[2026-03-03 23:29:21] [INFO] Not vulnerable. Remediation skipped.
+[2026-03-10 02:11:59] ============================================================
+[2026-03-10 02:11:59]       [U-01] Restrict remote access to root accounts
+[2026-03-10 02:11:59] ============================================================
+[2026-03-10 02:11:59] [INFO] assessment time: 2026-03-10 02:11:59
+[2026-03-10 02:11:59] [INFO] assessment files: /etc/pam.d/login, /etc/securetty, /etc/ssh/sshd_config
+[2026-03-10 02:11:59] ============================================================
+[2026-03-10 02:11:59] [DETECTED] Detect Status: FAIL
+[2026-03-10 02:12:00] [INFO] Telnet Active: no
+[2026-03-10 02:12:00] [OK] Telnet Root Login Allowed: NO
+[2026-03-10 02:12:00] [INFO] SSH Active: yes
+[2026-03-10 02:12:00] [DETECTED] SSH Root Login Allowed: YES
+[2026-03-10 02:12:00] [DETECTED] PermitRootLogin: without-password
+[2026-03-10 02:12:00] ===============================================================
+[2026-03-10 02:12:01] [INFO] Proceed with remediation? (Y/n): no
+[2026-03-10 02:12:01] [INFO] Remediation skipped by user request.
+[2026-03-10 02:12:01] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-01.log
+[2026-03-10 02:12:01] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-01.json
+[2026-03-10 02:12:01] [INFO] Exit.
+[2026-03-10 02:12:16] ============================================================
+[2026-03-10 02:12:16]       [U-01] Restrict remote access to root accounts
+[2026-03-10 02:12:16] ============================================================
+[2026-03-10 02:12:16] [INFO] assessment time: 2026-03-10 02:12:16
+[2026-03-10 02:12:16] [INFO] assessment files: /etc/pam.d/login, /etc/securetty, /etc/ssh/sshd_config
+[2026-03-10 02:12:16] ============================================================
+[2026-03-10 02:12:16] [DETECTED] Detect Status: FAIL
+[2026-03-10 02:12:16] [INFO] Telnet Active: no
+[2026-03-10 02:12:16] [OK] Telnet Root Login Allowed: NO
+[2026-03-10 02:12:16] [INFO] SSH Active: yes
+[2026-03-10 02:12:16] [DETECTED] SSH Root Login Allowed: YES
+[2026-03-10 02:12:16] [DETECTED] PermitRootLogin: without-password
+[2026-03-10 02:12:16] ===============================================================
+[2026-03-10 02:12:18] [INFO] Proceed with remediation? (Y/n): yes
+[2026-03-10 02:12:18] ========================= Remediation =========================
+[2026-03-10 02:12:18] [BACKUP] /etc/ssh/sshd_config -> sshd_config.20260310_021218.bak
+[2026-03-10 02:12:18] [INFO] Patching SSH PermitRootLogin...
+[2026-03-10 02:12:18] [PATCHED] /etc/ssh/sshd_config: set PermitRootLogin no
+[2026-03-10 02:12:18] [INFO] sshd restarted
+[2026-03-10 02:12:18] ============================================================
+[2026-03-10 02:12:18]       [U-01] Restrict remote access to root accounts
+[2026-03-10 02:12:18] ============================================================
+[2026-03-10 02:12:18] [INFO] assessment time: 2026-03-10 02:12:18
+[2026-03-10 02:12:18] [INFO] assessment files: /etc/pam.d/login, /etc/securetty, /etc/ssh/sshd_config
+[2026-03-10 02:12:18] ============================================================
+[2026-03-10 02:12:18] [OK] Detect Status: PASS
+[2026-03-10 02:12:18] [INFO] Telnet Active: no
+[2026-03-10 02:12:18] [OK] Telnet Root Login Allowed: NO
+[2026-03-10 02:12:18] ===============================================================
+[2026-03-10 02:12:18] ====================== Remediate Result =======================
+[2026-03-10 02:12:18] [OK] Remediate Status: PASS
+[2026-03-10 02:12:18] [OK] All required settings are applied.
+[2026-03-10 02:12:18] ===============================================================
+[2026-03-10 02:12:18] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-01.log
+[2026-03-10 02:12:18] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-01.json
+[2026-03-10 02:12:18] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/backup/U-01/sshd_config.20260310_021218.bak
+[2026-03-10 02:12:18] [INFO] Exit.
+[2026-03-10 02:12:20] ============================================================
+[2026-03-10 02:12:20]       [U-01] Restrict remote access to root accounts
+[2026-03-10 02:12:20] ============================================================
+[2026-03-10 02:12:20] [INFO] assessment time: 2026-03-10 02:12:20
+[2026-03-10 02:12:20] [INFO] assessment files: /etc/pam.d/login, /etc/securetty, /etc/ssh/sshd_config
+[2026-03-10 02:12:20] ============================================================
+[2026-03-10 02:12:20] [OK] Detect Status: PASS
+[2026-03-10 02:12:20] [INFO] Telnet Active: no
+[2026-03-10 02:12:20] [OK] Telnet Root Login Allowed: NO
+[2026-03-10 02:12:20] [INFO] SSH Active: yes
+[2026-03-10 02:12:20] [OK] SSH Root Login Allowed: NO
+[2026-03-10 02:12:20] [INFO] PermitRootLogin: no
+[2026-03-10 02:12:20] ===============================================================
+[2026-03-10 02:12:20] [INFO] Not vulnerable. Remediation skipped.
+[2026-03-10 02:12:20] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-01.log
+[2026-03-10 02:12:20] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-01.json
+[2026-03-10 02:12:20] [INFO] Exit.
+[2026-03-10 02:12:27] ============================================================
+[2026-03-10 02:12:27]       [U-01] Restrict remote access to root accounts
+[2026-03-10 02:12:27] ============================================================
+[2026-03-10 02:12:27] [INFO] assessment time: 2026-03-10 02:12:27
+[2026-03-10 02:12:27] [INFO] assessment files: /etc/pam.d/login, /etc/securetty, /etc/ssh/sshd_config
+[2026-03-10 02:12:27] ============================================================
+[2026-03-10 02:12:27] [OK] Detect Status: PASS
+[2026-03-10 02:12:27] [INFO] Telnet Active: no
+[2026-03-10 02:12:27] [OK] Telnet Root Login Allowed: NO
+[2026-03-10 02:12:27] [INFO] SSH Active: yes
+[2026-03-10 02:12:27] [OK] SSH Root Login Allowed: NO
+[2026-03-10 02:12:27] [INFO] PermitRootLogin: no
+[2026-03-10 02:12:27] ===============================================================
+[2026-03-10 02:12:27] [INFO] Not vulnerable. Remediation skipped.
+[2026-03-10 02:12:27] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-01.log
+[2026-03-10 02:12:27] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-01.json
+[2026-03-10 02:12:27] [INFO] Exit.

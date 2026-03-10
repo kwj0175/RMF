@@ -84,7 +84,7 @@ backup() {
 fn_detect() {
     if [ -z "$TARGET_FILE" ]; then
         log_error "Target file not found."
-        DETECT_STATUS="N/A"
+        DETECT_STATUS="SKIPPED"
         return 1
     fi
 
@@ -113,7 +113,7 @@ fn_detect() {
 # -------------------------------------------------------------------------
 
 fn_remediate() {
-    if [ "$DETECT_STATUS" = "PASS" ] || [ "$DETECT_STATUS" = "N/A" ]; then
+    if [ "$DETECT_STATUS" = "PASS" ] || [ "$DETECT_STATUS" = "SKIPPED" ]; then
         REMEDIATE_STATUS="$DETECT_STATUS"
         AF_OWNER="$BF_OWNER"; AF_PERM="$BF_PERM"
         return

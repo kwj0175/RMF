@@ -1,0 +1,14 @@
+=============================================================
+		[U-17] Restrict use of .rhosts and hosts.equiv
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:12:50-0700[0m
+[37m[INFO] Target files: /etc/hosts.equiv, $HOME/.rhosts for all users[0m
+[37m[INFO] Checking r-service (rsh/rlogin/rexec) activation...[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] r-services (rsh/rlogin/rexec) are not active. No further check required.[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-17.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-17.json[0m

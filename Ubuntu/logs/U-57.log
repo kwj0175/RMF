@@ -1,10 +1,17 @@
-[2026-03-03 23:32:11] =============================================================
-[2026-03-03 23:32:11] \t[U-57] Home directory owner and permission setting
-[2026-03-03 23:32:11] =============================================================
-[2026-03-03 23:32:11] [INFO] 2026-03-03T23:32:11-0800
-[2026-03-03 23:32:11] [INFO] assessment file: /etc/passwd
-[2026-03-03 23:32:11] \n======================= Detect Result =======================
-[2026-03-03 23:32:11] [OK] Detect status: PASS
-[2026-03-03 23:32:11] [OK] Detected home directory: None
-[2026-03-03 23:32:12] =============================================================\n
-[2026-03-03 23:32:12] [INFO] Not vulnerable. Remediation skipped.
+[2026-03-10 02:16:04] =============================================================
+[2026-03-10 02:16:04] \t[U-57] Home directory owner and permission setting
+[2026-03-10 02:16:04] =============================================================
+[2026-03-10 02:16:04] [INFO] 2026-03-10T02:16:04-0700
+[2026-03-10 02:16:04] [INFO] assessment file: /etc/passwd
+[2026-03-10 02:16:04] \n======================= Detect Result =======================
+[2026-03-10 02:16:04] [DETECTED] Detect status: FAIL
+[2026-03-10 02:16:04] [DETECTED] Detected home directory: testuser_b:/home/testuser_b
+[2026-03-10 02:16:04] =============================================================\n
+[2026-03-10 02:16:04] [INFO] Proceed with remediation? (Y/n): no
+[2026-03-10 02:16:04] [INFO] Remediation skipped by user request.
+[2026-03-10 02:16:04] \n===================== Remediate Result ======================
+[2026-03-10 02:16:04] [INFO] Remediate Status: SKIPPED
+[2026-03-10 02:16:04] [INFO] Vulnerable home directory: testuser_b:/home/testuser_b
+[2026-03-10 02:16:04] =============================================================\n
+[2026-03-10 02:16:04] [INFO] Log:    /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-57.log
+[2026-03-10 02:16:04] [INFO] Result: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-57.json

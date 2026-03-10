@@ -1,0 +1,15 @@
+=============================================================
+		[U-20] Anonymous FTP Deactivation
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:12:50-0700[0m
+[37m[INFO] Target: /etc/passwd, vsftpd.conf, proftpd.conf[0m
+[33m[1m[DETECTED] [Case 1] ftp/anonymous OS account exists in /etc/passwd[0m
+
+======================= Detect Result =======================
+[33m[1m[DETECTED] Detect status: FAIL[0m
+[33m[1m[DETECTED] Anonymous FTP vulnerability detected.[0m
+=============================================================
+
+[37m[INFO] Remediation skipped by user request.[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-20.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-20.json[0m

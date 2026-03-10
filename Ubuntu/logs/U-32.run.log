@@ -1,0 +1,12 @@
+================================================================
+      [U-32] Restrict Sendmail execution by ordinary users      
+================================================================
+[37m[INFO] 2026-03-10T02:15:35-0700[0m
+[37m[INFO] assessment file: /etc/mail/sendmail.cf[0m
+
+========================= Detect Result =========================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] restrictqrun is set[0m
+=================================================================
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-32.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-32.json[0m

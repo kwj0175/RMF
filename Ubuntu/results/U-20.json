@@ -1,29 +1,33 @@
 {
-    "date": "2026-03-03T23:29:51-0800",
-    "control_family": ["AC-6", "SC-7"],
-    "check_target": "Anonymous FTP",
-    "discussion": "Check and restrict anonymous FTP access across OS accounts, proftpd, and vsftpd.",
-    "check_content": "Check /etc/passwd and FTP daemon configurations.",
-    "fix_text": "Delete ftp accounts and disable anonymous access in daemon configurations.",
+    "date": "2026-03-10T02:12:50-0700",
+    "control_family": ["CM-7"],
+    "check_target": "Anonymous FTP access (OS account, vsftpd, proftpd)",
+    "discussion": "Good: No ftp/anonymous OS account exists, and FTP daemon configurations disable anonymous access.\nVulnerable: ftp/anonymous OS account exists, or vsftpd anonymous_enable=YES, or ProFTPD User ftp/UserAlias anonymous is configured.",
+    "check_content": "grep -E '^(ftp|anonymous):' /etc/passwd\ngrep -i 'anonymous_enable' /etc/vsftpd.conf\ngrep -iE 'User ftp|UserAlias anonymous' /etc/proftpd.conf",
+    "fix_text": "Case 1) userdel ftp && userdel anonymous\nCase 2) Comment out 'User ftp' / 'UserAlias anonymous' in proftpd.conf, restart proftpd\nCase 3) Set anonymous_enable=NO in vsftpd.conf, restart vsftpd",
     "payload": {
         "severity": "high",
         "port": [21],
-        "service": ["ftp"],
+        "service": ["ftp", "vsftpd", "proftpd"],
         "protocol": ["TCP"],
-        "threat": ["Unauthorized Access", "Local Exploit"],
-        "TTP": ["Initial Access"],
-        "files_checked": ["/etc/passwd", "vsftpd.conf", "proftpd.conf"]
+        "threat": ["Unauthorized Access", "Anonymous File Access"],
+        "TTP": ["T1190", "T1078"],
+        "files_checked": ["/etc/passwd", "/etc/vsftpd.conf", "/etc/proftpd.conf"]
     },
     "results": [
         {
-        "phase": "detect",
-        "status": "PASS",
-        "BF_detected_cases": "",
-        "BF_detected_files": ""
+            "phase": "detect",
+            "status": "FAIL",
+            "os_account_exists": "yes",
+            "proftpd_anon_enabled": "no",
+            "vsftpd_anon_enabled": "no"
         },
         {
-        "phase": "remediate",
-        "status": "PASS"
+            "phase": "remediate",
+            "status": "SKIPPED",
+            "os_account_exists": "no",
+            "proftpd_anon_enabled": "no",
+            "vsftpd_anon_enabled": "no"
         }
     ]
 }

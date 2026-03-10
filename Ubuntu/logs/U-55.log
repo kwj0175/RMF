@@ -1,12 +1,14 @@
-[2026-03-03 23:32:11] =============================================================
-[2026-03-03 23:32:11] \t[U-55] Set the owner and permissions of the hosts.lpd file
-[2026-03-03 23:32:11] =============================================================
-[2026-03-03 23:32:11] [INFO] 2026-03-03T23:32:11-0800
-[2026-03-03 23:32:11] [INFO] assessment file: /etc/hosts.lpd
-[2026-03-03 23:32:11] \n======================= Detect Result =======================
-[2026-03-03 23:32:11] [OK] Detect status: PASS
-[2026-03-03 23:32:11] [OK] hosts.lpd file exist: no
-[2026-03-03 23:32:11] [OK] hosts.lpd owner: N/A
-[2026-03-03 23:32:11] [OK] hosts.lpd permission: N/A
-[2026-03-03 23:32:11] =============================================================\n
-[2026-03-03 23:32:11] [INFO] Not vulnerable. Remediation skipped.
+[2026-03-10 02:16:04] =============================================================
+[2026-03-10 02:16:04] \t[U-55] Set the owner and permissions of the hosts.lpd file
+[2026-03-10 02:16:04] =============================================================
+[2026-03-10 02:16:04] [INFO] 2026-03-10T02:16:04-0700
+[2026-03-10 02:16:04] [INFO] assessment file: /etc/hosts.lpd
+[2026-03-10 02:16:04] \n======================= Detect Result =======================
+[2026-03-10 02:16:04] [OK] Detect Status: PASS
+[2026-03-10 02:16:04] [OK] hosts.lpd file exist: yes
+[2026-03-10 02:16:04] [OK] hosts.lpd owner: root
+[2026-03-10 02:16:04] [OK] hosts.lpd permission: 600
+[2026-03-10 02:16:04] =============================================================\n
+[2026-03-10 02:16:04] [INFO] Not vulnerable. Remediation skipped.
+[2026-03-10 02:16:04] [INFO] Log:    /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-55.log
+[2026-03-10 02:16:04] [INFO] Result: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-55.json

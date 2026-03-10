@@ -1,0 +1,13 @@
+=============================================================
+		[U-23] DoS Vulnerable Service Deactivation
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:13:16-0700[0m
+[37m[INFO] Target services: echo, discard, daytime, chargen[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] No DoS-vulnerable services (echo/discard/daytime/chargen) are active.[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-23.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-23.json[0m

@@ -1,33 +1,33 @@
 {
-  "date": "2026-03-03T23:32:09-0800",
-  "control_family": ["SC-7"],
-  "check_target": "Prohibit GIDs without corresponding accounts",
-  "discussion": "Compliant (Good): Unnecessary groups that are not required for system administration or operation have been removed.\nVulnerable: Unnecessary groups that are not required for system administration or operation exist on the system.",
-  "check_content": "#cat /etc/group\n #cat /etc/passwd",
-  "fix_text": "Groups that have no associated user accounts and are not used for system administration or operation, as well as groups that do have associated user accounts but are not used for system administration or operation, shall be removed in accordance with the security configuration procedures below.",
-  "payload": {
-    "severity": "low",
-    "port": [],
-    "service": [],
-    "protocol": [],
-    "threat": [],
-    "TTP": [],
-    "files_checked": ["/etc/passwd", "/etc/group"]
-  },
-  "results": [
-    {
-      "phase": "detect",
-      "status": "PASS",
-      "Missing primary GID referenced in passwd": "0",
-      "Stale group members not in passwd": "0",
-      "Unused group candidates": "0"
+    "date": "2026-03-10T02:16:02-0700",
+    "control_family": ["AC-2"],
+    "check_target": "Prohibit groups with no associated accounts in /etc/passwd",
+    "discussion": "Good: No groups exist that have no associated user accounts.\nVulnerable: Groups exist that are not associated with any account, or group members do not exist in /etc/passwd.",
+    "check_content": "awk -F: '{print $4}' /etc/passwd | sort -u  # primary GIDs in use\ngrep -v '.*:.*:.*:.*' /etc/group  # groups with no members",
+    "fix_text": "Step 1) Move users with missing primary GID to a safe group: usermod -g <group> <user>\nStep 2) Remove non-existent members from groups: gpasswd -d <user> <group>\nStep 3) Delete unused groups (GID>=1000, no members, no primary users): groupdel <group>",
+    "payload": {
+        "severity": "low",
+        "port": [],
+        "service": [],
+        "protocol": [],
+        "threat": ["Privilege confusion via orphaned GID references"],
+        "TTP": ["T1078"],
+        "files_checked": ["/etc/passwd", "/etc/group"]
     },
-    {
-      "phase": "remediate",
-      "status": "PASS",
-      "Missing primary GID referenced in passwd": "0",
-      "Stale group members not in passwd": "0",
-      "Unused group candidates": "0"
-    }
-  ]
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "missing_gid_users": 0,
+            "stale_group_members": 0,
+            "unused_groups": 0
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "missing_gid_users": 0,
+            "stale_group_members": 0,
+            "unused_groups": 0
+        }
+    ]
 }

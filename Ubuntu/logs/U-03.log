@@ -1,13 +1,17 @@
-[2026-03-03 23:29:21] ============================================================
-[2026-03-03 23:29:22]       [U-03] Account lockout threshold (<= 10)
-[2026-03-03 23:29:22] ============================================================
-[2026-03-03 23:29:22] [INFO] assessment time: 2026-03-03 23:29:22
-[2026-03-03 23:29:22] [INFO] assessment files: /etc/security/faillock.conf, /etc/pam.d/system-auth
-[2026-03-03 23:29:22] ============================================================
-[2026-03-03 23:29:22] [OK] Detect Status: PASS
-[2026-03-03 23:29:22] [INFO] Detected engine: faillock.conf
-[2026-03-03 23:29:22] [INFO] Detected lock limit (deny): 10
-[2026-03-03 23:29:22] [INFO] Evidence (top):
-[2026-03-03 23:29:22]   - /etc/security/faillock.conf:65:deny = 10
-[2026-03-03 23:29:22] ============================================================
-[2026-03-03 23:29:22] [INFO] Not vulnerable. Remediation skipped.
+[2026-03-10 02:12:27] ============================================================
+[2026-03-10 02:12:27]       [U-03] Account lockout threshold
+[2026-03-10 02:12:27] ============================================================
+[2026-03-10 02:12:27] [INFO] assessment time: 2026-03-10 02:12:27
+[2026-03-10 02:12:27] [INFO] assessment files: /etc/security/faillock.conf, /etc/pam.d/system-auth
+[2026-03-10 02:12:27] ============================================================
+[2026-03-10 02:12:27] [DETECTED] Detect Status: FAIL
+[2026-03-10 02:12:27] [DETECTED] Noncompliant items: unlock_time
+[2026-03-10 02:12:27] [INFO] Detected engine: faillock.conf
+[2026-03-10 02:12:27] [INFO] deny:          10
+[2026-03-10 02:12:27] [INFO] unlock_time:   <none>
+[2026-03-10 02:12:27] ============================================================
+[2026-03-10 02:12:27] [INFO] Proceed with remediation? (Y/n): no
+[2026-03-10 02:12:27] [INFO] Remediation skipped by user request.
+[2026-03-10 02:12:27] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-03.log
+[2026-03-10 02:12:27] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-03.json
+[2026-03-10 02:12:27] [INFO] Exit.

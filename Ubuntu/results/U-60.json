@@ -1,5 +1,5 @@
 {
-    "date": "2026-03-03T23:32:12-0800",
+    "date": "2026-03-10T02:16:05-0700",
     "control_family": ["AC-6"],
     "check_target": "Allow ssh remote access",
     "discussion": "Good: When using the SSH protocol for remote access ※ If SSH and Telnet are installed simultaneously, the system is considered vulnerable. Vulnerable: When using unsecure protocols such as Telnet or FTP for remote access.",
@@ -17,27 +17,27 @@
     "results": [
         {
             "phase": "detect",
-            "status": "PASS",
-            "Remote service use": "no",
-            "SSH active": "no",
-            "Telnet installed": "no",
-            "Telnet active": "no",
-            "Rservices installed": "no",
-            "Rservices active": "no",
-            "FTP installed": "no",
-            "FTP active": "no"
+            "status": "FAIL",
+            "remote_service_use": "yes",
+            "ssh_active": "yes",
+            "telnet_installed": "no",
+            "telnet_active": "no",
+            "rservices_installed": "no",
+            "rservices_active": "no",
+            "ftp_installed": "yes",
+            "ftp_active": "yes"
         },
         {
             "phase": "remediate",
-            "status": "PASS",
-            "Remote service use": "no",
-            "SSH active": "no",
-            "Telnet installed": "no",
-            "Telnet active": "no",
-            "Rservices installed": "no",
-            "Rservices active": "no",
-            "FTP installed": "no",
-            "FTP active": "no"
+            "status": "SKIPPED",
+            "remote_service_use": "yes",
+            "ssh_active": "yes",
+            "telnet_installed": "no",
+            "telnet_active": "no",
+            "rservices_installed": "no",
+            "rservices_active": "no",
+            "ftp_installed": "yes",
+            "ftp_active": "yes"
         }
     ]
 }

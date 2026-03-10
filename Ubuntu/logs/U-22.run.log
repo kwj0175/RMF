@@ -1,0 +1,13 @@
+=============================================================
+		[U-22] cron File Ownership and Permissions Check
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:13:16-0700[0m
+[37m[INFO] Target: /usr/bin/crontab, /etc/cron.*, /var/spool/cron[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] All cron files have proper ownership and permissions.[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-22.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-22.json[0m

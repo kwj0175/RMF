@@ -1,21 +1,29 @@
 {
-  "date": "2026-03-03T23:30:20-0800",
-  "control_family": ["CM-7"],
-  "check_target": "DoS Vulnerable Service Deactivation",
-  "discussion": "Vulnerable: Simple TCP/UDP services are running.\nGood: echo, discard, daytime, chargen services are disabled.",
-  "check_content": "Check for simple services in Inetd, Xinetd, and Systemd.",
-  "fix_text": "Step 1) Disable services in configuration files.\nStep 2) Stop systemd units.",
-  "payload": {
-    "severity": "high",
-    "port": [7, 9, 13, 19],
-    "service": ["echo", "discard", "daytime", "chargen"],
-    "protocol": ["TCP", "UDP"],
-    "threat": ["DoS", "Amplification Attack"],
-    "TTP": ["T1498"],
-    "files_checked": ["/etc/inetd.conf", "/etc/xinetd.d/*"]
-  },
-  "results": [
-    { "phase": "detect", "status": "PASS", "dos_services_active": "no" },
-    { "phase": "remediate", "status": "PASS", "dos_services_active": "no" }
-  ]
+    "date": "2026-03-10T02:13:16-0700",
+    "control_family": ["CM-7"],
+    "check_target": "DoS-vulnerable service activation (echo/discard/daytime/chargen via inetd/xinetd/systemd)",
+    "discussion": "Good: echo, discard, daytime, chargen services are all disabled or not installed.\nVulnerable: Any of these services are active, enabling DoS and amplification attacks.",
+    "check_content": "grep -Ei '^(echo|discard|daytime|chargen)' /etc/inetd.conf\ngrep -i 'disable = no' /etc/xinetd.d/{echo,discard,daytime,chargen}\nsystemctl is-active echo.socket discard.socket daytime.socket chargen.socket",
+    "fix_text": "inetd) Comment out echo/discard/daytime/chargen lines in /etc/inetd.conf\nxinetd) Set 'disable = yes' in /etc/xinetd.d/{echo,discard,daytime,chargen}\nsystemd) systemctl stop/disable/mask <unit>",
+    "payload": {
+        "severity": "high",
+        "port": [7, 9, 13, 19],
+        "service": ["echo", "discard", "daytime", "chargen"],
+        "protocol": ["TCP", "UDP"],
+        "threat": ["DoS", "Amplification Attack"],
+        "TTP": ["T1498", "T1499"],
+        "files_checked": ["/etc/inetd.conf", "/etc/xinetd.d/echo", "/etc/xinetd.d/discard", "/etc/xinetd.d/daytime", "/etc/xinetd.d/chargen"]
+    },
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "dos_services_active": "no"
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "dos_services_active": "no"
+        }
+    ]
 }

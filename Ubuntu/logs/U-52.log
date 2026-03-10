@@ -1,12 +1,17 @@
-[2026-03-03 23:32:09] =============================================================
-[2026-03-03 23:32:09] \t\t[U-52] Prohibit duplicate UIDs
-[2026-03-03 23:32:09] =============================================================
-[2026-03-03 23:32:09] [INFO] 2026-03-03T23:32:09-0800
-[2026-03-03 23:32:09] [INFO] assessment file: /etc/passwd
-[2026-03-03 23:32:10] [INFO] No user accounts are configured with the same UID.
-[2026-03-03 23:32:10] \n======================= Detect Result =======================
-[2026-03-03 23:32:10] [OK] Detect Status: PASS
-[2026-03-03 23:32:10] [OK] UID Duplicated: NO
-[2026-03-03 23:32:10] [OK] Duplicate UIDs: NONE
-[2026-03-03 23:32:10] =============================================================\n
-[2026-03-03 23:32:10] [INFO] No user accounts are configured with the same UID. No change required.
+[2026-03-10 02:16:03] =============================================================
+[2026-03-10 02:16:03] \t\t[U-52] Prohibit Duplicate UIDs
+[2026-03-10 02:16:03] =============================================================
+[2026-03-10 02:16:03] [INFO] Time: 2026-03-10T02:16:03-0700
+[2026-03-10 02:16:03] [INFO] Assessment file: /etc/passwd
+[2026-03-10 02:16:03] \n==================== Duplicate UID Details ==================
+[2026-03-10 02:16:03] [DETECTED] UID 1500  →  shared by: testuser_a,testuser_b
+[2026-03-10 02:16:03] \n================== Administrator Checklist ==================
+[2026-03-10 02:16:03] [INFO] Assign a new unique UID to each duplicate account:
+[2026-03-10 02:16:03] [INFO]   # usermod -u <new_UID> <username>
+[2026-03-10 02:16:03] \n======================= Detect Result =======================
+[2026-03-10 02:16:03] [DETECTED] Detect Status: FAIL
+[2026-03-10 02:16:03] [DETECTED] UID Duplicated: YES
+[2026-03-10 02:16:03] [DETECTED] Duplicate UIDs: 1500
+[2026-03-10 02:16:03] =============================================================\n
+[2026-03-10 02:16:03] [INFO] Log:    /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-52.log
+[2026-03-10 02:16:03] [INFO] Result: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-52.json

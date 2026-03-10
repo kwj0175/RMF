@@ -264,7 +264,7 @@ main() {
     write_json
     log_info "Log:    $LOG_FILE"
     log_info "Result: $JSON_FILE"
-    [ "$BACKUP_MADE" = "yes" ] && log_info "Backup: $BACKUP_FILE"
+    [ "$BACKUP_MADE" = "yes" ] && log_info "Backup: $BACKUP_FILE" || true
 }
 
 main

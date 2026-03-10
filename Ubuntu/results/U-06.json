@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T23:29:22-0800",
+  "date": "2026-03-10T02:12:28-0700",
   "control_family": ["IA-2", "AC-6"],
   "check_target": "File and Directory Ownership Setting",
   "discussion": "Good: No files or directories exist without a valid owner or group.\nVulnerable: Files or directories exist with no valid owner (nouser) or group (nogroup), which may be abused for unauthorized access or persistence.",
@@ -17,13 +17,13 @@
   "results": [
     {
       "phase": "detect",
-      "status": "PASS",
-      "found_count": 0,
-      "items_top": []
+      "status": "FAIL",
+      "found_count": 1,
+      "items_top": ["/usr/bin/su"]
     },
     {
       "phase": "remediate",
-      "status": "PASS",
+      "status": "SKIPPED",
       "deleted_count": 0,
       "modified_count": 0,
       "remaining_count": 0,

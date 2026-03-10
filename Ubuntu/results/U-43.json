@@ -1,0 +1,43 @@
+{
+    "date": "2026-03-10T02:16:00-0700",
+    "control_family": ["AU-6", "AU-7"],
+    "check_target": "Regular review and reporting of system/security logs",
+    "discussion": "This item cannot be automatically assessed. It requires the administrator to establish and follow a periodic log review and reporting process.",
+    "check_content": "last / lastb  (utmp, wtmp, btmp)\ngrep 'su' /var/log/auth.log  (sulog)\ncat /var/log/xferlog  (xferlog / vsftpd.log)",
+    "fix_text": "Step 1) Establish periodic log review cycle:\n  1. Review utmp/wtmp/btmp: last login time, source IP, failed login history\n  2. Review sulog: verify only authorized accounts use 'su'\n  3. Review xferlog: check for unauthorized FTP access\nStep 2) Write a log analysis result report.\nStep 3) Establish a reporting chain for log analysis results.",
+    "payload": {
+        "severity": "high",
+        "port": [],
+        "service": [],
+        "protocol": [],
+        "threat": ["Undetected intrusion due to lack of log monitoring and review"],
+        "TTP": ["T1562.002"],
+        "files_checked": [
+            "/var/run/utmp",
+            "/var/log/wtmp",
+            "/var/log/btmp",
+            "/var/log/sulog",
+            "/var/log/xferlog"
+        ]
+    },
+    "results": [
+        {
+            "phase": "detect",
+            "status": "SKIPPED",
+            "log_utmp": "yes",
+            "log_wtmp": "yes",
+            "log_btmp": "yes",
+            "log_sulog": "no",
+            "log_xferlog": "no"
+        },
+        {
+            "phase": "remediate",
+            "status": "SKIPPED",
+            "log_utmp": "yes",
+            "log_wtmp": "yes",
+            "log_btmp": "yes",
+            "log_sulog": "no",
+            "log_xferlog": "no"
+        }
+    ]
+}

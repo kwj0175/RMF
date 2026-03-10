@@ -1,12 +1,11 @@
-==============================================================================
-                  [U-21] r-command Service Deactivation
-==============================================================================
-[37m[INFO] Target: ubuntu (192.168.239.172)[0m
-[37m[INFO] Time: 2026-03-03T23:29:51-0800[0m
-============================== Detect Result ===============================
-[32m[1m[OK] Detect Status: PASS[0m
-==============================================================================
-[37m[INFO] Process completed.[0m
-[37m[INFO] Log saved to: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-21.log[0m
-[37m[INFO] JSON saved to: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-21.json[0m
-==============================================================================
+[2026-03-10 02:12:51] =============================================================
+[2026-03-10 02:12:51] \t\t[U-21] r-command Service Deactivation
+[2026-03-10 02:12:51] =============================================================
+[2026-03-10 02:12:51] [INFO] Time: 2026-03-10T02:12:51-0700
+[2026-03-10 02:12:51] [INFO] Target: systemd units, /etc/inetd.conf, /etc/xinetd.d/
+[2026-03-10 02:13:16] \n======================= Detect Result =======================
+[2026-03-10 02:13:16] [OK] Detect status: PASS
+[2026-03-10 02:13:16] [OK] No active r-command services detected.
+[2026-03-10 02:13:16] =============================================================\n
+[2026-03-10 02:13:16] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-21.log
+[2026-03-10 02:13:16] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-21.json

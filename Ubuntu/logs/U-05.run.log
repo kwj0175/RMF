@@ -1,0 +1,15 @@
+============================================================
+      [U-05] Root PATH '.' inclusion check
+============================================================
+[37m[INFO] assessment time: 2026-03-10 02:12:28[0m
+[37m[INFO] assessment files: PATH, /etc/profile /root/.profile /root/.bash_profile /root/.bashrc /root/.cshrc /root/.login /root/.kshrc[0m
+============================================================
+======================= Detect Result =======================
+[32m[1m[OK] Detect Status: PASS[0m
+[37m[INFO] Root PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin[0m
+[37m[INFO] Root PATH contains '.': no[0m
+============================================================
+[37m[INFO] Not vulnerable. Remediation skipped.[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-05.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-05.json[0m
+[37m[INFO] Exit.[0m

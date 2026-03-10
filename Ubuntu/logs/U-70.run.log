@@ -1,0 +1,12 @@
+============================================================
+             [U-70] Restrict EXPN/VRFY Commands
+============================================================
+[37m[INFO] 2026-03-10T02:17:21-0700[0m
+[37m[INFO] assessment file: /etc/mail/sendmail.cf, /etc/sendmail.cf[0m
+====================== Detect Result =======================
+[32m[1m[OK] Detect Status: PASS[0m
+[32m[1m[OK] SMTP(sendmail) active: YES[0m
+[32m[1m[OK] Config file exists: YES (/etc/mail/sendmail.cf)[0m
+[32m[1m[OK] PrivacyOptions has ((noexpn|novrfy|goaway)): YES (noexpn,novrfy)[0m
+============================================================
+[37m[INFO] PrivacyOptions already set (noexpn/novrfy/goaway). No change required.[0m

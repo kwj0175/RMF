@@ -1,12 +1,15 @@
-[2026-03-03 23:29:22] ============================================================
-[2026-03-03 23:29:22]       [U-05] Root PATH '.' inclusion check
-[2026-03-03 23:29:22] ============================================================
-[2026-03-03 23:29:22] [INFO] assessment time: 2026-03-03 23:29:22
-[2026-03-03 23:29:22] [INFO] assessment files: PATH, /etc/profile /root/.profile /root/.bash_profile /root/.bashrc /root/.cshrc /root/.login /root/.kshrc
-[2026-03-03 23:29:22] ============================================================
-[2026-03-03 23:29:22] ======================= Detect Result =======================
-[2026-03-03 23:29:22] [OK] Detect Status: PASS
-[2026-03-03 23:29:22] [INFO] Root PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
-[2026-03-03 23:29:22] [INFO] Root PATH contains '.': no
-[2026-03-03 23:29:22] ============================================================
-[2026-03-03 23:29:22] [INFO] Not vulnerable. Remediation skipped.
+[2026-03-10 02:12:28] ============================================================
+[2026-03-10 02:12:28]       [U-05] Root PATH '.' inclusion check
+[2026-03-10 02:12:28] ============================================================
+[2026-03-10 02:12:28] [INFO] assessment time: 2026-03-10 02:12:28
+[2026-03-10 02:12:28] [INFO] assessment files: PATH, /etc/profile /root/.profile /root/.bash_profile /root/.bashrc /root/.cshrc /root/.login /root/.kshrc
+[2026-03-10 02:12:28] ============================================================
+[2026-03-10 02:12:28] ======================= Detect Result =======================
+[2026-03-10 02:12:28] [OK] Detect Status: PASS
+[2026-03-10 02:12:28] [INFO] Root PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+[2026-03-10 02:12:28] [INFO] Root PATH contains '.': no
+[2026-03-10 02:12:28] ============================================================
+[2026-03-10 02:12:28] [INFO] Not vulnerable. Remediation skipped.
+[2026-03-10 02:12:28] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-05.log
+[2026-03-10 02:12:28] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-05.json
+[2026-03-10 02:12:28] [INFO] Exit.

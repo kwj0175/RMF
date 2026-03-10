@@ -1,17 +1,17 @@
-[2026-03-03 23:29:43] ============================================================
-[2026-03-03 23:29:43]       [U-08] /etc/shadow owner and permission
-[2026-03-03 23:29:43] ============================================================
-[2026-03-03 23:29:43] [INFO] assessment time: 2026-03-03T23:29:43-0800
-[2026-03-03 23:29:43] [INFO] assessment files: /etc/shadow
-[2026-03-03 23:29:43] ============================================================
-[2026-03-03 23:29:43] ======================= Detect Result =======================
-[2026-03-03 23:29:43] [DETECTED] Detect Status: FAIL
-[2026-03-03 23:29:43] [DETECTED] Vulnerable: owner!=root or mode>400
-[2026-03-03 23:29:43] [INFO] owner: root:shadow
-[2026-03-03 23:29:43] [INFO] mode: 640
-[2026-03-03 23:29:43] ============================================================
-[2026-03-03 23:29:43] [INFO] Proceed with remediation? (Y/n): no
-[2026-03-03 23:29:43] [INFO] Remediation skipped by user request.
-[2026-03-03 23:29:43] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-08.log
-[2026-03-03 23:29:43] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-08.json
-[2026-03-03 23:29:43] [INFO] Exit.
+[2026-03-10 02:12:45] ============================================================
+[2026-03-10 02:12:45]       [U-08] /etc/shadow owner and permission
+[2026-03-10 02:12:45] ============================================================
+[2026-03-10 02:12:45] [INFO] assessment time: 2026-03-10T02:12:45-0700
+[2026-03-10 02:12:45] [INFO] assessment files: /etc/shadow
+[2026-03-10 02:12:45] ============================================================
+[2026-03-10 02:12:45] ======================= Detect Result =======================
+[2026-03-10 02:12:45] [DETECTED] Detect Status: FAIL
+[2026-03-10 02:12:45] [DETECTED] Vulnerable: owner!=root or mode>400
+[2026-03-10 02:12:45] [INFO] owner: root:shadow
+[2026-03-10 02:12:45] [INFO] mode: 640
+[2026-03-10 02:12:45] ============================================================
+[2026-03-10 02:12:45] [INFO] Proceed with remediation? (Y/n): no
+[2026-03-10 02:12:45] [INFO] Remediation skipped by user request.
+[2026-03-10 02:12:45] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-08.log
+[2026-03-10 02:12:45] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-08.json
+[2026-03-10 02:12:45] [INFO] Exit.

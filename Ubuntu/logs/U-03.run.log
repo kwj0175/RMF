@@ -1,0 +1,16 @@
+============================================================
+      [U-03] Account lockout threshold
+============================================================
+[37m[INFO] assessment time: 2026-03-10 02:12:27[0m
+[37m[INFO] assessment files: /etc/security/faillock.conf, /etc/pam.d/system-auth[0m
+============================================================
+[33m[1m[DETECTED] Detect Status: FAIL[0m
+[33m[1m[DETECTED] Noncompliant items: unlock_time[0m
+[37m[INFO] Detected engine: faillock.conf[0m
+[37m[INFO] deny:          10[0m
+[37m[INFO] unlock_time:   <none>[0m
+============================================================
+[37m[INFO] Remediation skipped by user request.[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-03.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-03.json[0m
+[37m[INFO] Exit.[0m

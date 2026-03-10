@@ -1,0 +1,11 @@
+========================================================================
+[U-14] Linux Security Assessment
+========================================================================
+[37m[INFO] 2026-03-10T02:12:46-0700[0m
+[37m[INFO] assessment file: User Home Environment Files[0m
+========================== Detect Result ==========================
+[33m[1m[DETECTED] Detect Status: FAIL[0m
+[33m[1m[DETECTED] vulnerable_env_files: /home/testuser_b/.profile(Owner:testuser_a, Perm:644) /home/testuser_b/.bashrc(Owner:testuser_a, Perm:644) [0m
+[37m[INFO] Remediation skipped by user request.[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-14.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-14.json[0m

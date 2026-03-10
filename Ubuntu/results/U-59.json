@@ -1,0 +1,29 @@
+{
+    "date": "2026-03-10T02:16:04-0700",
+    "control_family": ["SI-3", "CM-6"],
+    "check_target": "Hidden files and directories search and removal",
+    "discussion": "Compliant: Unnecessary or suspicious hidden files and directories have been deleted. Vulnerable: Unnecessary or suspicious hidden files and directories are left unaddressed.",
+    "check_content": "# find / -xdev -name '.*' -type f 2>/dev/null\n# find / -xdev -name '.*' -type d 2>/dev/null",
+    "fix_text": "Review each hidden file and remove unnecessary or suspicious ones.\n# rm -f <hidden_file>",
+    "payload": {
+        "severity": "low",
+        "port": [],
+        "service": [],
+        "protocol": [],
+        "threat": ["Backdoor installation", "Malware persistence", "Evidence concealment"],
+        "TTP": ["T1564.001"],
+        "files_checked": ["/"]
+    },
+    "results": [
+        {
+            "phase": "detect",
+            "status": "SKIPPED",
+            "note": "Administrator must manually search for and review hidden files. Use: find / -xdev -name '.*' 2>/dev/null"
+        },
+        {
+            "phase": "remediate",
+            "status": "SKIPPED",
+            "note": "Administrator must determine which hidden files are unnecessary or suspicious and remove them manually."
+        }
+    ]
+}

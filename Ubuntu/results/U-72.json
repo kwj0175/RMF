@@ -1,0 +1,32 @@
+{
+    "date": "2026-03-10T02:17:21-0700",
+    "control_family": ["AU-12"],
+    "check_target": "System logging policy configuration",
+    "discussion": "Compliant: Logging policy is configured and logs are collected per security policy. Vulnerable: Logging policy is not established or critical log sources (auth, cron) are not configured.",
+    "check_content": "Verify auth/authpriv and cron logging directives exist in rsyslog config files\n# grep -hE 'auth|cron' /etc/rsyslog.conf /etc/rsyslog.d/*.conf",
+    "fix_text": "Add missing logging directives to $RSYSLOG_MAIN and restart rsyslog\n# echo 'auth,authpriv.* /var/log/auth.log' >> $RSYSLOG_MAIN\n# echo 'cron.* /var/log/cron.log' >> $RSYSLOG_MAIN\n# systemctl restart rsyslog",
+    "payload": {
+        "severity": "low",
+        "port": [],
+        "service": ["rsyslog"],
+        "protocol": [],
+        "threat": ["Forensic evidence loss", "Inability to perform root cause analysis of security incidents"],
+        "TTP": ["T1070.001", "T1562.008"],
+        "files_checked": ["/etc/rsyslog.conf","/etc/rsyslog.d/20-ufw.conf","/etc/rsyslog.d/50-default.conf"]
+    },
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "BF_rsyslog_active": "yes",
+            "BF_auth_configured": "yes",
+            "BF_cron_configured": "yes"
+        },
+        {
+            "phase": "remediate",
+            "status": "SKIPPED",
+            "AF_auth_configured": "yes",
+            "AF_cron_configured": "yes"
+        }
+    ]
+}

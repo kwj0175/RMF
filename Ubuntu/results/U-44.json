@@ -1,29 +1,29 @@
 {
-  "date": "2026-03-03T23:32:06-0800",
-  "control_family": ["IA-2"],
-  "check_target": "Prohibit UID 0 for Non-Root Account",
-  "discussion": "Good: No account exists with the same UID as the root account.\nVulnerable: An account exists with the same UID as the root account.",
-  "check_content": "If an account with UID 0 exists, verify a valid UID and change it to a different one using direct file modification followed by usermod, then reboot.",
-  "fix_text": "Step 1) Modify the UID in /etc/passwd using sed to bypass process checks.\nStep 2) Run usermod to finalize account settings.\nStep 3) Reboot the system.",
-  "payload": {
-    "severity": "medium",
-    "port": [],
-    "service": [],
-    "protocol": [],
-    "threat": ["Malicious Attacker", "APT Group"],
-    "TTP": ["T1136.001", "T1098", "T1078.003", "T1070.006"],
-    "files_checked": ["/etc/passwd"]
-  },
-  "results": [
-    {
-      "phase": "detect",
-      "status": "PASS",
-      "non_root_users_with_uid_0": []
+    "date": "2026-03-10T02:16:00-0700",
+    "control_family": ["IA-2"],
+    "check_target": "Prohibit non-root accounts with UID 0",
+    "discussion": "Good: No non-root account has UID 0.\nVulnerable: A non-root account has UID 0, granting root-equivalent privileges.",
+    "check_content": "awk -F: '($3==0 && $1!=\"root\"){print $1}' /etc/passwd",
+    "fix_text": "Step 1) Modify the UID in /etc/passwd using sed.\nStep 2) Run usermod -u <new_uid> <username> to finalize account settings.\nStep 3) Update home directory ownership: chown -R <new_uid> <home_dir>\nStep 4) Reboot to apply changes to running processes.",
+    "payload": {
+        "severity": "high",
+        "port": [],
+        "service": [],
+        "protocol": [],
+        "threat": ["Unauthorized root-equivalent access via UID 0 non-root account"],
+        "TTP": ["T1136.001", "T1098"],
+        "files_checked": ["/etc/passwd"]
     },
-    {
-      "phase": "remediate",
-      "status": "SKIPPED",
-      "non_root_users_with_uid_0": []
-    }
-  ]
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "non_root_uid0_users": []
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "non_root_uid0_users": []
+        }
+    ]
 }

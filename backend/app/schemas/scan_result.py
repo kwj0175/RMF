@@ -81,6 +81,7 @@ class StatsOut(BaseModel):
     total: int
     pass_count: int
     fail_count: int
+    skipped_count: int
     high: int
     medium: int
     low: int

@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T23:33:51-0800",
+  "date": "2026-03-10T02:17:11-0700",
   "control_family": ["IA-5"],
   "check_target": "at file owner and permission settings",
   "discussion": "Good: at command is restricted and related access files (if present) are owned by root with permission <= 640.\nVulnerable: at command is usable by other users or related files have improper owner/permission.",
@@ -11,25 +11,25 @@
     "service": ["atd"],
     "protocol": [],
     "threat": ["Abuse of scheduled job execution"],
-    "TTP": [],
+    "TTP": ["T1053.001"],
     "files_checked": ["/usr/bin/at", "/etc/at.allow", "/etc/at.deny"]
   },
   "results": [
     {
       "phase": "detect",
       "status": "PASS",
-      "at_binary_exists": "no",
-      "at_owner_root": "N/A",
-      "at_other_disabled": "N/A",
-      "at_permission": "N/A",
+      "at_binary_exists": "yes",
+      "at_owner_root": "YES",
+      "at_other_disabled": "YES",
+      "at_permission": "4750",
       "at_allow_exists": "no",
       "at_allow_owner_root": "N/A",
       "at_allow_perm_ok": "N/A",
       "at_allow_permission": "N/A",
-      "at_deny_exists": "no",
-      "at_deny_owner_root": "N/A",
-      "at_deny_perm_ok": "N/A",
-      "at_deny_permission": "N/A",
+      "at_deny_exists": "yes",
+      "at_deny_owner_root": "YES",
+      "at_deny_perm_ok": "YES",
+      "at_deny_permission": "640",
       "backup_files": []
     },
     {

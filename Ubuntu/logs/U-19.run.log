@@ -1,0 +1,13 @@
+=============================================================
+		[U-19] Finger Service Deactivation
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:12:50-0700[0m
+[37m[INFO] Target files: /etc/inetd.conf, /etc/xinetd.d/finger[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] Finger service is not active.[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-19.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-19.json[0m

@@ -78,7 +78,7 @@ backup() {
 fn_detect() {
     if [ ! -f "$FILE_SERVICES" ]; then
         log_error "Target file not found ($FILE_SERVICES)."
-        DETECT_STATUS="N/A"
+        DETECT_STATUS="SKIPPED"
         return 1
     fi
 
@@ -107,7 +107,7 @@ fn_detect() {
 # 수정 로직 함수화 
 # -------------------------------------------------------------------------
 fn_remediate() {
-    if [ "$DETECT_STATUS" = "PASS" ] || [ "$DETECT_STATUS" = "N/A" ]; then
+    if [ "$DETECT_STATUS" = "PASS" ] || [ "$DETECT_STATUS" = "SKIPPED" ]; then
         REMEDIATE_STATUS="$DETECT_STATUS"
         AF_OWNER="$BF_OWNER"; AF_PERM="$BF_PERM"
         return

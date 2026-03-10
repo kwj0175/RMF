@@ -1,0 +1,12 @@
+=============================================================
+		[U-26] Automountd / Autofs Removal Check
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:14:25-0700[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] Automount/autofs service is not active or enabled.[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-26.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-26.json[0m

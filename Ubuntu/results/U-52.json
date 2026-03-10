@@ -1,31 +1,30 @@
 {
-    "date": "2026-03-03T23:32:09-0800",
+    "date": "2026-03-10T02:16:03-0700",
     "control_family": ["AC-6"],
-    "check_target": "Prohibit duplicate UIDs",
-    "discussion": "Good: No user accounts are configured with the same UID.\nVulnerable: User accounts are configured with the same UID.",
-    "check_content": "#cat /etc/passwd",
-    "fix_text": "Change the UID of user accounts configured with the same UID by using the usermod command.\n#usermod -u <new_UID> <user_name>",
+    "check_target": "Prohibit duplicate UIDs in /etc/passwd",
+    "discussion": "Good: No user accounts share the same UID.\nVulnerable: Two or more user accounts are configured with the same UID, making audit trails unreliable.",
+    "check_content": "awk -F: '{print $1, $3}' /etc/passwd | sort -k2 -n",
+    "fix_text": "Assign a new unique UID to each duplicate account:\n  # usermod -u <new_UID> <username>",
     "payload": {
         "severity": "medium",
         "port": [],
         "service": [],
         "protocol": [],
-        "threat": ["System User Recognition Issue", "Redundant Permission", "Audit Trail Issue"],
-        "TTP": ["T1078", "T1098", "T1136.001", "T1087.001", "T1036"],
+        "threat": ["System User Recognition Issue", "Audit Trail Issue", "Redundant Permission"],
+        "TTP": ["T1078", "T1036", "T1087.001"],
         "files_checked": ["/etc/passwd"]
     },
     "results": [
         {
-        "phase": "detect",
-        "status": "PASS",
-        "uid_duplicated": "NO",
-        "duplicate_uids": "NONE"
+            "phase": "detect",
+            "status": "FAIL",
+            "uid_duplicated": "YES",
+            "duplicate_uids": "1500",
+            "duplicate_uid_users": "UID=1500:USERS=testuser_a,testuser_b"
         },
         {
-        "phase": "remediate",
-        "status": "PASS",
-        "uid_duplicated": "NO",
-        "duplicate_uids": "NONE"
+            "phase": "remediate",
+            "status": "SKIPPED"
         }
     ]
 }

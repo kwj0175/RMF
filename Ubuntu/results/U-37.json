@@ -1,24 +1,31 @@
 {
-  "date": "2026-03-03T23:31:41-0800",
-  "control_family": ["SC-7", "AC-18"],
-  "check_target": "Web Service Upper Directory Access Restriction",
-  "payload": {
-    "severity": "high",
-    "service": ["apache2"],
-    "files_checked": ["/etc/apache2/apache2.conf"]
-  },
-  "results": [
-    {
-      "phase": "detect",
-      "status": "PASS",
-      "BF_apache_active": "no",
-      "BF_allow_override": "Apache service not active"
+    "date": "2026-03-10T02:15:36-0700",
+    "control_family": ["AC-3", "SC-7"],
+    "check_target": "Web service upper directory access restriction (AllowOverride directive)",
+    "discussion": "Good: Apache is not running, or AllowOverride is set to None in all configs.\nVulnerable: AllowOverride allows .htaccess overrides, enabling directory traversal or privilege escalation.",
+    "check_content": "grep -rE 'AllowOverride' /etc/apache2/",
+    "fix_text": "Set 'AllowOverride None' in all Directory blocks in /etc/apache2/, then restart apache2.",
+    "payload": {
+        "severity": "high",
+        "port": [80, 443],
+        "service": ["apache2", "httpd"],
+        "protocol": ["TCP"],
+        "threat": ["Directory traversal via .htaccess override"],
+        "TTP": ["T1083", "T1190"],
+        "files_checked": ["/etc/apache2 (recursive)"]
     },
-    {
-      "phase": "remediate",
-      "status": "PASS",
-      "AF_apache_active": "no",
-      "AF_allow_override": "Apache service not active"
-    }
-  ]
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "apache_active": "yes",
+            "allow_override_vuln": "no"
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "apache_active": "no",
+            "allow_override_vuln": "N/A"
+        }
+    ]
 }

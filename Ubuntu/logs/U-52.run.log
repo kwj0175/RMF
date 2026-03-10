@@ -1,0 +1,21 @@
+=============================================================
+		[U-52] Prohibit Duplicate UIDs
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:16:03-0700[0m
+[37m[INFO] Assessment file: /etc/passwd[0m
+
+==================== Duplicate UID Details ==================
+[33m[1m[DETECTED] UID 1500  →  shared by: testuser_a,testuser_b[0m
+
+================== Administrator Checklist ==================
+[37m[INFO] Assign a new unique UID to each duplicate account:[0m
+[37m[INFO]   # usermod -u <new_UID> <username>[0m
+
+======================= Detect Result =======================
+[33m[1m[DETECTED] Detect Status: FAIL[0m
+[33m[1m[DETECTED] UID Duplicated: YES[0m
+[33m[1m[DETECTED] Duplicate UIDs: 1500[0m
+=============================================================
+
+[37m[INFO] Log:    /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-52.log[0m
+[37m[INFO] Result: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-52.json[0m

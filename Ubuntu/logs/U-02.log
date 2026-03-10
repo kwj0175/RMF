@@ -1,32 +1,23 @@
-[2026-03-03 23:29:21] ===============================================================
-[2026-03-03 23:29:21]              [U-02] Linux Security Assessment
-[2026-03-03 23:29:21] ===============================================================
-[2026-03-03 23:29:21] [INFO] assessment time: 2026-03-03T23:29:21-0800
-[2026-03-03 23:29:21] [INFO] assessment file: /etc/security/pwquality.conf
-[2026-03-03 23:29:21] ==================== Detect Result =============================
-[2026-03-03 23:29:21] [DETECTED] Detect Status: FAIL
-[2026-03-03 23:29:21] [DETECTED] Password Policy Weak: YES
-[2026-03-03 23:29:21] [DETECTED] Noncompliant items: minlen,lcredit,ucredit,dcredit,ocredit,minclass,maxrepeat,maxclassrepeat,dictcheck,usercheck,enforcing,retry
-[2026-03-03 23:29:21] -------------------- Detected Values ---------------------------
-[2026-03-03 23:29:21] [DETECTED] Checked minlen -> <none> (>= 8)
-[2026-03-03 23:29:21] [DETECTED] Checked lcredit -> <none> (<= -1)
-[2026-03-03 23:29:21] [DETECTED] Checked ucredit -> <none> (<= -1)
-[2026-03-03 23:29:21] [DETECTED] Checked dcredit -> <none> (<= -1)
-[2026-03-03 23:29:21] [DETECTED] Checked ocredit -> <none> (<= -1)
-[2026-03-03 23:29:21] [DETECTED] Checked minclass -> <none> (>= 3)
-[2026-03-03 23:29:21] [DETECTED] Checked maxrepeat -> <none> (1..2)
-[2026-03-03 23:29:21] [DETECTED] Checked maxclassrepeat -> <none> (1..3)
-[2026-03-03 23:29:21] [DETECTED] Checked dictcheck -> <none> (>= 1)
-[2026-03-03 23:29:21] [DETECTED] Checked usercheck -> <none> (>= 1)
-[2026-03-03 23:29:21] [DETECTED] Checked enforcing -> <none> (>= 1)
-[2026-03-03 23:29:21] [DETECTED] Checked retry -> <none> (1..3)
-[2026-03-03 23:29:21] ===============================================================
-[2026-03-03 23:29:21] [DETECTED] The current password policy does not meet the security baseline.
-[2026-03-03 23:29:21] [INFO] Proceed with remediation? (Y/n): no
-[2026-03-03 23:29:21] [INFO] Remediation skipped by user request.
-[2026-03-03 23:29:21] ==================== Remediate Result =========================
-[2026-03-03 23:29:21] [OK] Remediate Status: SKIPPED
-[2026-03-03 23:29:21] ===============================================================
-[2026-03-03 23:29:21] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-02.log
-[2026-03-03 23:29:21] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-02.json
-[2026-03-03 23:29:21] [INFO] Exit.
+[2026-03-10 02:12:27] ===============================================================
+[2026-03-10 02:12:27]              [U-02] Linux Security Assessment
+[2026-03-10 02:12:27] ===============================================================
+[2026-03-10 02:12:27] [INFO] assessment time: 2026-03-10T02:12:27-0700
+[2026-03-10 02:12:27] [INFO] assessment file: /etc/security/pwquality.conf
+[2026-03-10 02:12:27] ==================== Detect Result =============================
+[2026-03-10 02:12:27] [DETECTED] Detect Status: FAIL
+[2026-03-10 02:12:27] [DETECTED] Password Policy Weak: YES
+[2026-03-10 02:12:27] [DETECTED] Noncompliant items: minlen,lcredit,ucredit,dcredit,ocredit,difok
+[2026-03-10 02:12:27] -------------------- Detected Values ---------------------------
+[2026-03-10 02:12:27] [DETECTED] Checked minlen -> <none> (>= 8)
+[2026-03-10 02:12:27] [DETECTED] Checked lcredit -> <none> (<= -1)
+[2026-03-10 02:12:27] [DETECTED] Checked ucredit -> <none> (<= -1)
+[2026-03-10 02:12:27] [DETECTED] Checked dcredit -> <none> (<= -1)
+[2026-03-10 02:12:27] [DETECTED] Checked ocredit -> <none> (<= -1)
+[2026-03-10 02:12:27] [DETECTED] Checked difok -> <none> (>= 10)
+[2026-03-10 02:12:27] ===============================================================
+[2026-03-10 02:12:27] [DETECTED] The current password policy does not meet the security baseline.
+[2026-03-10 02:12:27] [INFO] Proceed with remediation? (Y/n): no
+[2026-03-10 02:12:27] [INFO] Remediation skipped by user request.
+[2026-03-10 02:12:27] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-02.log
+[2026-03-10 02:12:27] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-02.json
+[2026-03-10 02:12:27] [INFO] Exit.

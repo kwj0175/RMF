@@ -1,0 +1,12 @@
+============================================================
+     [U-69] NFS Config File Permission Check
+============================================================
+[37m[INFO] 2026-03-10T02:17:21-0700[0m
+[37m[INFO] assessment file: /etc/exports, /etc/dfs/dfstab[0m
+====================== Detect Result ======================
+[32m[1m[OK] Detect Status: PASS[0m
+[32m[1m[OK] NFS config file exists: YES (/etc/exports)[0m
+[32m[1m[OK] Owner is root: YES (root)[0m
+[32m[1m[OK] Permission <= 644: YES (644)[0m
+===========================================================
+[37m[INFO] NFS config file owner/permission is compliant. No change required.[0m

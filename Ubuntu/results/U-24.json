@@ -1,16 +1,30 @@
 {
-  "date": "2026-03-03T23:31:35-0800",
-  "control_family": ["CM-7"],
-  "check_target": "NFS Service Deactivation",
-  "discussion": "Good: NFS service is not running.\nVulnerable: NFS (nfsd, statd, lockd) is active.",
-  "check_content": "Check running NFS processes. Only triggers if processes are active.",
-  "fix_text": "Stop and disable nfs-server, rpc-statd, nfs-lock services.",
-  "payload": {
-    "severity": "high",
-    "service": ["nfs", "statd", "lockd"]
-  },
-  "results": [
-    { "phase": "detect", "status": "PASS" },
-    { "phase": "remediate", "status": "PASS" }
-  ]
+    "date": "2026-03-10T02:14:24-0700",
+    "control_family": ["CM-7"],
+    "check_target": "NFS service deactivation (nfsd, rpc.statd, rpc.lockd via process and systemd)",
+    "discussion": "Good: NFS service (nfsd, statd, lockd) is not running.\nVulnerable: NFS-related daemons are active, which may expose file shares to unauthorized access.",
+    "check_content": "ps -ef | grep -E 'nfsd|rpc.statd|rpc.lockd'\nsystemctl is-active nfs-server.service rpc-statd.service nfs-lock.service",
+    "fix_text": "systemctl stop nfs-server rpc-statd nfs-lock\nsystemctl disable nfs-server rpc-statd nfs-lock",
+    "payload": {
+        "severity": "high",
+        "port": [111, 2049],
+        "service": ["nfs", "rpc.statd", "rpc.lockd"],
+        "protocol": ["TCP", "UDP"],
+        "threat": ["Unauthorized file system access", "Privilege escalation via NFS exports"],
+        "TTP": ["T1005", "T1083"],
+        "files_checked": ["/etc/exports"]
+    },
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "nfs_active": "no",
+            "note": ""
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "nfs_active": "no"
+        }
+    ]
 }

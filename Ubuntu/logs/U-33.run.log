@@ -1,0 +1,15 @@
+=============================================================
+		[U-33] DNS BIND Security Version Check
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:15:35-0700[0m
+[37m[INFO] BIND active            : yes[0m
+[37m[INFO] Installed version      : 9.18.30[0m
+[37m[INFO] Latest available (apt) : 9.18.30[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] BIND is running the latest version (9.18.30).[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-33.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-33.json[0m

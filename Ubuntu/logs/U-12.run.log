@@ -1,0 +1,11 @@
+========================================================================
+		[U-12] Linux Security Assessment
+========================================================================
+[37m[INFO] 2026-03-10T02:12:46-0700[0m
+[37m[INFO] assessment file: /etc/services[0m
+========================== Detect Result ==========================
+[32m[1m[OK] Detect Status: PASS[0m
+[32m[1m[OK] Owner: root[0m
+[32m[1m[OK] Permissions: 644[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-12.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-12.json[0m

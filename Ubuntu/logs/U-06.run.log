@@ -1,0 +1,16 @@
+============================================================
+      [U-06] File and Directory Ownership Setting
+============================================================
+[37m[INFO] assessment time: 2026-03-10T02:12:28-0700[0m
+[37m[INFO] assessment files: / (find -nouser -o -nogroup)[0m
+============================================================
+======================= Detect Result =======================
+[33m[1m[DETECTED] Detect Status: FAIL[0m
+[33m[1m[DETECTED] Unowned/ungrouped items found: 1[0m
+[37m[INFO] Evidence (top):[0m
+  - -rwsr-x--- 0 1002 /usr/bin/su
+============================================================
+[37m[INFO] Remediation skipped by user request.[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-06.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-06.json[0m
+[37m[INFO] Exit.[0m

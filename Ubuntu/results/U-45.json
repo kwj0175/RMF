@@ -1,33 +1,32 @@
 {
-    "date": "2026-03-03T23:32:06-0800",
-    "control_family": ["SC-7"],
-    "check_target": "Check if a specific group is configured to allow the use of the 'su' command.",
-    "discussion": "Good: Usage of the 'su' command is restricted to a specific group. (※ Note: Restriction is not required if only the root account is used without general user accounts.)\nVulnerable: All users are allowed to use the 'su' command.",
-    "check_content": "Restrict 'su' command usage for general users\nStep 1) Create a group (Request the group name to create; 'wheel' is commonly used)\nStep 2) Change the group ownership of the 'su' command to the authorized group\nStep 3) Change the permissions of the 'su' command (4750)\nStep 4) Add accounts that require 'su' access to the newly created group (Request accounts to add)\n※ For LINUX, configuration using PAM (Pluggable Authentication Module) is available.",
-    "fix_text": "Step 1) Create a 'wheel' group (if the 'wheel' group does not exist)\nStep 2) Change the group ownership of the 'su' command\nStep 3) Change the permissions of the 'su' command\nStep 4) Add accounts authorized to use the 'su' command to the 'wheel' group\nAlternatively, manually edit the /etc/group file to add the necessary accounts.",
+    "date": "2026-03-10T02:16:00-0700",
+    "control_family": ["AC-6"],
+    "check_target": "Restrict su command usage to a specific group",
+    "discussion": "Good: su is owned by a non-root group with permission 4750, or no general users exist.\nVulnerable: su is accessible to all users (group=root or perm != 4750).",
+    "check_content": "stat /usr/bin/su  # check group ownership and permissions",
+    "fix_text": "Step 1) Create 'wheel' group: groupadd wheel\nStep 2) Change group ownership: chgrp wheel /usr/bin/su\nStep 3) Set permission: chmod 4750 /usr/bin/su\nStep 4) Add authorized users: usermod -aG wheel <username>",
     "payload": {
         "severity": "low",
         "port": [],
         "service": [],
         "protocol": [],
-        "threat": ["[Opportunistic Attacker](https://www.syteca.com/en/blog/opportunistic-insiders)", "Compromised Account"],
-        "TTP": ["T1110.001", "T1548.001", "T1078.003"],
+        "threat": ["Privilege escalation via unrestricted su access"],
+        "TTP": ["T1548.001", "T1078.003"],
         "files_checked": ["/usr/bin/su"]
     },
     "results": [
         {
             "phase": "detect",
-            "status": "FAIL",
-            "BF_general_users_count": 1,
-            "BF_su_owned_group": "root",
-            "BF_su_access_permissions": "4755",
-            "BF_required_permissions": "4750"
+            "status": "PASS",
+            "general_users_count": 5,
+            "su_group": "UNKNOWN",
+            "su_perm": "4750"
         },
         {
             "phase": "remediate",
-            "status": "SKIPPED",
-            "AF_su_owned_group": "root",
-            "AF_su_access_permissions": "4755"
+            "status": "PASS",
+            "su_group": "UNKNOWN",
+            "su_perm": "4750"
         }
     ]
 }

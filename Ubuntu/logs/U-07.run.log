@@ -1,0 +1,15 @@
+============================================================
+      [U-07] /etc/passwd owner and permission
+============================================================
+[37m[INFO] assessment time: 2026-03-10T02:12:44-0700[0m
+[37m[INFO] assessment files: /etc/passwd[0m
+============================================================
+======================= Detect Result =======================
+[32m[1m[OK] Detect Status: PASS[0m
+[37m[INFO] owner: root:root[0m
+[37m[INFO] mode: 644[0m
+============================================================
+[37m[INFO] Not vulnerable. Remediation skipped.[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-07.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-07.json[0m
+[37m[INFO] Exit.[0m

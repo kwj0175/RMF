@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T23:33:34-0800",
+  "date": "2026-03-10T02:16:46-0700",
   "control_family": ["AC-6"],
   "check_target": "FTP service check",
   "discussion": "Good: FTP service is disabled.\nVulnerable: FTP service is active.",
@@ -17,25 +17,25 @@
   "results": [
     {
       "phase": "detect",
-      "status": "PASS",
-      "ftp_processes_found": "no",
-      "ftp_process_list": "",
-      "port21_listening": "no",
+      "status": "FAIL",
+      "ftp_processes_found": "yes",
+      "ftp_process_list": "root      204683       1  0 01:33 ?        00:00:00 /usr/sbin/vsftpd /etc/vsftpd.conf",
+      "port21_listening": "yes",
       "inetd_ftp_line": "no",
       "xinetd_ftp_enabled": "no",
-      "systemd_vsftpd": "inactive",
+      "systemd_vsftpd": "active",
       "systemd_proftpd": "inactive",
       "systemd_pure_ftpd": "inactive"
     },
     {
       "phase": "remediate",
-      "status": "PASS",
-      "ftp_processes_found": "no",
-      "ftp_process_list": "",
-      "port21_listening": "no",
+      "status": "SKIPPED",
+      "ftp_processes_found": "yes",
+      "ftp_process_list": "root      204683       1  0 01:33 ?        00:00:00 /usr/sbin/vsftpd /etc/vsftpd.conf",
+      "port21_listening": "yes",
       "inetd_ftp_line": "no",
       "xinetd_ftp_enabled": "no",
-      "systemd_vsftpd": "inactive",
+      "systemd_vsftpd": "active",
       "systemd_proftpd": "inactive",
       "systemd_pure_ftpd": "inactive"
     }

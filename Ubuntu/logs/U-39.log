@@ -1,14 +1,11 @@
-[2026-03-03 23:31:42] ================================================================
-[2026-03-03 23:31:42]            [U-39] Forbid Web Service Links (FollowSymLinks)     
-[2026-03-03 23:31:42] ================================================================
-[2026-03-03 23:31:42] [INFO] 2026-03-03T23:31:42-0800
-[2026-03-03 23:31:42] [INFO] assessment target: /etc/apache2 (Recursive)
-[2026-03-03 23:31:42] 
-[2026-03-03 23:31:42] ========================= Detect Result =========================
-[2026-03-03 23:31:42] [OK] Detect status: PASS
-[2026-03-03 23:31:42] [OK] Apache service active: no
-[2026-03-03 23:31:42] =================================================================
-[2026-03-03 23:31:42] 
-[2026-03-03 23:31:42] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-39.log
-[2026-03-03 23:31:42] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-39.json
-[2026-03-03 23:31:42] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/backup/U-39 no backup
+[2026-03-10 02:15:37] =============================================================
+[2026-03-10 02:15:37] \t\t[U-39] Web Service Symbolic Link Usage Restriction
+[2026-03-10 02:15:37] =============================================================
+[2026-03-10 02:15:37] [INFO] Time: 2026-03-10T02:15:37-0700
+[2026-03-10 02:15:37] [INFO] Target: /etc/apache2 (recursive)
+[2026-03-10 02:15:37] \n======================= Detect Result =======================
+[2026-03-10 02:15:37] [OK] Detect status: PASS
+[2026-03-10 02:15:37] [OK] FollowSymLinks is not enabled in any config.
+[2026-03-10 02:15:37] =============================================================\n
+[2026-03-10 02:15:37] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-39.log
+[2026-03-10 02:15:37] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-39.json

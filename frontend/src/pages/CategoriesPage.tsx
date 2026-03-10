@@ -40,8 +40,8 @@ export function CategoriesPage() {
   );
 
   const chartData = CATEGORIES.map((cat) => {
-    const v = stats?.by_category[cat] ?? { total: 0, pass: 0, fail: 0 };
-    return { name: cat, PASS: v.pass, FAIL: v.fail };
+    const v = stats?.by_category[cat] ?? { total: 0, pass: 0, fail: 0, skipped: 0 };
+    return { name: cat, PASS: v.pass, FAIL: v.fail, SKIPPED: v.skipped };
   });
 
   return (
@@ -51,17 +51,16 @@ export function CategoriesPage() {
       {/* 전체 바차트 */}
       <div className="rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4">
         <h2 className="mb-4 text-sm font-semibold text-[hsl(var(--muted-foreground))]">
-          카테고리별 PASS / FAIL
+          카테고리별 PASS / FAIL / SKIPPED
         </h2>
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={chartData} layout="vertical" margin={{ left: 10 }}>
             <XAxis type="number" tick={{ fill: "hsl(215,20%,65%)", fontSize: 11 }} allowDecimals={false} />
             <YAxis type="category" dataKey="name" width={150} tick={{ fill: "hsl(215,20%,65%)", fontSize: 11 }} />
-            <Tooltip
-              contentStyle={{ background: "hsl(222,47%,15%)", border: "1px solid hsl(217,33%,25%)" }}
-            />
+            <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid #e2e8f0" }} itemStyle={{ color: "#1e293b" }} labelStyle={{ color: "#1e293b" }} />
             <Bar dataKey="PASS" stackId="a" fill="#4ade80" />
-            <Bar dataKey="FAIL" stackId="a" fill="#f87171" radius={[0, 4, 4, 0]} />
+            <Bar dataKey="FAIL" stackId="a" fill="#f87171" />
+            <Bar dataKey="SKIPPED" stackId="a" fill="#94a3b8" radius={[0, 4, 4, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -70,15 +69,18 @@ export function CategoriesPage() {
       {CATEGORIES.map((cat) => {
         const items = byCategory[cat];
         if (!items.length) return null;
+        const passCount = items.filter((r) => r.detect_status === "PASS").length;
         const failCount = items.filter((r) => r.detect_status === "FAIL").length;
+        const skippedCount = items.filter((r) => r.detect_status === "SKIPPED").length;
         return (
           <div key={cat} className="rounded-lg border border-[hsl(var(--border))] overflow-hidden">
             {/* 카테고리 헤더 */}
             <div className="flex items-center justify-between bg-[hsl(var(--card))] px-4 py-3">
               <h2 className="font-semibold">{cat}</h2>
               <div className="flex items-center gap-3 text-sm">
-                <span className="text-green-400">{items.length - failCount} PASS</span>
-                <span className="text-red-400">{failCount} FAIL</span>
+                <span className="text-green-600">{passCount} PASS</span>
+                <span className="text-red-600">{failCount} FAIL</span>
+                {skippedCount > 0 && <span className="text-gray-500">{skippedCount} SKIPPED</span>}
                 <span className="text-[hsl(var(--muted-foreground))]">/ {items.length}개</span>
               </div>
             </div>

@@ -6,8 +6,8 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 LOG_FILE="$DIR/logs/U-43.log"
 JSON_FILE="$DIR/results/U-43.json"
 
-DETECT_STATUS="N/A"
-REMEDIATE_STATUS="N/A"
+DETECT_STATUS="SKIPPED"
+REMEDIATE_STATUS="SKIPPED"
 
 # 참고용: 주요 로그 파일 존재 여부
 LOG_UTMP="no"
@@ -78,7 +78,7 @@ detect() {
     log_info "[Step 3] Establish a reporting chain for log analysis results."
 
     log "\n======================= Detect Result ======================="
-    log_detected "Detect status: N/A"
+    log_detected "Detect status: SKIPPED"
     log_detected "This item requires periodic manual review by an administrator."
     log_detected "Refer to the checklist above and verify compliance manually."
     log "=============================================================\n"

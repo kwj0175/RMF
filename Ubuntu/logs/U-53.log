@@ -1,22 +1,24 @@
-[2026-03-03 23:32:10] =============================================================
-[2026-03-03 23:32:10] \t\t[U-53] Audit user shells
-[2026-03-03 23:32:10] =============================================================
-[2026-03-03 23:32:10] [INFO] 2026-03-03T23:32:10-0800
-[2026-03-03 23:32:10] [INFO] assessment file: /etc/passwd
-[2026-03-03 23:32:10] [INFO] daemon (UID: 1) → /usr/sbin/nologin
-[2026-03-03 23:32:10] [INFO] bin (UID: 2) → /usr/sbin/nologin
-[2026-03-03 23:32:10] [INFO] sys (UID: 3) → /usr/sbin/nologin
-[2026-03-03 23:32:10] [INFO] adm: Account not found
-[2026-03-03 23:32:10] [INFO] listen: Account not found
-[2026-03-03 23:32:10] [INFO] nobody (UID: 65534) → /usr/sbin/nologin
-[2026-03-03 23:32:10] [INFO] nobody4: Account not found
-[2026-03-03 23:32:10] [INFO] noaccess: Account not found
-[2026-03-03 23:32:10] [INFO] diag: Account not found
-[2026-03-03 23:32:10] [INFO] operator: Account not found
-[2026-03-03 23:32:10] [INFO] games (UID: 5) → /usr/sbin/nologin
-[2026-03-03 23:32:10] [INFO] gopher: Account not found
-[2026-03-03 23:32:10] \n======================= Detect Result =======================
-[2026-03-03 23:32:10] [OK] Detect status: PASS
-[2026-03-03 23:32:10] [OK] Vulnerable accounts: 0
-[2026-03-03 23:32:10] =============================================================\n
-[2026-03-03 23:32:10] [INFO] Not vulnerable. Remediation skipped.
+[2026-03-10 02:16:03] =============================================================
+[2026-03-10 02:16:03] \t\t[U-53] Audit user shells
+[2026-03-10 02:16:03] =============================================================
+[2026-03-10 02:16:03] [INFO] 2026-03-10T02:16:03-0700
+[2026-03-10 02:16:03] [INFO] assessment file: /etc/passwd
+[2026-03-10 02:16:03] [INFO] daemon (UID: 1) → /bin/false
+[2026-03-10 02:16:03] [INFO] bin (UID: 2) → /usr/sbin/nologin
+[2026-03-10 02:16:03] [INFO] sys (UID: 3) → /usr/sbin/nologin
+[2026-03-10 02:16:03] [INFO] adm: Account not found
+[2026-03-10 02:16:03] [INFO] listen: Account not found
+[2026-03-10 02:16:03] [INFO] nobody (UID: 65534) → /usr/sbin/nologin
+[2026-03-10 02:16:03] [INFO] nobody4: Account not found
+[2026-03-10 02:16:03] [INFO] noaccess: Account not found
+[2026-03-10 02:16:03] [INFO] diag: Account not found
+[2026-03-10 02:16:03] [INFO] operator: Account not found
+[2026-03-10 02:16:03] [INFO] games (UID: 5) → /usr/sbin/nologin
+[2026-03-10 02:16:03] [INFO] gopher: Account not found
+[2026-03-10 02:16:03] \n======================= Detect Result =======================
+[2026-03-10 02:16:03] [OK] Detect Status: PASS
+[2026-03-10 02:16:03] [OK] Vulnerable accounts: 0
+[2026-03-10 02:16:03] =============================================================\n
+[2026-03-10 02:16:03] [INFO] Not vulnerable. Remediation skipped.
+[2026-03-10 02:16:03] [INFO] Log:    /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-53.log
+[2026-03-10 02:16:03] [INFO] Result: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-53.json

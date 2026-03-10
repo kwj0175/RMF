@@ -1,0 +1,13 @@
+============================================================
+          [U-64] FTP Root Account Access Restriction
+============================================================
+[37m[INFO] 2026-03-10T02:17:11-0700[0m
+[37m[INFO] assessment file: /etc/ftpusers, /etc/ftpd/ftpusers, /etc/vsftpd/ftpusers, /etc/vsftpd/user_list, /etc/vsftpd.ftpusers, /etc/vsftpd.user_list, /etc/vsftpd.conf, /etc/proftpd/proftpd.conf, /etc/proftpd.conf[0m
+====================== Detect Result ======================
+[32m[1m[OK] Detect Status: PASS[0m
+[32m[1m[OK] FTP service active: YES[0m
+[32m[1m[OK] FTP service type: VSFTPD[0m
+[32m[1m[OK] root login blocked: YES[0m
+[32m[1m[OK] checked config/file: /etc/ftpusers[0m
+===========================================================
+[37m[INFO] FTP service is disabled or root login is already blocked. No change required.[0m

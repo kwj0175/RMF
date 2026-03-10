@@ -1,0 +1,16 @@
+=============================================================
+	[U-55] Set the owner and permissions of the hosts.lpd file
+=============================================================
+[37m[INFO] 2026-03-10T02:16:04-0700[0m
+[37m[INFO] assessment file: /etc/hosts.lpd[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect Status: PASS[0m
+[32m[1m[OK] hosts.lpd file exist: yes[0m
+[32m[1m[OK] hosts.lpd owner: root[0m
+[32m[1m[OK] hosts.lpd permission: 600[0m
+=============================================================
+
+[37m[INFO] Not vulnerable. Remediation skipped.[0m
+[37m[INFO] Log:    /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-55.log[0m
+[37m[INFO] Result: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-55.json[0m

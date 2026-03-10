@@ -1,12 +1,11 @@
-==============================================================================
-              [U-23] DoS Vulnerable Service Deactivation
-==============================================================================
-[37m[INFO] Target: ubuntu (192.168.239.172)[0m
-[37m[INFO] Time: 2026-03-03T23:30:20-0800[0m
-============================== Detect Result ===============================
-[32m[1m[OK] Detect Status: PASS[0m
-==============================================================================
-[37m[INFO] Process completed.[0m
-[37m[INFO] Log saved to: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-23.log[0m
-[37m[INFO] JSON saved to: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-23.json[0m
-==============================================================================
+[2026-03-10 02:13:16] =============================================================
+[2026-03-10 02:13:16] \t\t[U-23] DoS Vulnerable Service Deactivation
+[2026-03-10 02:13:16] =============================================================
+[2026-03-10 02:13:16] [INFO] Time: 2026-03-10T02:13:16-0700
+[2026-03-10 02:13:16] [INFO] Target services: echo, discard, daytime, chargen
+[2026-03-10 02:14:24] \n======================= Detect Result =======================
+[2026-03-10 02:14:24] [OK] Detect status: PASS
+[2026-03-10 02:14:24] [OK] No DoS-vulnerable services (echo/discard/daytime/chargen) are active.
+[2026-03-10 02:14:24] =============================================================\n
+[2026-03-10 02:14:24] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-23.log
+[2026-03-10 02:14:24] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-23.json

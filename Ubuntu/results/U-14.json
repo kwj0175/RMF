@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T23:29:45-0800",
+  "date": "2026-03-10T02:12:46-0700",
   "control_family": ["AC-2"],
   "check_target": "User environment files ownership and permissions",
   "discussion": "Good: Home environment file owner is root or the account owner, and Other does not have write permission.\nVulnerable: The owner is inappropriate or Others have write permission.",
@@ -17,14 +17,14 @@
   "results": [
     {
       "phase": "detect",
-      "status": "PASS",
-      "BF_found_count": 0,
-      "BF_vuln_files": "NONE"
+      "status": "FAIL",
+      "BF_found_count": 2,
+      "BF_vuln_files": "/home/testuser_b/.profile(Owner:testuser_a, Perm:644) /home/testuser_b/.bashrc(Owner:testuser_a, Perm:644) "
     },
     {
       "phase": "remediate",
-      "status": "PASS",
-      "AF_vuln_files": "NONE"
+      "status": "SKIPPED",
+      "AF_vuln_files": "/home/testuser_b/.profile(Owner:testuser_a, Perm:644) /home/testuser_b/.bashrc(Owner:testuser_a, Perm:644) "
     }
   ]
 }

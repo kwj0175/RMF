@@ -1,0 +1,17 @@
+============================================================
+      [U-01] Restrict remote access to root accounts
+============================================================
+[37m[INFO] assessment time: 2026-03-10 02:12:27[0m
+[37m[INFO] assessment files: /etc/pam.d/login, /etc/securetty, /etc/ssh/sshd_config[0m
+============================================================
+[32m[1m[OK] Detect Status: PASS[0m
+[37m[INFO] Telnet Active: no[0m
+[32m[1m[OK] Telnet Root Login Allowed: NO[0m
+[37m[INFO] SSH Active: yes[0m
+[32m[1m[OK] SSH Root Login Allowed: NO[0m
+[37m[INFO] PermitRootLogin: no[0m
+===============================================================
+[37m[INFO] Not vulnerable. Remediation skipped.[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-01.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-01.json[0m
+[37m[INFO] Exit.[0m

@@ -1,0 +1,12 @@
+============================================================
+           [U-63] ftpusers File Owner and Permission
+============================================================
+[37m[INFO] 2026-03-10T02:17:11-0700[0m
+[37m[INFO] assessment file: /etc/ftpusers, /etc/ftpd/ftpusers, /etc/vsftpd/ftpusers, /etc/vsftpd/user_list, /etc/vsftpd.ftpusers, /etc/vsftpd.user_list[0m
+====================== Detect Result ======================
+[32m[1m[OK] Detect Status: PASS[0m
+[32m[1m[OK] ftpusers file exists: YES[0m
+[32m[1m[OK] /etc/ftpusers owner is root: YES[0m
+[32m[1m[OK] /etc/ftpusers permission <= 640: YES (640)[0m
+===========================================================
+[37m[INFO] ftpusers file owner/permission are properly configured. No change required.[0m

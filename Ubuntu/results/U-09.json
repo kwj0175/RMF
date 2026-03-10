@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T23:29:43-0800",
+  "date": "2026-03-10T02:12:45-0700",
   "control_family": ["IA-5"],
   "check_target": "/etc/hosts file owner and permission",
   "discussion": "Good: /etc/hosts is owned by root and permission is 600 or more restrictive.\nVulnerable: /etc/hosts owner is not root or permission is more permissive than 600, which may allow unauthorized modification of host resolution.",

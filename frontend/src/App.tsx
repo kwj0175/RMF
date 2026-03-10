@@ -4,8 +4,6 @@ import { OverviewPage } from "@/pages/OverviewPage";
 import { ResultsPage } from "@/pages/ResultsPage";
 import { ResultDetailPage } from "@/pages/ResultDetailPage";
 import { CategoriesPage } from "@/pages/CategoriesPage";
-import { AnalyticsPage } from "@/pages/AnalyticsPage";
-
 export default function App() {
   return (
     <div className="min-h-screen bg-[hsl(var(--background))]">
@@ -16,7 +14,6 @@ export default function App() {
           <Route path="/results" element={<ResultsPage />} />
           <Route path="/results/:checkId" element={<ResultDetailPage />} />
           <Route path="/categories" element={<CategoriesPage />} />
-          <Route path="/analytics" element={<AnalyticsPage />} />
         </Routes>
       </main>
     </div>

@@ -1,30 +1,31 @@
 {
-    "date": "2026-03-03T23:29:50-0800",
-    "control_family": ["AC-6", "SC-28"],
-    "check_target": "Finger Service",
-    "discussion": "Finger protocol provides system user information to the network.",
-    "check_content": "Check if finger service is disabled in inetd/xinetd",
-    "fix_text": "Disable finger service in daemon configuration and restart service",
+    "date": "2026-03-10T02:12:50-0700",
+    "control_family": ["CM-7"],
+    "check_target": "Finger service activation status (inetd/xinetd)",
+    "discussion": "Good: Finger service is commented out in /etc/inetd.conf or set to 'disable = yes' in /etc/xinetd.d/finger.\nVulnerable: Finger service is active, exposing system user information (login name, full name, idle time, etc.) to the network.",
+    "check_content": "grep -E '^[[:space:]]*finger' /etc/inetd.conf\ngrep -iE 'disable[[:space:]]*=[[:space:]]*no' /etc/xinetd.d/finger",
+    "fix_text": "inetd) Comment out finger line in /etc/inetd.conf, then restart inetd\nxinetd) Set 'disable = yes' in /etc/xinetd.d/finger, then restart xinetd",
     "payload": {
         "severity": "high",
         "port": [79],
         "service": ["finger"],
         "protocol": ["TCP"],
-        "threat": ["Information Disclosure", "OSINT"],
-        "TTP": ["Reconnaissance"],
+        "threat": ["Information Disclosure", "User Enumeration"],
+        "TTP": ["T1592", "T1589"],
         "files_checked": ["/etc/inetd.conf", "/etc/xinetd.d/finger"]
     },
     "results": [
         {
-        "phase": "detect",
-        "status": "PASS",
-        "BF_inetd_finger_active": "no",
-        "BF_xinetd_finger_active": "no",
-        "BF_detected_files": ""
+            "phase": "detect",
+            "status": "PASS",
+            "inetd_finger_active": "no",
+            "xinetd_finger_active": "no"
         },
         {
-        "phase": "remediate",
-        "status": "PASS"
+            "phase": "remediate",
+            "status": "PASS",
+            "inetd_finger_active": "no",
+            "xinetd_finger_active": "no"
         }
     ]
 }

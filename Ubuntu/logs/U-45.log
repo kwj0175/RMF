@@ -1,23 +1,14 @@
-[2026-03-03 23:32:06] ======================================================================
-[2026-03-03 23:32:06] ======================================================================
-[2026-03-03 23:32:06] ======================================================================
-[2026-03-03 23:32:06] ======================================================================
-[2026-03-03 23:32:06] [U-45] Check if a specific group is configured to allow the use of the 'su' command.
-[2026-03-03 23:32:06] ======================================================================
-[2026-03-03 23:32:06] ======================================================================
-[2026-03-03 23:32:06] [INFO] 2026-03-03T23:32:06-0800
-[2026-03-03 23:32:06] [INFO] Assessment file: /usr/bin/su
-[2026-03-03 23:32:06] [INFO] Checking if only root account exists (UID >= 1000)...
-[2026-03-03 23:32:06] [INFO] General users detected: nselab 
-[2026-03-03 23:32:06] [INFO] Checking /usr/bin/su permissions and group ownership...
-[2026-03-03 23:32:06] [INFO] Current permissions: 4755
-[2026-03-03 23:32:06] [INFO] Current group ownership: root
-[2026-03-03 23:32:06] [DETECTED] Permission is not 4750 (current: 4755)
-[2026-03-03 23:32:06] [DETECTED] Group ownership is 'root' (not separated to a dedicated group)
-[2026-03-03 23:32:06] =========================== Detect Result ============================
-[2026-03-03 23:32:07] [DETECTED] Detect status: FAIL
-[2026-03-03 23:32:07] [DETECTED] Detected su owner group: root
-[2026-03-03 23:32:07] [DETECTED] Current su permission: 4755
-[2026-03-03 23:32:07] ======================================================================
-[2026-03-03 23:32:07] [INFO] Remediation mode disabled. Skipping remediation.
-[2026-03-03 23:32:07] [INFO] Report saved to: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-45.json
+[2026-03-10 02:16:00] =============================================================
+[2026-03-10 02:16:00] \t\t[U-45] su Command Access Restriction
+[2026-03-10 02:16:00] =============================================================
+[2026-03-10 02:16:00] [INFO] Time: 2026-03-10T02:16:00-0700
+[2026-03-10 02:16:00] [INFO] File: /usr/bin/su
+[2026-03-10 02:16:01] [INFO] General users: nselab testuser_a testuser_b testuser57 testuser58 
+[2026-03-10 02:16:01] [INFO] Current group: UNKNOWN
+[2026-03-10 02:16:01] [INFO] Current perm : 4750
+[2026-03-10 02:16:01] \n======================= Detect Result =======================
+[2026-03-10 02:16:01] [OK] Detect status: PASS
+[2026-03-10 02:16:01] [OK] su is restricted to group 'UNKNOWN' with permission 4750.
+[2026-03-10 02:16:01] =============================================================\n
+[2026-03-10 02:16:01] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-45.log
+[2026-03-10 02:16:01] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-45.json

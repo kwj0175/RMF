@@ -1,0 +1,14 @@
+============================================================
+          [U-66] SNMP Service Running Status Check
+============================================================
+[37m[INFO] 2026-03-10T02:17:11-0700[0m
+[37m[INFO] assessment file: /etc/snmp/snmpd.conf[0m
+====================== Detect Result ======================
+[32m[1m[OK] Detect Status: PASS[0m
+[32m[1m[OK] SNMP-related processes found: NO[0m
+[32m[1m[OK] UDP 161 listening: NO[0m
+[32m[1m[OK] UDP 162 listening: NO[0m
+[32m[1m[OK] systemd snmpd: inactive[0m
+[32m[1m[OK] systemd snmptrapd: inactive[0m
+===========================================================
+[37m[INFO] SNMP is not running and UDP 161/162 are not listening. No change required.[0m

@@ -1,21 +1,29 @@
 {
-  "date": "2026-03-03T23:31:36-0800",
-  "control_family": ["CM-7"],
-  "check_target": "RPC Service Check",
-  "discussion": "Vulnerable: Unnecessary RPC services are running (e.g., cmsd, ttdbserverd, sadmind).\nGood: Unnecessary RPC services are disabled.",
-  "check_content": "Check for active RPC services in Inetd, Xinetd, and Systemd.",
-  "fix_text": "Step 1) Comment out services in /etc/inetd.conf.\nStep 2) Disable xinetd services.\nStep 3) Stop and disable systemd units.",
-  "payload": {
-    "severity": "high",
-    "port": [],
-    "service": ["rpc.cmsd", "rpc.ttdbserverd", "sadmind", "rusersd", "walld", "sprayd", "rstatd", "rpc.nisd", "rexd", "rpc.pcnfsd", "rpc.statd", "rpc.ypupdated", "rpc.rquotad", "kcms_server", "cachefsd"],
-    "protocol": ["TCP", "UDP"],
-    "threat": ["Buffer Overflow", "DoS", "Remote Execution"],
-    "TTP": ["T1210", "T1068"],
-    "files_checked": ["/etc/inetd.conf", "/etc/xinetd.d/*"]
-  },
-  "results": [
-    { "phase": "detect", "status": "PASS", "rpc_services_active": "no" },
-    { "phase": "remediate", "status": "PASS", "rpc_services_active": "no" }
-  ]
+    "date": "2026-03-10T02:14:25-0700",
+    "control_family": ["CM-7"],
+    "check_target": "Unnecessary RPC service deactivation (cmsd, ttdbserverd, sadmind, rusersd, walld, etc.)",
+    "discussion": "Good: Unnecessary RPC services are disabled.\nVulnerable: Unnecessary RPC services (e.g., cmsd, sadmind, rexd) are active, exposing the system to remote exploitation.",
+    "check_content": "grep -vE '^#' /etc/inetd.conf | grep -w '<rpc_service>'\nls /etc/xinetd.d/ | grep <rpc_service>\nsystemctl is-active <rpc_service>.service",
+    "fix_text": "inetd) Comment out RPC service lines in /etc/inetd.conf\nxinetd) Set 'disable = yes' in /etc/xinetd.d/<service>\nsystemd) systemctl stop/disable/mask <service>.service",
+    "payload": {
+        "severity": "high",
+        "port": [],
+        "service": ["rpc.cmsd", "rpc.ttdbserverd", "sadmind", "rusersd", "walld", "sprayd", "rstatd", "rpc.nisd", "rexd", "rpc.pcnfsd", "rpc.statd", "rpc.ypupdated", "rpc.rquotad", "kcms_server", "cachefsd"],
+        "protocol": ["TCP", "UDP"],
+        "threat": ["Remote code execution via vulnerable RPC services", "Buffer overflow exploitation", "Denial of Service"],
+        "TTP": ["T1210", "T1068"],
+        "files_checked": ["/etc/inetd.conf", "/etc/xinetd.d/"]
+    },
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "rpc_services_active": "no"
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "rpc_services_active": "no"
+        }
+    ]
 }

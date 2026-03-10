@@ -1,31 +1,33 @@
 {
-    "date": "2026-03-03T23:32:08-0800",
-    "control_family": ["AC-4", "SC-7"],
-    "check_target": "Minimize accounts in administrator groups",
-    "discussion": "Good : If unnecessary accounts are not registered in the administrator group. \nVulnerability: Unnecessary accounts are registered in the administrator group",
-    "check_content": "Review currently registered accounts and remove unnecessary ones.",
-    "fix_text": "Step 1) Open '/etc/group' file using vi editor \nStep 2) Delete unnecessary accounts registered in the root group \n(e.g. deleting unnecessary test accounts registered in root group \n(Before revision) root:x:0:root, test \n(After modification) root:x:0:root",
+    "date": "2026-03-10T02:16:02-0700",
+    "control_family": ["AC-6"],
+    "check_target": "Minimize accounts in administrator group (root group in /etc/group)",
+    "discussion": "Good: No unnecessary accounts are registered in the root group.\nVulnerable: Non-root accounts exist in the root group.",
+    "check_content": "grep '^root:' /etc/group",
+    "fix_text": "Edit /etc/group — remove non-root accounts from the root group:\n  (Before) root:x:0:root,test\n  (After)  root:x:0:root",
     "payload": {
         "severity": "low",
         "port": [],
         "service": [],
         "protocol": [],
-        "threat": ["Privilege escalation or unauthorized system configuration risk"],
+        "threat": ["Privilege escalation via root group membership"],
         "TTP": ["T1098"],
         "files_checked": ["/etc/group"]
     },
     "results": [
         {
-      "phase": "detect",
-      "status": "PASS",
-      "root_group_exists": "yes",
-      "root_group_members": ""
-    },
-    {
-      "phase": "remediate",
-      "status": "PASS",
-      "root_group_exists": "no",
-      "root_group_members": ""
-    }
-  ]
+            "phase": "detect",
+            "status": "PASS",
+            "root_group_exists": "yes",
+            "root_group_members": "root",
+            "extra_members": ""
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "root_group_exists": "yes",
+            "root_group_members": "root",
+            "extra_members": ""
+        }
+    ]
 }

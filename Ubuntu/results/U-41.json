@@ -1,37 +1,29 @@
 {
-  "date": "2026-03-03T23:31:43-0800",
-  "control_family": ["AC-3", "AC-6"],
-  "check_target": "Separation of Web Service Areas",
-  "discussion": "Good: DocumentRoot is configured as a separate directory.\nVulnerable: DocumentRoot is configured as the default directory.",
-  "check_content": "If the DocumentRoot is configured to a default path (e.g., /usr/local/apache/htdocs, /usr/local/apache2/htdocs, /var/www/html), it must be reconfigured in a separate directory (e.g., /www) distinct from system-critical directories such as /etc, /bin, /sbin, and /usr",
-  "fix_text": "Step 1) Open the httpd.conf file located in /[Apache_home]/conf/ using a text editor (e.g., vi).\nStep 2) Modify the DocumentRoot directive to specify a separate directory, ensuring it replaces any default paths such as /usr/local/apache/htdocs, /usr/local/apache2/htdocs, or /var/www/html.",
-  "payload": {
-    "severity": "high",
-    "port": [80],
-    "service": ["httpd", "apache2"],
-    "protocol": ["TCP"],
-    "threat": [
-      "Privilege Escalation",
-      "Unauthorized System File Access",
-      "Information Disclosure"
-    ],
-    "TTP": [
-      "T1078.004",
-      "T1552.001",
-      "T1083"
-    ],
-    "files_checked": []
-  },
-  "results": [
-    {
-      "phase": "detect",
-      "status": "PASS",
-      "document_root": "N/A"
+    "date": "2026-03-10T02:15:37-0700",
+    "control_family": ["AC-3", "AC-6"],
+    "check_target": "Web service area separation (DocumentRoot outside default/system paths)",
+    "discussion": "Good: Apache not installed, or DocumentRoot is a custom separate directory.\nVulnerable: DocumentRoot is set to a default path (/var/www/html, /var/www) or system directory.",
+    "check_content": "apache2ctl -S | grep DocumentRoot\ngrep -r 'DocumentRoot' /etc/apache2/sites-enabled/",
+    "fix_text": "Change DocumentRoot to a custom directory (e.g., /www) in apache2.conf or VirtualHost config, then restart apache2.",
+    "payload": {
+        "severity": "high",
+        "port": [80, 443],
+        "service": ["apache2", "httpd"],
+        "protocol": ["TCP"],
+        "threat": ["Unauthorized system file access", "Information disclosure via default web root"],
+        "TTP": ["T1083", "T1552.001"],
+        "files_checked": ["/etc/apache2/apache2.conf", "/etc/apache2/sites-enabled/"]
     },
-    {
-      "phase": "remediate",
-      "status": "SKIPPED",
-      "document_root": "N/A"
-    }
-  ]
+    "results": [
+        {
+            "phase": "detect",
+            "status": "FAIL",
+            "document_root": "/var/www/html,/var/www/html"
+        },
+        {
+            "phase": "remediate",
+            "status": "SKIPPED",
+            "document_root": "/var/www/html,/var/www/html"
+        }
+    ]
 }

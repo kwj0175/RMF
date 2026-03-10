@@ -1,17 +1,30 @@
-[2026-03-03 23:33:34] ============================================================
-[2026-03-03 23:33:34]                  [U-61] FTP Service Check
-[2026-03-03 23:33:34] ============================================================
-[2026-03-03 23:33:34] [INFO] 2026-03-03T23:33:34-0800
-[2026-03-03 23:33:34] [INFO] assessment file: /etc/inetd.conf, /etc/xinetd.d/ftp
-[2026-03-03 23:33:49] ====================== Detect Result =======================
-[2026-03-03 23:33:49] [OK] Detect Status: PASS
-[2026-03-03 23:33:49] [OK] FTP-related processes found: NO
-[2026-03-03 23:33:49] [OK] Port 21 listening: NO
-[2026-03-03 23:33:49] [OK] /etc/inetd.conf ftp line active: NO
-[2026-03-03 23:33:49] [OK] /etc/xinetd.d/ftp disable=no: NO
-[2026-03-03 23:33:49] [OK] systemd vsftpd: inactive
-[2026-03-03 23:33:49] [OK] systemd proftpd: inactive
-[2026-03-03 23:33:49] [OK] systemd pure-ftpd: inactive
-[2026-03-03 23:33:49] ============================================================
-[2026-03-03 23:33:49] [INFO] Proceed with remediation? (Y/n): no
-[2026-03-03 23:33:49] [INFO] No FTP service is active. No change required.
+[2026-03-10 02:16:46] ============================================================
+[2026-03-10 02:16:46]                  [U-61] FTP Service Check
+[2026-03-10 02:16:46] ============================================================
+[2026-03-10 02:16:46] [INFO] 2026-03-10T02:16:46-0700
+[2026-03-10 02:16:46] [INFO] assessment file: /etc/inetd.conf, /etc/xinetd.d/ftp
+[2026-03-10 02:16:58] ====================== Detect Result =======================
+[2026-03-10 02:16:58] [DETECTED] Detect Status: FAIL
+[2026-03-10 02:16:58] [DETECTED] FTP-related processes found: YES
+[2026-03-10 02:16:58] [DETECTED] Port 21 listening: YES
+[2026-03-10 02:16:58] [OK] /etc/inetd.conf ftp line active: NO
+[2026-03-10 02:16:58] [OK] /etc/xinetd.d/ftp disable=no: NO
+[2026-03-10 02:16:58] [DETECTED] systemd vsftpd: active
+[2026-03-10 02:16:58] [OK] systemd proftpd: inactive
+[2026-03-10 02:16:58] [OK] systemd pure-ftpd: inactive
+[2026-03-10 02:16:58] ============================================================
+[2026-03-10 02:16:58] [INFO] Proceed with remediation? (Y/n): no
+[2026-03-10 02:16:58] [INFO] Remediation skipped (-n flag).
+[2026-03-10 02:17:10] ==================== Remediate Result ======================
+[2026-03-10 02:17:10] [INFO] Remediate Status: SKIPPED
+[2026-03-10 02:17:10] [DETECTED] FTP-related processes found: YES
+[2026-03-10 02:17:10] [DETECTED] Port 21 listening: YES
+[2026-03-10 02:17:10] [OK] /etc/inetd.conf ftp line active: NO
+[2026-03-10 02:17:10] [OK] /etc/xinetd.d/ftp disable=no: NO
+[2026-03-10 02:17:10] [DETECTED] systemd vsftpd: active
+[2026-03-10 02:17:10] [OK] systemd proftpd: inactive
+[2026-03-10 02:17:10] [OK] systemd pure-ftpd: inactive
+[2026-03-10 02:17:10] ============================================================
+[2026-03-10 02:17:10] [INFO] Log file: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-61.log
+[2026-03-10 02:17:10] [INFO] Result JSON: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-61.json
+[2026-03-10 02:17:10] [INFO] Backup files: none

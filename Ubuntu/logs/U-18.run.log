@@ -1,0 +1,13 @@
+=============================================================
+		[U-18] Access IP and Port Restriction
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:12:50-0700[0m
+[37m[INFO] Target files: /etc/hosts.deny[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] TCP Wrapper (ALL:ALL in /etc/hosts.deny) is properly configured.[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-18.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-18.json[0m

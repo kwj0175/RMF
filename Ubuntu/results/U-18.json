@@ -1,29 +1,31 @@
 {
-    "date": "2026-03-03T23:29:50-0800",
-    "control_family": ["AC-6", "SI-7"],
-    "check_target": "Access IP and Port Restriction",
-    "discussion": "Configure TCP wrappers to restrict unauthorized network access.",
-    "check_content": "Check if ALL:ALL is configured in /etc/hosts.deny",
-    "fix_text": "Add ALL:ALL to /etc/hosts.deny and configure allowed IPs in /etc/hosts.allow",
+    "date": "2026-03-10T02:12:50-0700",
+    "control_family": ["AC-17", "SC-7"],
+    "check_target": "TCP Wrapper default deny rule (/etc/hosts.deny ALL:ALL)",
+    "discussion": "Good: /etc/hosts.deny exists and contains 'ALL:ALL', with allowed hosts explicitly listed in /etc/hosts.allow.\nVulnerable: /etc/hosts.deny does not exist or lacks the ALL:ALL rule, allowing unrestricted access from any host.",
+    "check_content": "grep -iE 'ALL[[:space:]]*:[[:space:]]*ALL' /etc/hosts.deny",
+    "fix_text": "[Auto-applied] Appended 'ALL : ALL' to /etc/hosts.deny\n[Manual required] Add allowed hosts to /etc/hosts.allow before applying deny rule:\n  sshd : <admin_ip>\n  ALL  : <trusted_subnet>",
     "payload": {
         "severity": "high",
         "port": [],
         "service": ["tcp_wrappers"],
         "protocol": ["TCP"],
-        "threat": ["Unauthorized Access", "Brute-force"],
-        "TTP": ["Initial Access"],
-        "files_checked": ["/etc/hosts.deny"]
+        "threat": ["Unauthorized Access", "Brute-force Attack"],
+        "TTP": ["T1190", "T1078"],
+        "files_checked": ["/etc/hosts.deny", "/etc/hosts.allow"]
     },
     "results": [
         {
-        "phase": "detect",
-        "status": "FAIL",
-        "BF_hosts_deny_exists": "yes",
-        "BF_all_all_configured": "no"
+            "phase": "detect",
+            "status": "PASS",
+            "hosts_deny_exists": "yes",
+            "all_all_configured": "yes"
         },
         {
-        "phase": "remediate",
-        "status": "SKIPPED"
+            "phase": "remediate",
+            "status": "PASS",
+            "hosts_deny_exists": "no",
+            "all_all_configured": "no"
         }
     ]
 }

@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T23:33:50-0800",
+  "date": "2026-03-10T02:17:10-0700",
   "control_family": ["AC-2"],
   "check_target": "ftp account shell restriction",
   "discussion": "Good: ftp account is absent or has a non-login shell.\nVulnerable: ftp account has a login-capable shell.",
@@ -11,23 +11,23 @@
     "service": ["ftp"],
     "protocol": [],
     "threat": ["Unauthorized interactive login via ftp account"],
-    "TTP": [],
+    "TTP": ["T1078"],
     "files_checked": ["/etc/passwd"]
   },
   "results": [
     {
       "phase": "detect",
       "status": "PASS",
-      "ftp_account_exists": "no",
-      "ftp_shell_before": "",
+      "ftp_account_exists": "yes",
+      "BF_ftp_shell": "/bin/false",
       "backup_files": []
     },
     {
       "phase": "remediate",
       "status": "PASS",
-      "ftp_account_exists": "no",
-      "ftp_shell_before": "",
-      "ftp_shell_after": "",
+      "ftp_account_exists": "yes",
+      "BF_ftp_shell": "/bin/false",
+      "AF_ftp_shell": "/bin/false",
       "backup_files": []
     }
   ]

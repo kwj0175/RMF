@@ -1,0 +1,14 @@
+============================================================
+      [U-04] Password file protection
+============================================================
+[37m[INFO] assessment time: 2026-03-10 02:12:28[0m
+[37m[INFO] assessment files: /etc/passwd, /etc/shadow[0m
+============================================================
+==================== Detect Result =============================
+[32m[1m[OK] Detect Status: PASS[0m
+[32m[1m[OK] Shadow usage: YES (/etc/passwd uses 'x')[0m
+============================================================
+[37m[INFO] Not vulnerable. Remediation skipped.[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-04.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-04.json[0m
+[37m[INFO] Exit.[0m

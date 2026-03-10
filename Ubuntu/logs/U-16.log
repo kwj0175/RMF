@@ -1,12 +1,10 @@
-[2026-03-03 23:29:49] [INFO] 2026-03-03T23:29:49-0800
-[2026-03-03 23:29:49] [INFO] assessment target: Invalid files in /dev
-[2026-03-03 23:29:49] ========================== Detect Result ==========================
-[2026-03-03 23:29:49] [OK] Detect Status: PASS
-[2026-03-03 23:29:49] [OK] Insecure Files: NONE
-[2026-03-03 23:29:50] ========================================================================
-[2026-03-03 23:29:50] ========================= Remediate Result =========================
-[2026-03-03 23:29:50] [OK] Remediate Status: PASS
-[2026-03-03 23:29:50] [OK] Remaining Vulnerable Files: NONE
-[2026-03-03 23:29:50] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-16.log
-[2026-03-03 23:29:50] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-16.json
-[2026-03-03 23:29:50] [INFO] No backup created
+[2026-03-10 02:12:50] ========================================================================
+[2026-03-10 02:12:50]             [U-16] /dev Device File Integrity Check
+[2026-03-10 02:12:50] ========================================================================
+[2026-03-10 02:12:50] [INFO] 2026-03-10T02:12:50-0700
+[2026-03-10 02:12:50] [INFO] assessment target: Non-device regular files in /dev
+[2026-03-10 02:12:50] ========================== Detect Result ==========================
+[2026-03-10 02:12:50] [OK] Detect Status: PASS
+[2026-03-10 02:12:50] [OK] invalid_dev_files: NONE
+[2026-03-10 02:12:50] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-16.log
+[2026-03-10 02:12:50] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-16.json

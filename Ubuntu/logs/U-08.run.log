@@ -1,0 +1,16 @@
+============================================================
+      [U-08] /etc/shadow owner and permission
+============================================================
+[37m[INFO] assessment time: 2026-03-10T02:12:45-0700[0m
+[37m[INFO] assessment files: /etc/shadow[0m
+============================================================
+======================= Detect Result =======================
+[33m[1m[DETECTED] Detect Status: FAIL[0m
+[33m[1m[DETECTED] Vulnerable: owner!=root or mode>400[0m
+[37m[INFO] owner: root:shadow[0m
+[37m[INFO] mode: 640[0m
+============================================================
+[37m[INFO] Remediation skipped by user request.[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-08.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-08.json[0m
+[37m[INFO] Exit.[0m

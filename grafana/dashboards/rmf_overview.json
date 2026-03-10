@@ -13,7 +13,7 @@
   "panels": [
     {
       "id": 1,
-      "title": "전체 PASS / FAIL",
+      "title": "전체 PASS / FAIL / SKIPPED",
       "type": "piechart",
       "gridPos": {
         "h": 8,
@@ -27,14 +27,31 @@
       },
       "options": {
         "pieType": "pie",
+        "displayLabels": ["percent"],
         "legend": {
           "displayMode": "list",
           "placement": "bottom"
         }
       },
+      "fieldConfig": {
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "PASS" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "FAIL" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "SKIPPED" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "gray" } }]
+          }
+        ]
+      },
       "targets": [
         {
-          "rawSql": "SELECT COUNT(*) FILTER (WHERE detect_status = 'PASS') AS \"PASS\", COUNT(*) FILTER (WHERE detect_status = 'FAIL') AS \"FAIL\", COUNT(*) FILTER (WHERE detect_status = 'N/A') AS \"N/A\" FROM scan_results",
+          "rawSql": "SELECT COUNT(*) FILTER (WHERE detect_status = 'PASS') AS \"PASS\", COUNT(*) FILTER (WHERE detect_status = 'FAIL') AS \"FAIL\", COUNT(*) FILTER (WHERE detect_status = 'SKIPPED') AS \"SKIPPED\" FROM scan_results",
           "format": "table",
           "refId": "A"
         }
@@ -57,6 +74,9 @@
       "options": {
         "orientation": "vertical",
         "xTickLabelRotation": 0,
+        "barMaxWidth": 80,
+        "groupWidth": 0.9,
+        "showValue": "never",
         "legend": {
           "displayMode": "list",
           "placement": "bottom"
@@ -72,56 +92,23 @@
       "fieldConfig": {
         "overrides": [
           {
-            "matcher": {
-              "id": "byName",
-              "options": "상 (high)"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
-              }
-            ]
+            "matcher": { "id": "byName", "options": "상 (high)" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }]
           },
           {
-            "matcher": {
-              "id": "byName",
-              "options": "중 (medium)"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "orange"
-                }
-              }
-            ]
+            "matcher": { "id": "byName", "options": "중 (medium)" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }]
           },
           {
-            "matcher": {
-              "id": "byName",
-              "options": "하 (low)"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "blue"
-                }
-              }
-            ]
+            "matcher": { "id": "byName", "options": "하 (low)" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "blue" } }]
           }
         ]
       }
     },
     {
       "id": 3,
-      "title": "카테고리별 FAIL 현황",
+      "title": "카테고리별 현황",
       "type": "barchart",
       "gridPos": {
         "h": 8,
@@ -135,6 +122,8 @@
       },
       "options": {
         "orientation": "horizontal",
+        "stacking": "normal",
+        "showValue": "never",
         "legend": {
           "displayMode": "list",
           "placement": "bottom"
@@ -142,7 +131,7 @@
       },
       "targets": [
         {
-          "rawSql": "SELECT\n  CASE CAST(SPLIT_PART(check_id, '-', 2) AS INT)\n    WHEN 1  THEN '계정 관리' WHEN 2  THEN '계정 관리' WHEN 3  THEN '계정 관리' WHEN 4  THEN '계정 관리'\n    WHEN 44 THEN '계정 관리' WHEN 45 THEN '계정 관리' WHEN 46 THEN '계정 관리' WHEN 47 THEN '계정 관리'\n    WHEN 48 THEN '계정 관리' WHEN 49 THEN '계정 관리' WHEN 50 THEN '계정 관리' WHEN 51 THEN '계정 관리'\n    WHEN 52 THEN '계정 관리' WHEN 53 THEN '계정 관리' WHEN 54 THEN '계정 관리'\n    WHEN 5  THEN '파일 및 디렉토리 관리' WHEN 6  THEN '파일 및 디렉토리 관리' WHEN 7  THEN '파일 및 디렉토리 관리'\n    WHEN 8  THEN '파일 및 디렉토리 관리' WHEN 9  THEN '파일 및 디렉토리 관리' WHEN 10 THEN '파일 및 디렉토리 관리'\n    WHEN 11 THEN '파일 및 디렉토리 관리' WHEN 12 THEN '파일 및 디렉토리 관리' WHEN 13 THEN '파일 및 디렉토리 관리'\n    WHEN 14 THEN '파일 및 디렉토리 관리' WHEN 15 THEN '파일 및 디렉토리 관리' WHEN 16 THEN '파일 및 디렉토리 관리'\n    WHEN 17 THEN '파일 및 디렉토리 관리' WHEN 18 THEN '파일 및 디렉토리 관리'\n    WHEN 55 THEN '파일 및 디렉토리 관리' WHEN 56 THEN '파일 및 디렉토리 관리' WHEN 57 THEN '파일 및 디렉토리 관리'\n    WHEN 58 THEN '파일 및 디렉토리 관리' WHEN 59 THEN '파일 및 디렉토리 관리'\n    WHEN 19 THEN '서비스 관리' WHEN 20 THEN '서비스 관리' WHEN 21 THEN '서비스 관리' WHEN 22 THEN '서비스 관리'\n    WHEN 23 THEN '서비스 관리' WHEN 24 THEN '서비스 관리' WHEN 25 THEN '서비스 관리' WHEN 26 THEN '서비스 관리'\n    WHEN 27 THEN '서비스 관리' WHEN 28 THEN '서비스 관리' WHEN 29 THEN '서비스 관리' WHEN 30 THEN '서비스 관리'\n    WHEN 31 THEN '서비스 관리' WHEN 32 THEN '서비스 관리' WHEN 33 THEN '서비스 관리' WHEN 34 THEN '서비스 관리'\n    WHEN 35 THEN '서비스 관리' WHEN 36 THEN '서비스 관리' WHEN 37 THEN '서비스 관리' WHEN 38 THEN '서비스 관리'\n    WHEN 39 THEN '서비스 관리' WHEN 40 THEN '서비스 관리' WHEN 41 THEN '서비스 관리'\n    WHEN 60 THEN '서비스 관리' WHEN 61 THEN '서비스 관리' WHEN 62 THEN '서비스 관리' WHEN 63 THEN '서비스 관리'\n    WHEN 64 THEN '서비스 관리' WHEN 65 THEN '서비스 관리' WHEN 66 THEN '서비스 관리' WHEN 67 THEN '서비스 관리'\n    WHEN 68 THEN '서비스 관리' WHEN 69 THEN '서비스 관리' WHEN 70 THEN '서비스 관리' WHEN 71 THEN '서비스 관리'\n    WHEN 42 THEN '패치 관리'\n    WHEN 43 THEN '로그 관리' WHEN 72 THEN '로그 관리'\n    ELSE '기타'\n  END AS category,\n  COUNT(*) FILTER (WHERE detect_status = 'FAIL') AS fail_count\nFROM scan_results\nGROUP BY category\nORDER BY fail_count DESC",
+          "rawSql": "SELECT\n  CASE CAST(SPLIT_PART(check_id, '-', 2) AS INT)\n    WHEN 1  THEN '계정 관리' WHEN 2  THEN '계정 관리' WHEN 3  THEN '계정 관리' WHEN 4  THEN '계정 관리'\n    WHEN 44 THEN '계정 관리' WHEN 45 THEN '계정 관리' WHEN 46 THEN '계정 관리' WHEN 47 THEN '계정 관리'\n    WHEN 48 THEN '계정 관리' WHEN 49 THEN '계정 관리' WHEN 50 THEN '계정 관리' WHEN 51 THEN '계정 관리'\n    WHEN 52 THEN '계정 관리' WHEN 53 THEN '계정 관리' WHEN 54 THEN '계정 관리'\n    WHEN 5  THEN '파일 및 디렉토리 관리' WHEN 6  THEN '파일 및 디렉토리 관리' WHEN 7  THEN '파일 및 디렉토리 관리'\n    WHEN 8  THEN '파일 및 디렉토리 관리' WHEN 9  THEN '파일 및 디렉토리 관리' WHEN 10 THEN '파일 및 디렉토리 관리'\n    WHEN 11 THEN '파일 및 디렉토리 관리' WHEN 12 THEN '파일 및 디렉토리 관리' WHEN 13 THEN '파일 및 디렉토리 관리'\n    WHEN 14 THEN '파일 및 디렉토리 관리' WHEN 15 THEN '파일 및 디렉토리 관리' WHEN 16 THEN '파일 및 디렉토리 관리'\n    WHEN 17 THEN '파일 및 디렉토리 관리' WHEN 18 THEN '파일 및 디렉토리 관리'\n    WHEN 55 THEN '파일 및 디렉토리 관리' WHEN 56 THEN '파일 및 디렉토리 관리' WHEN 57 THEN '파일 및 디렉토리 관리'\n    WHEN 58 THEN '파일 및 디렉토리 관리' WHEN 59 THEN '파일 및 디렉토리 관리'\n    WHEN 19 THEN '서비스 관리' WHEN 20 THEN '서비스 관리' WHEN 21 THEN '서비스 관리' WHEN 22 THEN '서비스 관리'\n    WHEN 23 THEN '서비스 관리' WHEN 24 THEN '서비스 관리' WHEN 25 THEN '서비스 관리' WHEN 26 THEN '서비스 관리'\n    WHEN 27 THEN '서비스 관리' WHEN 28 THEN '서비스 관리' WHEN 29 THEN '서비스 관리' WHEN 30 THEN '서비스 관리'\n    WHEN 31 THEN '서비스 관리' WHEN 32 THEN '서비스 관리' WHEN 33 THEN '서비스 관리' WHEN 34 THEN '서비스 관리'\n    WHEN 35 THEN '서비스 관리' WHEN 36 THEN '서비스 관리' WHEN 37 THEN '서비스 관리' WHEN 38 THEN '서비스 관리'\n    WHEN 39 THEN '서비스 관리' WHEN 40 THEN '서비스 관리' WHEN 41 THEN '서비스 관리'\n    WHEN 60 THEN '서비스 관리' WHEN 61 THEN '서비스 관리' WHEN 62 THEN '서비스 관리' WHEN 63 THEN '서비스 관리'\n    WHEN 64 THEN '서비스 관리' WHEN 65 THEN '서비스 관리' WHEN 66 THEN '서비스 관리' WHEN 67 THEN '서비스 관리'\n    WHEN 68 THEN '서비스 관리' WHEN 69 THEN '서비스 관리' WHEN 70 THEN '서비스 관리' WHEN 71 THEN '서비스 관리'\n    WHEN 42 THEN '패치 관리'\n    WHEN 43 THEN '로그 관리' WHEN 72 THEN '로그 관리'\n    ELSE '기타'\n  END AS category,\n  COUNT(*) FILTER (WHERE detect_status = 'PASS') AS \"PASS\",\n  COUNT(*) FILTER (WHERE detect_status = 'FAIL') AS \"FAIL\",\n  COUNT(*) FILTER (WHERE detect_status = 'SKIPPED') AS \"SKIPPED\"\nFROM scan_results\nGROUP BY category\nORDER BY category",
           "format": "table",
           "refId": "A"
         }
@@ -150,19 +139,16 @@
       "fieldConfig": {
         "overrides": [
           {
-            "matcher": {
-              "id": "byName",
-              "options": "fail_count"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
-              }
-            ]
+            "matcher": { "id": "byName", "options": "PASS" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "FAIL" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "SKIPPED" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "gray" } }]
           }
         ]
       }
@@ -206,6 +192,10 @@
                       "FAIL": {
                         "color": "red",
                         "index": 1
+                      },
+                      "SKIPPED": {
+                        "color": "gray",
+                        "index": 2
                       }
                     }
                   }
@@ -239,6 +229,40 @@
                       },
                       "low": {
                         "color": "blue",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "remediate_status"
+            },
+            "properties": [
+              {
+                "id": "custom.displayMode",
+                "value": "color-text"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "PASS": {
+                        "color": "green",
+                        "index": 0
+                      },
+                      "FAIL": {
+                        "color": "red",
+                        "index": 1
+                      },
+                      "SKIPPED": {
+                        "color": "gray",
                         "index": 2
                       }
                     }

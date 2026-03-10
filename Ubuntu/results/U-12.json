@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T23:29:44-0800",
+  "date": "2026-03-10T02:12:46-0700",
   "control_family": ["AC-2"],
   "check_target": "/etc/services file owner and permission settings",
   "discussion": "Good: The owner is root (or bin, sys) and permission is 644 or lower.\nVulnerable: The owner is not root (or bin, sys) or permission exceeds 644.",

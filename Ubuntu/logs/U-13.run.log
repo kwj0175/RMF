@@ -1,0 +1,11 @@
+========================================================================
+                  [U-13] Linux Security Assessment
+========================================================================
+[37m[INFO] 2026-03-10T02:12:46-0700[0m
+[37m[INFO] assessment file: System SUID/SGID Files[0m
+========================== Detect Result ==========================
+[33m[1m[DETECTED] Detect Status: FAIL[0m
+[33m[1m[DETECTED] suspicious_suid_sgid_files: /usr/bin/lockfile(Perm:2755) /usr/bin/mail-lock(Perm:2755) /usr/bin/dotlockfile(Perm:2755) /usr/bin/mail-unlock(Perm:2755) /usr/bin/procmail(Perm:6755) /usr/bin/at(Perm:4750) /usr/bin/mail-touchlock(Perm:2755) /usr/sbin/mount.nfs(Perm:4755) /usr/sbin/sensible-mda(Perm:4755) [0m
+[37m[INFO] Remediation skipped by user request.[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-13.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-13.json[0m

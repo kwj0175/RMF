@@ -1,10 +1,12 @@
-[2026-03-03 23:32:12] =============================================================
-[2026-03-03 23:32:12] [U-58] Manage the existence of the directory designated as the home directory
-[2026-03-03 23:32:12] =============================================================
-[2026-03-03 23:32:12] [INFO] 2026-03-03T23:32:12-0800
-[2026-03-03 23:32:12] [INFO] assessment file: /etc/passwd
-[2026-03-03 23:32:12] \n======================= Detect Result =======================
-[2026-03-03 23:32:12] [OK] Detect status: PASS
-[2026-03-03 23:32:12] [OK] Users without a home directory: None
-[2026-03-03 23:32:12] =============================================================\n
-[2026-03-03 23:32:12] [INFO] Not vulnerable. Remediation skipped.
+[2026-03-10 02:16:04] =============================================================
+[2026-03-10 02:16:04] [U-58] Manage the existence of the directory designated as the home directory
+[2026-03-10 02:16:04] =============================================================
+[2026-03-10 02:16:04] [INFO] 2026-03-10T02:16:04-0700
+[2026-03-10 02:16:04] [INFO] assessment file: /etc/passwd
+[2026-03-10 02:16:04] \n======================= Detect Result =======================
+[2026-03-10 02:16:04] [OK] Detect status: PASS
+[2026-03-10 02:16:04] [OK] Users without a home directory: None
+[2026-03-10 02:16:04] =============================================================\n
+[2026-03-10 02:16:04] [INFO] Not vulnerable. Remediation skipped.
+[2026-03-10 02:16:04] [INFO] Log:    /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-58.log
+[2026-03-10 02:16:04] [INFO] Result: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-58.json

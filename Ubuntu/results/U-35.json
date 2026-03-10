@@ -1,31 +1,31 @@
 {
-  "date": "2026-03-03T23:31:40-0800",
-  "control_family": ["AC-18", "SC-7"],
-  "check_target": "Web Service Directory Listing Removal",
-  "discussion": "Good: Directory listing is disabled globally and in VirtualHosts.\nVulnerable: 'Indexes' option found in configuration files.",
-  "check_content": "# grep -r \"Options\" /etc/apache2 | grep \"Indexes\"",
-  "fix_text": "Remove 'Indexes' option from all Apache configuration files in /etc/apache2.",
-  "payload": {
-    "severity": "high",
-    "port": [80, 443],
-    "service": ["http"],
-    "protocol": ["TCP"],
-    "threat": ["Information Leakage"],
-    "TTP": ["T1083"],
-    "files_checked": ["/etc/apache2 (Recursive)"]
-  },
-  "results": [
-    {
-      "phase": "detect",
-      "status": "PASS",
-      "apache_active": "no",
-      "directory_listing": "N/A"
+    "date": "2026-03-10T02:15:36-0700",
+    "control_family": ["AC-18", "SC-7"],
+    "check_target": "Web service directory listing removal (Apache Indexes option)",
+    "discussion": "Good: Apache is not running, or the Indexes option is not present in any config.\nVulnerable: Indexes option is enabled, allowing directory contents to be listed by clients.",
+    "check_content": "grep -rE 'Options.*Indexes' /etc/apache2/",
+    "fix_text": "Remove 'Indexes' from all Options directives in /etc/apache2/, then restart apache2.",
+    "payload": {
+        "severity": "high",
+        "port": [80, 443],
+        "service": ["apache2", "httpd"],
+        "protocol": ["TCP"],
+        "threat": ["Directory listing exposes file structure and sensitive files"],
+        "TTP": ["T1083"],
+        "files_checked": ["/etc/apache2 (recursive)"]
     },
-    {
-      "phase": "remediate",
-      "status": "PASS",
-      "apache_active": "no",
-      "directory_listing": "N/A"
-    }
-  ]
+    "results": [
+        {
+            "phase": "detect",
+            "status": "PASS",
+            "apache_active": "yes",
+            "indexes_enabled": "no"
+        },
+        {
+            "phase": "remediate",
+            "status": "PASS",
+            "apache_active": "no",
+            "indexes_enabled": "no"
+        }
+    ]
 }

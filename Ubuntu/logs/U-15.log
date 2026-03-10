@@ -1,12 +1,10 @@
-[2026-03-03 23:29:46] [INFO] 2026-03-03T23:29:46-0800
-[2026-03-03 23:29:46] [INFO] assessment file: World-Writable Files
-[2026-03-03 23:29:49] ========================== Detect Result ==========================
-[2026-03-03 23:29:49] [OK] Detect Status: PASS
-[2026-03-03 23:29:49] [OK] Insecure Files: NONE
-[2026-03-03 23:29:49] ========================================================================
-[2026-03-03 23:29:49] ========================= Remediate Result =========================
-[2026-03-03 23:29:49] [OK] Remediate Status: PASS
-[2026-03-03 23:29:49] [OK] Remaining Vulnerable Files: NONE
-[2026-03-03 23:29:49] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-15.log
-[2026-03-03 23:29:49] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-15.json
-[2026-03-03 23:29:49] [INFO] No backup created
+[2026-03-10 02:12:47] ========================================================================
+[2026-03-10 02:12:47]                   [U-15] Linux Security Assessment
+[2026-03-10 02:12:47] ========================================================================
+[2026-03-10 02:12:47] [INFO] 2026-03-10T02:12:47-0700
+[2026-03-10 02:12:47] [INFO] assessment target: World-Writable Files (find / -xdev)
+[2026-03-10 02:12:49] ========================== Detect Result ==========================
+[2026-03-10 02:12:50] [OK] Detect Status: PASS
+[2026-03-10 02:12:50] [OK] world_writable_files: NONE
+[2026-03-10 02:12:50] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-15.log
+[2026-03-10 02:12:50] [INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-15.json

@@ -1,0 +1,15 @@
+=============================================================
+		[U-51] Prohibit GIDs Without Associated Account
+=============================================================
+[37m[INFO] Time: 2026-03-10T02:16:02-0700[0m
+[37m[INFO] Files: /etc/passwd, /etc/group[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] Users referencing missing GID: 0[0m
+[32m[1m[OK] Stale group members: 0[0m
+[32m[1m[OK] Unused groups: 0[0m
+=============================================================
+
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-51.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-51.json[0m

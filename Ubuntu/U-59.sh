@@ -6,8 +6,8 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 LOG_FILE="$DIR/logs/U-59.log"
 JSON_FILE="$DIR/results/U-59.json"
 
-DETECT_STATUS="N/A"
-REMEDIATE_STATUS="N/A"
+DETECT_STATUS="SKIPPED"
+REMEDIATE_STATUS="SKIPPED"
 
 # ==============================================================================
 
@@ -44,7 +44,7 @@ detect() {
     log_info "  # rm -f <hidden_file>"
 
     log "\n======================= Detect Result ======================="
-    log_detected "Detect Status: N/A"
+    log_detected "Detect Status: SKIPPED"
     log_detected "This item requires direct inspection and judgment by an administrator."
     log "=============================================================\n"
 }

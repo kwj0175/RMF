@@ -1,0 +1,12 @@
+========================================================================
+[U-11] Linux Security Assessment 
+========================================================================
+[37m[INFO] 2026-03-10T02:12:45-0700[0m
+[37m[INFO] assessment file: /etc/rsyslog.conf[0m
+================================== Detect Result ==================================
+[33m[1m[DETECTED] Detect Status: FAIL[0m
+[33m[1m[DETECTED] owner: root[0m
+[33m[1m[DETECTED] permissions: 644[0m
+[37m[INFO] Remediation skipped by user request.[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-11.log[0m
+[37m[INFO] /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-11.json[0m

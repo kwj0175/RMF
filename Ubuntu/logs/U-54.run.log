@@ -1,0 +1,14 @@
+=============================================================
+		[U-54] Session Timeout Setting
+=============================================================
+[37m[INFO] 2026-03-10T02:16:03-0700[0m
+[37m[INFO] assessment file: /etc/profile.d/tmout.sh[0m
+
+======================= Detect Result =======================
+[32m[1m[OK] Detect status: PASS[0m
+[32m[1m[OK] Session timeout setting: yes[0m
+=============================================================
+
+[37m[INFO] Not vulnerable. Remediation skipped.[0m
+[37m[INFO] Log:    /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/logs/U-54.log[0m
+[37m[INFO] Result: /mnt/hgfs/RMF/scripts/KISA/Unix/Ubuntu/results/U-54.json[0m

@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-03T23:34:01-0800",
+  "date": "2026-03-10T02:17:20-0700",
   "control_family": ["AC-6"],
   "check_target": "SNMP Community String complexity (U-67)",
   "discussion": "Good: SNMP community string is not 'public'/'private' (or SNMP config not present: N/A).\nVulnerable: community string uses 'public' or 'private'.",
@@ -17,20 +17,20 @@
   "results": [
     {
       "phase": "detect",
-      "status": "PASS",
-      "applicable": "no",
-      "conf_exists": "no",
-      "vulnerable_found": "no",
-      "vulnerable_count": "0",
-      "vulnerable_lines": ""
+      "status": "FAIL",
+      "applicable": "yes",
+      "conf_exists": "yes",
+      "vulnerable_found": "yes",
+      "vulnerable_count": "2",
+      "vulnerable_lines": "71\\trocommunity  public default -V systemonly\n72\\trocommunity6 public default -V systemonly"
     },
     {
       "phase": "remediate",
-      "status": "PASS",
-      "conf_exists": "no",
-      "vulnerable_found": "no",
-      "vulnerable_count": "0",
-      "vulnerable_lines": "",
+      "status": "SKIPPED",
+      "conf_exists": "yes",
+      "vulnerable_found": "yes",
+      "vulnerable_count": "2",
+      "vulnerable_lines": "71\\trocommunity  public default -V systemonly\n72\\trocommunity6 public default -V systemonly",
       "new_community_masked": "n/a",
       "backup_files": []
     }
