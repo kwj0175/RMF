@@ -132,7 +132,7 @@ remediate() {
         case "$answer" in
             [Yy]|"") DO_REMEDIATE="yes" ;;
             [Nn])    DO_REMEDIATE="no"  ;;
-            *)       DO_REMEDIATE="yes" ;;
+            *)       DO_REMEDIATE="no" ;;
         esac
     fi
 
@@ -141,6 +141,8 @@ remediate() {
     if [ "$DO_REMEDIATE" == "no" ]; then
         log_info "Remediation skipped by user request."
         REMEDIATE_STATUS="SKIPPED"
+        TOKEN_SET="$BF_TOKEN_SET"
+        SIGNATURE_SET="$BF_SIGNATURE_SET"
         return
     fi
 
@@ -230,15 +232,15 @@ cat > "$JSON_FILE" <<EOF
             "phase": "detect",
             "status": "$DETECT_STATUS",
             "apache_active": "$APACHE_ACTIVE",
-            "token_set": "$BF_TOKEN_SET",
-            "signature_set": "$BF_SIGNATURE_SET"
+            "BF_token_set": "$BF_TOKEN_SET",
+            "BF_signature_set": "$BF_SIGNATURE_SET"
         },
         {
             "phase": "remediate",
             "status": "$REMEDIATE_STATUS",
             "apache_active": "$APACHE_ACTIVE",
-            "token_set": "$TOKEN_SET",
-            "signature_set": "$SIGNATURE_SET"
+            "AF_token_set": "$TOKEN_SET",
+            "AF_signature_set": "$SIGNATURE_SET"
         }
     ]
 }
