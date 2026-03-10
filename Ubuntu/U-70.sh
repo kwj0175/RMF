@@ -307,7 +307,7 @@ prompt_remediation() {
   case "$answer" in
     [Yy]|"") DO_REMEDIATE="yes" ;;
     [Nn])     DO_REMEDIATE="no" ;;
-    *)        DO_REMEDIATE="yes" ;;
+    *)       DO_REMEDIATE="no" ;;
   esac
   log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
 
@@ -575,8 +575,7 @@ write_json() {
       "smtp_active": "$DETECT_SMTP_ACTIVE",
       "file_path": "$file_path",
       "conf_exists": "$DETECT_CONF_EXISTS",
-      "privacyoptions_line_before": "$det_line",
-      "privacyoptions_line_after": "$det_line",
+      "BF_privacyoptions_line": "$det_line",
       "option_set": "$DETECT_OPTION_SET",
       "options_found": "$DETECT_OPTIONS_FOUND",
       "restart_status": "n/a",
@@ -589,8 +588,8 @@ write_json() {
       "smtp_active": "$POST_SMTP_ACTIVE",
       "file_path": "$file_path",
       "conf_exists": "$POST_CONF_EXISTS",
-      "privacyoptions_line_before": "$det_line",
-      "privacyoptions_line_after": "$post_line",
+      "BF_privacyoptions_line": "$det_line",
+      "AF_privacyoptions_line": "$post_line",
       "option_set": "$POST_OPTION_SET",
       "options_found": "$POST_OPTIONS_FOUND",
       "restart_status": "$RESTART_STATUS",
