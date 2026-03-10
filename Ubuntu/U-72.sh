@@ -157,7 +157,7 @@ remediate() {
         case "$answer" in
             [Yy]|"") DO_REMEDIATE="yes" ;;
             [Nn])    DO_REMEDIATE="no"  ;;
-            *)       DO_REMEDIATE="yes" ;;
+            *)       DO_REMEDIATE="no" ;;
         esac
     fi
 
@@ -171,18 +171,18 @@ remediate() {
         return
     fi
 
-    backup "\$RSYSLOG_MAIN"
+    backup "$RSYSLOG_MAIN"
 
     # auth,authpriv.* 누락 시 추가
     if [ "$AUTH_FOUND" = "no" ]; then
-        echo "auth,authpriv.* $AUTH_LOG_FILE" >> "\$RSYSLOG_MAIN"
-        log_patched "Added 'auth,authpriv.* $AUTH_LOG_FILE' to \$RSYSLOG_MAIN"
+        echo "auth,authpriv.* $AUTH_LOG_FILE" >> "$RSYSLOG_MAIN"
+        log_patched "Added 'auth,authpriv.* $AUTH_LOG_FILE' to $RSYSLOG_MAIN"
     fi
 
     # cron.* 누락 시 추가
     if [ "$CRON_FOUND" = "no" ]; then
-        echo "cron.* $CRON_LOG_FILE" >> "\$RSYSLOG_MAIN"
-        log_patched "Added 'cron.* $CRON_LOG_FILE' to \$RSYSLOG_MAIN"
+        echo "cron.* $CRON_LOG_FILE" >> "$RSYSLOG_MAIN"
+        log_patched "Added 'cron.* $CRON_LOG_FILE' to $RSYSLOG_MAIN"
     fi
 
     # rsyslog 재시작
@@ -234,6 +234,18 @@ remediate() {
 }
 
 write_json() {
+    local files_json="["
+    local _first=true
+    for _f in "${ALL_CONF_FILES[@]}"; do
+        if [ "$_first" = "true" ]; then
+            files_json+="\"$_f\""
+            _first=false
+        else
+            files_json+=",\"$_f\""
+        fi
+    done
+    files_json+="]"
+
     cat > "$JSON_FILE" <<EOF
 {
     "date": "$TS",
@@ -249,7 +261,7 @@ write_json() {
         "protocol": [],
         "threat": ["Forensic evidence loss", "Inability to perform root cause analysis of security incidents"],
         "TTP": ["T1070.001", "T1562.008"],
-        "files_checked": ["$CHECKED_FILES_STR"]
+        "files_checked": $files_json
     },
     "results": [
         {
@@ -280,7 +292,7 @@ main() {
     if [ "$DETECT_STATUS" = "FAIL" ]; then
         remediate
     else
-        REMEDIATE_STATUS="PASS"
+        REMEDIATE_STATUS="SKIPPED"
         AF_auth_configured="$BF_auth_configured"
         AF_cron_configured="$BF_cron_configured"
     fi
