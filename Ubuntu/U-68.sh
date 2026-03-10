@@ -340,7 +340,7 @@ prompt_remediation() {
   case "$answer" in
     [Yy]|"") DO_REMEDIATE="yes" ;;
     [Nn])     DO_REMEDIATE="no" ;;
-    *)        DO_REMEDIATE="yes" ;;
+    *)       DO_REMEDIATE="no" ;;
   esac
   log_file "[INFO] Proceed with remediation? (Y/n): $DO_REMEDIATE"
 
@@ -553,6 +553,11 @@ write_json() {
   "fix_text": "Configure a clear warning message about authorized use and monitoring at logon. Remove OS/version exposure patterns from /etc/issue.net. Apply to /etc/motd, /etc/issue.net and service banners as needed.",
   "payload": {
     "severity": "low",
+    "port": [],
+    "service": [],
+    "protocol": [],
+    "threat": ["Information disclosure via login banner", "OS/version fingerprinting"],
+    "TTP": ["T1592.002"],
     "files_checked": $files_checked_json
   },
   "results": [
